@@ -19,9 +19,17 @@ class RangeHandler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Access-Control-Allow-Origin", "*")
+        if getattr(self, "_dl", False):
+            name = os.path.basename(self.translate_path(self.path))
+            self.send_header("Content-Disposition", 'attachment; filename="%s"' % name)
         super().end_headers()
 
+    def _wants_download(self):
+        q = self.path.split("?", 1)[1] if "?" in self.path else ""
+        return "dl=1" in q
+
     def send_head(self):
+        self._dl = self._wants_download()
         rng = self.headers.get("Range")
         path = self.translate_path(self.path)
         if not rng or not os.path.isfile(path):
