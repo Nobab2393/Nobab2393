@@ -17,9 +17,12 @@ import subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import cel_actors
 import deva
 import lines as L
 import rig
+
+ART_MODE = False          # --art: the cast is the cel-shaded drawing, not the vector rig
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SC = os.path.join(HERE, "scene")
@@ -160,6 +163,25 @@ def headphones(canvas, x, y, r):
     canvas.alpha_composite(lay)          # drawn onto the frame, in place
 
 
+def foreground(im, plate, band, soft=90):
+    """Put the plate's near edge (console, table) back over the actor's legs.
+
+    The drawing is a standing figure. Standing *behind* a desk is the only reading that works in
+    a plate where the desk is already painted, so the desk is composited a second time, on top.
+    """
+    if not band:
+        return
+    y0 = int(H * (1.0 - band))
+    m = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(m)
+    d.rectangle([0, y0 + soft, W, H], fill=255)
+    for i in range(soft):
+        d.line([(0, y0 + i), (W, y0 + i)], fill=int(255 * (i / float(soft))))
+    lay = plate.convert("RGBA")
+    lay.putalpha(m)
+    im.alpha_composite(lay)
+
+
 def draw_actors(im, shot, t_local):
     mapping = shot["_map"]
     for a in shot.get("actors", []):
@@ -167,6 +189,14 @@ def draw_actors(im, shot, t_local):
         want = a.pop("props", None)
         spec = actor_screen(freeze(a) if STATIC else a, mapping)
         spec["still"] = STATIC
+        if ART_MODE and spec["who"] in cel_actors.ART:
+            # the drawing is a standing figure: keep its head where the rig's head was, then
+            # shrink it, so the frame cuts the body at the same place the old pose did
+            hh = shot.get("art_k", 0.0) * H or spec["h"]
+            head = shot.get("art_head", 0.0) * H
+            feet = (head + hh) if shot.get("art_head") is not None else spec["feet"]
+            cel_actors.paste(im, spec["who"], spec["x"], feet, hh)
+            continue
         rig.draw(im, spec, t_local, ink_width=shot.get("ink", 1.0))
         if want == "headphones":
             # the rig's hair sits proud of the skull, so the set is drawn a size larger
@@ -275,14 +305,14 @@ def A(who, sx, sface, sh, keys, **kw):
 SHOTS = {
     # 1 · the hook
     "s01": dict(bg="studio-wide", cam=((0.50, 0.54, 1.02), (0.52, 0.50, 1.16))),
-    "s02": dict(bg="studio-wide", cam=((0.46, 0.46, 1.30), (0.46, 0.47, 1.40)),
+    "s02": dict(fg=0.46, fg_soft=200, art_k=0.62, art_head=0.36, bg="studio-wide", cam=((0.46, 0.46, 1.30), (0.46, 0.47, 1.40)),
                 actors=[A("rj", 0.48, 0.28, 1.00, [
                     (0.0, dict(ARMS, head=2, eye=1.05, brow=0.5, mouth=0.2))],
                     seed=0.11, props="headphones")]),
     "s03": dict(bg="studio-mic", cam=((0.50, 0.50, 1.04), (0.48, 0.47, 1.22))),
 
     # 2 · the line opens
-    "s04": dict(bg="studio-wide", cam=((0.45, 0.42, 1.52), (0.44, 0.43, 1.62)),
+    "s04": dict(fg=0.46, fg_soft=200, art_k=0.74, art_head=0.26, bg="studio-wide", cam=((0.45, 0.42, 1.52), (0.44, 0.43, 1.62)),
                 actors=[A("rj", 0.47, 0.30, 1.40, [
                     (0.0, dict(ARMS, head=-2, eye=1.05, brow=0.3, mouth=0.3))],
                     seed=0.11, props="headphones")]),
@@ -326,7 +356,7 @@ SHOTS = {
     "s20": dict(bg="radio-dial", cam=((0.50, 0.50, 1.30), (0.48, 0.50, 1.44))),
 
     # 8 · the RJ asks
-    "s21": dict(bg="studio-wide", cam=((0.46, 0.40, 1.58), (0.45, 0.41, 1.70)),
+    "s21": dict(fg=0.46, fg_soft=200, art_k=0.84, art_head=0.20, bg="studio-wide", cam=((0.46, 0.40, 1.58), (0.45, 0.41, 1.70)),
                 actors=[A("rj", 0.48, 0.30, 1.46, [
                     (0.0, dict(ARMS, head=-6, eye=1.1, brow=1.0, mouth=0.25))],
                     seed=0.11, props="headphones")]),
@@ -335,7 +365,7 @@ SHOTS = {
                 actors=[A("mitu", 0.48, 0.34, 1.34, [
                     (0.0, dict(ARMS, ik1=1, hx1=48, hy1=-796, head=0, eye=0.9, brow=1.05,
                                mouth=0.18, phone=1))], seed=0.31)]),
-    "s24": dict(bg="studio-wide", cam=((0.44, 0.38, 1.74), (0.43, 0.39, 1.86)),
+    "s24": dict(fg=0.46, fg_soft=200, art_k=1.00, art_head=0.10, bg="studio-wide", cam=((0.44, 0.38, 1.74), (0.43, 0.39, 1.86)),
                 actors=[A("rj", 0.50, 0.30, 1.58, [
                     (0.0, dict(ARMS, head=0, eye=1.15, brow=1.1, mouth=-0.2))],
                     seed=0.11, props="headphones")]),
@@ -391,8 +421,10 @@ def frame_at(t, tl):
 
     im, mapping = view(shot, u)
     shot["_map"] = mapping
+    plate = im
     im = im.convert("RGBA")
     draw_actors(im, shot, t - s["t0"])
+    foreground(im, plate, shot.get("fg", 0.0), shot.get("fg_soft", 90))
     im = im.convert("RGB")
     im = cine(im, t)
     if shot.get("rx"):
@@ -429,8 +461,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--stills", default="")
     ap.add_argument("--crf", type=int, default=22)
+    ap.add_argument("--art", action="store_true", help="cel-shaded drawing cast instead of the rig")
     ap.add_argument("--out", default=os.path.join(BUILD, "video.mp4"))
     a = ap.parse_args()
+    globals()["ART_MODE"] = a.art
     tl = json.load(open(os.path.join(BUILD, "timeline.json")))
     stills = [x for x in a.stills.split(",") if x.strip()] if a.stills else None
     render(tl, a.out, a.crf, stills)
