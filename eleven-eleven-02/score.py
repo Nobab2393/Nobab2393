@@ -230,8 +230,8 @@ def build_bed(tl, verbose=True):
 
     # rain and room tone, on the shots that sit by a window or a door
     place(buf, room(total), 0.0, 0.8)
-    wet = {"h01": 0.9, "h02": 0.8, "w02": 0.35, "w03": 0.7, "d02": 0.9,
-           "k01": 1.0, "k04": 0.6, "l01": 0.8, "l02": 0.5}
+    wet = {"h01": 0.5, "h02": 0.45, "w03": 0.4, "d02": 0.4, "k01": 0.5,
+           "n02": 0.45, "t03": 0.4}
     for s in shots:
         lv = wet.get(s["id"], 0.0)
         if lv:
@@ -242,65 +242,55 @@ def build_bed(tl, verbose=True):
 
     # the clock. it runs almost the whole film — that is the point
     t = 0.6
-    while t < tl["black_at"]:
+    while t < beats["b07"]["at"] - 0.4:      # the clock stops when her own phone rings
         level = 0.44 if t > beats["b02"]["at"] - 1 else 0.30
         place(buf, tick(level), t, 0.5, pan=0.15)
         t += 1.0
 
-    # eleven-eleven: tick and ring together, three times
-    for bid, gain in (("b02", 1.0), ("b03", 0.95), ("b08", 0.9), ("b10", 0.75)):
-        b = beats[bid]
-        muffle = 700 if bid == "b08" else 0          # this one rings from inside a drawer
-        place(buf, ring(2.4, gain, 1.0, muffle), b["at"] + 0.15, 0.85, pan=-0.1)
+    # ---- part 2: nothing in this house sounds like itself
+    b = {k: beats[k] for k in beats}
 
-    # the wrong number itself: a pickup click and a line hiss
-    b2 = beats["b02"]
-    place(buf, paper(0.12, 0.6), b2["at"] + 3.05, 0.5)
+    # b02 · the confession: a low hit under "মারা গেছে", and one phone laid on wood
+    place(buf, thump(64, 0.9, 0.8), b["b02"]["at"] + 0.62 * b["b02"]["dur"], 0.55)
+    place(buf, paper(0.14, 0.6), b["b02"]["at"] + 0.04, 0.45, pan=0.1)
 
-    # soft piano from the love letter beats, one note at a time
-    for bid, notes in (("b04", [261.63, 329.63, 392.00, 329.63, 293.66]),
-                       ("b05", [261.63, 349.23, 392.00]),
-                       ("b06", [293.66, 392.00, 440.00, 392.00])):
-        b = beats[bid]
-        for k, f in enumerate(notes):
-            place(buf, piano(f, 2.6, 1.0), b["at"] + 0.6 + k * 1.55, 0.55, pan=0.25 - 0.1 * k)
+    # b03 · the diary: pages, and a thin piano that will not resolve
+    for k, dt in enumerate((0.7, 3.4, 6.9)):
+        place(buf, paper(0.5, 1.0), b["b03"]["at"] + dt, 0.40, pan=-0.2 + 0.2 * k)
+    for k, f in enumerate((261.63, 293.66, 349.23)):
+        place(buf, piano(f, 3.0, 0.9), b["b03"]["at"] + 1.0 + k * 3.2, 0.34, pan=0.2)
 
-    # the memory: a music box, higher and thinner
-    b4 = beats["b04"]
-    for k, f2 in enumerate([523.25, 659.25, 783.99, 659.25]):
-        place(buf, piano(f2, 2.0, 0.55), b4["at"] + 6.2 + k * 1.15, 0.5, pan=-0.3)
+    # b04 · the recorder: the click, then tape hiss and a cheap speaker
+    place(buf, paper(0.09, 1.0), b["b04"]["at"] + 0.10, 0.65, pan=0.05)
+    place(buf, room(b["b04"]["dur"] - 0.2), b["b04"]["at"], 0.13, pan=0.0)
+    place(buf, piano(392.00, 2.4, 0.7), b["b04"]["at"] + 3.2, 0.30, pan=-0.15)
 
-    # park: birds, gravel, wind
-    b6 = beats["b06"]
-    for k in range(5):
-        place(buf, bird(0.45, 2500 + 220 * k, 1.0), b6["at"] + 0.7 + 1.9 * k, 0.55,
-              pan=-0.5 + 0.25 * k)
-    place(buf, rain(b6["dur"], 0.15), b6["at"], 0.10)     # a thin wind under the park
-    for k in range(9):
-        place(buf, gravel(0.5, 1.0), b6["at"] + 1.1 + k * 0.42, 0.32, pan=0.2)
+    # b05 · that is not his voice: the bed drops out, one drone takes over
+    place(buf, drone(b["b08"]["at"] - b["b05"]["at"] + 0.5, 55.0, 1.0),
+          b["b05"]["at"] + 0.6, 0.42)
+    place(buf, heartbeat(b["b05"]["dur"] - 0.4, 62.0, 0.5), b["b05"]["at"] + 0.2, 0.34)
 
-    b7 = beats["b07"]
-    for k in range(7):
-        place(buf, gravel(0.5, 0.8), b7["at"] + 1.2 + k * 0.48, 0.26, pan=-0.15)
-    place(buf, paper(0.7, 1.0), b7["at"] + 8.6, 0.75, pan=0.05)     # the envelope
-    place(buf, paper(0.45, 0.7), b7["at"] + 10.4, 0.55, pan=0.1)    # the note inside
+    # b06 · the whisper: her heart, and nothing else
+    place(buf, heartbeat(b["b06"]["dur"] - 0.6, 68.0, 0.6), b["b06"]["at"] + 0.3, 0.40)
 
-    # the study: a drawer, a door, a heartbeat that will not calm down
-    b8 = beats["b08"]
-    place(buf, creak(1.1, 1.0), b8["at"] + 6.9, 0.9, pan=-0.2)
-    place(buf, thump(90, 0.4, 0.7), b8["at"] + 8.0, 0.5)
-    place(buf, heartbeat(b8["dur"] - 2.0, 58.0, 0.55), b8["at"] + 2.0, 0.5)
+    # b07 · 11:11 · her phone rings on its own
+    place(buf, ring(2.6, 1.0, 1.0, 0), b["b07"]["at"] + 0.35, 0.72, pan=-0.05)
+    place(buf, thump(52, 1.2, 0.9), b["b07"]["at"] + 0.42 * b["b07"]["dur"], 0.40)
+    place(buf, drone(b["b07"]["dur"] - 0.8, 46.2, 0.9), b["b07"]["at"] + 2.0, 0.34)
 
-    b9 = beats["b09"]
-    place(buf, thump(72, 0.5, 1.0), b9["at"] + 0.05, 0.85)          # the door
-    place(buf, creak(0.6, 0.6), b9["at"] + 0.3, 0.4, pan=0.2)
+    # b08 · behind the frame: the nail, the paper, the photograph
+    place(buf, creak(0.9, 0.8), b["b08"]["at"] + 0.20, 0.45, pan=0.15)
+    place(buf, paper(0.7, 1.0), b["b08"]["at"] + 0.42 * b["b08"]["dur"], 0.60, pan=-0.1)
+    place(buf, heartbeat(b["b08"]["dur"] - 1.2, 58.0, 0.6), b["b08"]["at"] + 1.0, 0.34)
+    place(buf, piano(220.00, 3.4, 0.6), b["b08"]["at"] + 1.4, 0.28, pan=0.25)
 
-    b10 = beats["b10"]
-    place(buf, heartbeat(b10["dur"] + 1.6, 74.0, 1.0), b10["at"], 0.6)
+    # b09 · the date: a single hit, then the floor falls away
+    place(buf, thump(44, 1.4, 0.9), b["b09"]["at"] + 0.30 * b["b09"]["dur"], 0.48)
+    place(buf, drone(b["b10"]["at"] - b["b09"]["at"] + 0.4, 41.2, 0.8), b["b09"]["at"] + 1.2, 0.30)
 
-    # the reveal: a drone under everything from the drawer to the last word
-    place(buf, drone(tl["black_at"] - b8["at"] + 0.4, 55.0, 1.0), b8["at"], 0.9)
-    place(buf, drone(tl["black_at"] - b10["at"] + 0.3, 41.2, 0.8), b10["at"], 0.9)
+    # b10 · and then the question, over her own pulse
+    place(buf, heartbeat(b["b10"]["dur"] + 1.4, 74.0, 1.0), b["b10"]["at"], 0.46)
+    place(buf, drone(tl["black_at"] - b["b10"]["at"] + 0.3, 38.9, 1.0), b["b10"]["at"], 0.34)
 
     # the cut: line drops, one sharp beep, then nothing at all
     place(buf, beep(0.14, 1180, 1.0), tl["black_at"] - 0.55, 0.55)
@@ -308,8 +298,8 @@ def build_bed(tl, verbose=True):
     place(buf, swell(1.6, 0.7), tl["card_at"], 0.8)
 
     # two seconds of true silence before the last line, exactly as the script asks
-    sil0 = int((b10["at"] + b10["dur"] - 2.2) * SR)
-    sil1 = int((b10["at"] + b10["dur"] + 0.05) * SR)
+    sil0 = int((b["b10"]["at"] + b["b10"]["dur"] - 2.2) * SR)
+    sil1 = int((b["b10"]["at"] + b["b10"]["dur"] + 0.05) * SR)
     quiet = np.zeros((max(0, sil1 - sil0), 2), np.float32)
     buf[sil0:sil0 + len(quiet)] *= 0.12
 
@@ -334,8 +324,11 @@ def narration_track(tl):
     tmp = os.path.join(BUILD, "sped.wav")
     for item in tl["narration"]:
         subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", item["path"],
-                        "-filter:a", "atempo=%0.3f,highpass=f=70,acompressor=threshold=0.12"
-                                     ":ratio=3:attack=8:release=180"
+                        "-filter:a", "atempo=%0.3f,highpass=f=85,"
+                                     "equalizer=f=300:t=q:w=1.0:g=-1.5,"
+                                     "equalizer=f=2800:t=q:w=1.2:g=2.4,"
+                                     "acompressor=threshold=0.20:ratio=2.2:attack=6:release=140,"
+                                     "alimiter=limit=0.95"
                                      % item.get("speed", tl["speed"]),
                         "-ar", str(SR), "-ac", "1", tmp], check=True)
         raw = subprocess.run([ffmpeg(), "-v", "quiet", "-i", tmp, "-f", "s16le", "-ac", "1",
@@ -352,6 +345,16 @@ def mux(video, audio, out):
     subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", video, "-i", audio,
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                     "-shortest", "-movflags", "+faststart", out], check=True)
+
+
+def duck(voice, depth=0.68, win=0.02):
+    """Pull the bed down under every syllable, so the words always win."""
+    w = int(win * SR)
+    n = len(voice) // w
+    env = np.abs(voice[:n * w]).reshape(n, w, 2).max(axis=(1, 2))
+    env = np.convolve(env, np.ones(9) / 9.0, mode="same")
+    g = 1.0 - depth * np.clip(env / max(1e-6, env.max() * 0.30), 0.0, 1.0)
+    return np.repeat(g, w)[:len(voice)][:, None]
 
 
 def write_wav(path, buf):
@@ -381,8 +384,8 @@ if __name__ == "__main__":
         raise SystemExit
 
     voice = narration_track(tl)
-    mix = voice * 0.96 + bed * 0.55
-    mix = np.tanh(mix * 1.06)
+    mix = voice * 0.96 + bed * duck(voice) * 0.34
+    mix = np.tanh(mix * 1.03)
     peak = np.abs(mix).max()
     mix *= 0.93 / max(1e-6, peak)
     write_wav(os.path.join(BUILD, "mix.wav"), mix)

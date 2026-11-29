@@ -25,9 +25,9 @@ SR = 48000
 PRE = 0.90            # a cold open: the room, already breathing, before the first word
 GAP = 0.42            # the breath between beats — cuts may land here too
 SPEED = 1.22          # fallback
-# per beat: the hook and the cliff run hot, the love letter is allowed to breathe
-SPEEDS = {"b01": 1.24, "b02": 1.14, "b03": 1.22, "b04": 1.10, "b05": 1.04,
-          "b06": 1.10, "b07": 1.14, "b08": 1.16, "b09": 1.18, "b10": 1.22}
+# per beat: slow enough to hear every consonant; b05 drops to natural speed
+SPEEDS = {"b01": 1.16, "b02": 1.08, "b03": 1.14, "b04": 1.04, "b05": 1.00,
+          "b06": 1.04, "b07": 1.08, "b08": 1.10, "b09": 1.12, "b10": 1.14}
 LEAD_IN = 0.10        # a hair of air in front of each line
 TAIL_SIL = 1.50       # the script's two seconds of silence before the last line lands
 BEEP_GAP = 0.85       # line drops, beep, then black
