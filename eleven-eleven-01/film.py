@@ -78,6 +78,28 @@ def view(shot, u):
 
 
 # --------------------------------------------------------------------------- the actors
+# The plates read as drawn, so the people in them hold still: no walking, no gesturing, no
+# breathing. Only the face moves — brows, lids, mouth. Set STATIC = False to get the old rig back.
+STATIC = True
+BODY_KEYS = ("lean", "crouch", "head", "headup", "la", "lb", "ra", "rb",
+             "phone", "scarf", "sit", "ik0", "ik1", "hx0", "hy0", "hx1", "hy1")
+
+
+def freeze(a):
+    """Hold one pose for the whole shot and let only the expression change."""
+    keys = a.get("keys") or []
+    if not keys:
+        return a
+    held = {k: v for k, v in keys[0][1].items() if k in BODY_KEYS}
+    out = []
+    for t, kv in keys:
+        face = {k: v for k, v in kv.items() if k not in BODY_KEYS}
+        out.append((t, dict(held, **face)))
+    a = dict(a, keys=out)
+    a.pop("walk", None)
+    return a
+
+
 def actor_screen(a, mapping):
     x0, y0, k, pw, ph = mapping
     return dict(who=a["who"], view=a.get("view", "front"), flip=a.get("flip", False),
@@ -91,7 +113,8 @@ def actor_screen(a, mapping):
 def draw_actors(im, shot, t_local):
     mapping = shot["_map"]
     for a in shot.get("actors", []):
-        spec = actor_screen(a, mapping)
+        spec = actor_screen(freeze(a) if STATIC else a, mapping)
+        spec["still"] = STATIC
         rig.draw(im, spec, t_local, ink_width=shot.get("ink", 1.0))
 
 
@@ -307,13 +330,13 @@ SHOTS = {
                     (4.0, dict(la=18, lb=20, head=-4, eye=0.15, brow=0.4, mouth=0.6))])]),
 
     # 6 — five o'clock, under the krishnachura
-    "m01": dict(bg="park", cam=((0.50, 0.50, 1.02), (0.47, 0.47, 1.12)), dark=0.96,
-                actors=[A("anika", 0.36, 0.965, 0.52, [
+    "m01": dict(bg="park", cam=((0.48, 0.50, 1.04), (0.46, 0.48, 1.13)), dark=0.96,
+                actors=[A("anika", 0.29, 0.965, 0.50, [
                     (0.0, dict(scarf=1, la=14, ra=14, head=-8, eye=0.9, brow=0.4, mouth=0.4)),
                     (6.0, dict(scarf=1, la=12, ra=12, head=2, eye=0.85, brow=0.5, mouth=0.5))],
                     walk=(13.0, 0.85))]),
-    "m02": dict(bg="park", cam=((0.58, 0.52, 1.16), (0.60, 0.54, 1.28)), dark=0.95,
-                actors=[A("anika", 0.52, 0.965, 0.56, [
+    "m02": dict(bg="park", cam=((0.54, 0.52, 1.12), (0.56, 0.54, 1.24)), dark=0.95,
+                actors=[A("anika", 0.44, 0.965, 0.54, [
                     (0.0, dict(scarf=1, la=10, ra=12, head=-14, eye=0.9,
                                brow=0.5, mouth=0.3)),
                     (5.0, dict(scarf=1, la=8, ra=10, head=-4, eye=0.8,
@@ -322,8 +345,8 @@ SHOTS = {
     # 7 — nobody came
     "n01": dict(bg="park", cam=((0.58, 0.54, 1.06), (0.62, 0.56, 1.20)), dark=0.97),
     "n02": dict(bg="park", cam=((0.70, 0.60, 1.28), (0.73, 0.62, 1.44)), dark=1.0),
-    "n03": dict(bg="park", cam=((0.42, 0.52, 1.10), (0.40, 0.50, 1.22)), dark=0.95,
-                actors=[A("anika", 0.40, 0.965, 0.56, [
+    "n03": dict(bg="park", cam=((0.40, 0.52, 1.08), (0.38, 0.50, 1.18)), dark=0.95,
+                actors=[A("anika", 0.34, 0.965, 0.54, [
                     (0.0, dict(scarf=1, la=14, ra=16, head=6, eye=0.55, brow=0.9, mouth=-0.6)),
                     (5.0, dict(scarf=1, la=10, ra=10, head=-6, eye=0.4, brow=1.0, mouth=-0.9))])]),
 

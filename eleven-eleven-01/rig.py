@@ -103,15 +103,19 @@ def draw(canvas, spec, t, ink_width=1.0):
     flip = -1.0 if spec.get("flip") else 1.0
     ph = t + spec.get("seed", 0.0)
 
-    # nothing is ever quite still: breath in the arms, a slow sway in the head
-    p["la"] += 1.1 * math.sin(2 * math.pi * 0.30 * ph)
-    p["ra"] += 1.1 * math.sin(2 * math.pi * 0.30 * ph + 0.6)
-    p["head"] += 1.6 * math.sin(2 * math.pi * 0.16 * ph + 1.2)
-    p["headup"] += 0.9 * math.sin(2 * math.pi * 0.11 * ph)
-    p["hair"] += 2.4 * math.sin(2 * math.pi * 0.19 * ph + 0.4)
-    breath = 3.4 * math.sin(2 * math.pi * 0.32 * ph)
+    # nothing is ever quite still — unless the shot wants still: then only the face moves
+    still = bool(spec.get("still"))
+    if still:
+        breath = 0.0
+    else:
+        p["la"] += 1.1 * math.sin(2 * math.pi * 0.30 * ph)
+        p["ra"] += 1.1 * math.sin(2 * math.pi * 0.30 * ph + 0.6)
+        p["head"] += 1.6 * math.sin(2 * math.pi * 0.16 * ph + 1.2)
+        p["headup"] += 0.9 * math.sin(2 * math.pi * 0.11 * ph)
+        p["hair"] += 2.4 * math.sin(2 * math.pi * 0.19 * ph + 0.4)
+        breath = 3.4 * math.sin(2 * math.pi * 0.32 * ph)
 
-    walk = spec.get("walk")
+    walk = None if still else spec.get("walk")
     if walk:
         amp, hz = walk
         ph2 = 2 * math.pi * hz * t
