@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 eleven-eleven-02/build/
 eleven-eleven-03/build/
+seven-minutes-later/build/
+seven-minutes-later/audio/trim/
