@@ -13,6 +13,7 @@ Both are placed from `FACES`, measured once off each drawing in fractions of the
 so the same numbers work at any camera size.
 """
 
+import math
 import os
 
 import numpy as np
@@ -34,22 +35,26 @@ TINT = np.array([0.90, 0.94, 0.97], dtype=np.float32)
 SEAT = np.array([0.06, 0.10, 0.12], dtype=np.float32)
 SEAT_AMT = 0.10
 
-# where the eyes and the mouth sit, in fractions of the cropped figure
-#   eyes: (x as a fraction of width, y as a fraction of height); erx/ery in fractions of height
+# Where the eyes and the mouth sit, in fractions of the *cut* figure (the padded one — the drawing
+# sits 17 px in from its top-left corner after the flood-fill and the cream frame). Both are
+# fractions of the figure's height, x of its width, so the same numbers survive a zoom.
+#   eyes: two centres; erx/ery: the eye's half-extent; mouth: the lip line's centre,
+#   mw/mh: its half-width and half-height
 FACES = {
-    "rj": dict(eyes=[(0.3810, 0.1019), (0.6061, 0.1019)], erx=0.0158, ery=0.0086,
-               mouth=(0.4935, 0.1550), mw=0.0143, mh=0.0043,
+    "rj": dict(eyes=[(0.4323, 0.1296), (0.5752, 0.1296)], erx=0.0177, ery=0.0096,
+               mouth=(0.4887, 0.1746), mw=0.0164, mh=0.0055, pad=(1.45, 1.05, 1.55),
                lid=(44, 26, 24), lip=(96, 44, 44)),
-    "rahmat": dict(eyes=[(0.4357, 0.0967), (0.6141, 0.0967)], erx=0.0142, ery=0.0071,
-                   mouth=(0.5228, 0.1309), mw=0.0156, mh=0.0036,
+    "rahmat": dict(eyes=[(0.4565, 0.1111), (0.5942, 0.1111)], erx=0.0203, ery=0.0108,
+                   mouth=(0.5072, 0.1660), mw=0.0285, mh=0.0054, pad=(1.42, 1.00, 1.45),
                    lid=(40, 24, 22), lip=(92, 42, 42)),
-    "jalil": dict(eyes=[(0.7473, 0.0953), (0.8571, 0.0953)], erx=0.0144, ery=0.0101,
-                  mouth=(0.8407, 0.1515), mw=0.0188, mh=0.0144,
+    "jalil": dict(eyes=[(0.3960, 0.1113), (0.4812, 0.1113)], erx=0.0179, ery=0.0096,
+                  mouth=(0.4311, 0.1621), mw=0.0261, mh=0.0082, pad=(1.45, 1.00, 1.30),
                   lid=(50, 32, 28), lip=(88, 40, 40)),
-    "mitu": dict(eyes=[(0.3850, 0.0980), (0.6050, 0.0980)], erx=0.0160, ery=0.0090,
-                 mouth=(0.4950, 0.1500), mw=0.0150, mh=0.0048,
+    "mitu": dict(eyes=[(0.4642, 0.1157), (0.6075, 0.1157)], erx=0.0220, ery=0.0096,
+                 mouth=(0.5283, 0.1625), mw=0.0210, mh=0.0096, pad=(1.40, 1.00, 1.25),
                  lid=(38, 22, 22), lip=(150, 60, 62)),
 }
+
 
 _cut = {}
 
@@ -122,73 +127,127 @@ def _skin(fig, f):
 
 
 def _eye(canvas, fig, left, top, f, amount):
-    """One eyelid, drawn down over the eye. `amount` 0 = open, 1 = shut."""
+    """One eyelid, lowered over the eye. `amount` 0 = open, 1 = shut.
+
+    The lid is the eye's own ellipse, filled with the cheek's tone and pushed down by `amount`;
+    the drawing keeps its outline and its upper lash, so what changes is only the white and the
+    iris. One curved lash rides the new edge. Four frames, and that is a blink.
+    """
     w, h = fig.size
     d = ImageDraw.Draw(canvas)
     for (fx, fy) in f["eyes"]:
         cx, cy = left + fx * w, top + fy * h
         rx, ry = f["erx"] * h, f["ery"] * h
-        lid = (6, 9, 11)
-        # the lid: skin dropped from the top of the eye down to `amount`
-        bottom = cy - ry + 2.0 * ry * amount
-        if bottom <= cy - ry:
+        if amount <= 0.02:
             continue
-        m = Image.new("L", canvas.size, 0)
-        ImageDraw.Draw(m).ellipse([cx - rx * 1.08, cy - ry * 1.15, cx + rx * 1.08, cy + ry * 1.15],
-                                  fill=255)
-        cut = Image.new("L", canvas.size, 0)
-        ImageDraw.Draw(cut).rectangle([0, 0, canvas.width, int(bottom)], fill=255)
-        m = Image.fromarray((np.asarray(m) & np.asarray(cut)).astype(np.uint8))
-        bx = (cx - rx * 1.3, cy - ry * 1.4, cx + rx * 1.3, cy + ry * 1.4)
-        patch, (px, py) = _local(canvas, bx, max(1.4, ry * 0.9))
-        if patch is not None:
-            pm = m.crop((px, py, px + patch.width, py + patch.height))
-            patch.putalpha(pm)
-            canvas.alpha_composite(patch, (px, py))
-        # the lash line sits on the bottom edge of the lid
-        if amount > 0.16:
-            d.line([(cx - rx * 0.98, bottom), (cx + rx * 0.98, bottom)],
-                   fill=lid, width=max(2, int(ry * 0.55)))
-        if amount > 0.55:   # shut: one crease under the lash
-            d.line([(cx - rx * 0.80, bottom + ry * 0.55), (cx + rx * 0.80, bottom + ry * 0.55)],
-                   fill=(150, 110, 96), width=max(2, int(ry * 0.34)))
+        orx, ory = rx * 0.86, ry * 0.92
+        cheek = np.asarray(canvas.crop((int(cx - orx), int(cy + ory * 0.9),
+                                        int(cx + orx), int(cy + ory * 2.8))).convert("RGB"))
+        skin = tuple(int(v) for v in np.median(cheek.reshape(-1, 3), axis=0))
+        edge = cy - ory + 2.0 * ory * amount
+        sag = ory * 0.16
+
+        def lid_pt(u):
+            return (cx - orx + 2.0 * orx * u, edge + math.sin(math.pi * u) * sag)
+
+        oval = Image.new("L", canvas.size, 0)
+        ImageDraw.Draw(oval).ellipse([cx - orx, cy - ory, cx + orx, cy + ory], fill=255)
+        cover = Image.new("L", canvas.size, 0)
+        pts = [(cx - orx, cy - ory - 2.0)] + [lid_pt(i / 16.0) for i in range(17)]
+        pts += [(cx + orx, cy - ory - 2.0)]
+        ImageDraw.Draw(cover).polygon(pts, fill=255)
+        mask = Image.fromarray((np.asarray(oval) & np.asarray(cover)).astype(np.uint8))
+        mask = mask.filter(ImageFilter.GaussianBlur(max(0.6, ry * 0.10)))
+        lay = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        lay.paste(skin + (255,), (0, 0), mask)
+        canvas.alpha_composite(lay)
+        if amount > 0.14:
+            d.line([lid_pt(i / 16.0) for i in range(17)], fill=f["lid"],
+                   width=max(2, int(ry * 0.28)), joint="curve")
 
 
 def _mouth(canvas, fig, left, top, f, openness):
+    """Lips, redrawn at 24 fps from the level of the line.
+
+    The drawn mouth is covered with the face's own blurred light, then rebuilt as four shapes —
+    upper lip, opening, teeth, lower lip — so the mouth reads as a mouth and not as a soft patch.
+    """
     w, h = fig.size
     d = ImageDraw.Draw(canvas)
     cx, cy = left + f["mouth"][0] * w, top + f["mouth"][1] * h
     mw, mh = f["mw"] * h, f["mh"] * h
-    # paint the drawn mouth out with the face's own light, not a flat swatch
-    bx = (cx - mw * 1.5, cy - mh * 1.7, cx + mw * 1.5, cy + mh * 1.8)
-    patch, (px, py) = _local(canvas, bx, max(1.3, mw * 0.32))
+    lip = f["lip"]
+
+    # the cover reaches the lip corners sideways and the chin line below, but stops short of the
+    # moustache above — Rahmat's is the one thing the mouth must not smear
+    # how far the cover reaches: per face, because the drawing decides where the lip corners are
+    # and what sits right above them (Rahmat's and Jalil's moustaches are the fragile ones)
+    kx, kt, kb = f.get("pad", (1.50, 1.15, 1.80))
+    bx = (cx - mw * kx, cy - mh * kt, cx + mw * kx, cy + mh * kb)
+    patch, (px, py) = _local(canvas, bx, max(1.3, mw * 0.22))
     if patch is not None:
         m = Image.new("L", patch.size, 0)
-        ImageDraw.Draw(m).ellipse([patch.width * 0.06, patch.height * 0.10,
-                                   patch.width * 0.94, patch.height * 0.92], fill=255)
-        m = m.filter(ImageFilter.GaussianBlur(max(1.0, mw * 0.22)))
+        ImageDraw.Draw(m).ellipse([patch.width * 0.04, patch.height * 0.08,
+                                   patch.width * 0.96, patch.height * 0.94], fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(max(0.9, mw * 0.16)))
         patch.putalpha(m)
         canvas.alpha_composite(patch, (px, py))
-    gap = mh * (0.30 + 3.2 * max(0.0, min(1.0, openness)))
-    if gap < mh * 0.55:            # closed: one lip line, and the shadow under the lower lip
-        d.line([(cx - mw * 1.05, cy), (cx + mw * 1.05, cy)], fill=f["lip"],
-               width=max(2, int(mh * 1.15)))
-        d.line([(cx - mw * 0.80, cy + mh * 1.15), (cx + mw * 0.80, cy + mh * 1.15)],
-               fill=(120, 78, 70), width=max(1, int(mh * 0.5)))
+
+    o = max(0.0, min(1.0, openness))
+    lipw = max(2, int(mh * 0.55))
+    if o < 0.12:                                   # shut: one soft line, no lipstick
+        d.line([(cx - mw * 0.95, cy - mh * 0.10), (cx - mw * 0.30, cy + mh * 0.10),
+                (cx, cy + mh * 0.16), (cx + mw * 0.30, cy + mh * 0.10),
+                (cx + mw * 0.95, cy - mh * 0.10)], fill=(58, 32, 32),
+               width=max(1, int(mh * 0.45)), joint="curve")
+        d.line([(cx - mw * 0.62, cy + mh * 0.95), (cx + mw * 0.62, cy + mh * 0.95)],
+               fill=(124, 84, 74), width=max(1, int(mh * 0.28)))
         return
-    d.ellipse([cx - mw * 1.05, cy - gap * 0.55, cx + mw * 1.05, cy + gap],
-              fill=(28, 14, 16))
-    d.ellipse([cx - mw * 0.80, cy + gap * 0.10, cx + mw * 0.80, cy + gap * 0.75],
-              fill=(116, 52, 56))
-    d.line([(cx - mw * 1.12, cy - gap * 0.52), (cx + mw * 1.12, cy - gap * 0.52)],
-           fill=f["lip"], width=max(2, int(mh * 0.9)))
+
+    gap = mh * (0.45 + 2.3 * o)
+    half = mw * (0.86 + 0.10 * o)
+    # the opening is built on a mask, so the teeth and the tongue are cut to the lens instead of
+    # floating over it as bars and blobs
+    lens = [cx - half, cy - gap * 0.34, cx + half, cy + gap * 0.74]
+    op = Image.new("L", canvas.size, 0)
+    ImageDraw.Draw(op).ellipse(lens, fill=255)
+    op = op.filter(ImageFilter.GaussianBlur(max(0.5, mh * 0.09)))
+    tint = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    t = ImageDraw.Draw(tint)
+    t.ellipse(lens, fill=(34, 13, 15, 255))
+    if o > 0.40:                                   # teeth catch the tube light at the top
+        t.polygon([(cx - half * 0.88, cy - gap * 0.34), (cx + half * 0.88, cy - gap * 0.34),
+                   (cx + half * 0.80, cy - gap * 0.08), (cx - half * 0.80, cy - gap * 0.08)],
+                  fill=(203, 195, 183, 255))
+    if o > 0.28:                                   # and the tongue sits at the bottom
+        t.ellipse([cx - half * 0.60, cy + gap * 0.36, cx + half * 0.60, cy + gap * 0.80],
+                  fill=(120, 52, 58, 255))
+    tint.putalpha(ImageChops.multiply(tint.split()[3], op))
+    canvas.alpha_composite(tint)
+    # the lips, drawn over the opening so the shape closes properly
+    d.line([(cx - half * 1.06, cy - gap * 0.30), (cx - half * 0.38, cy - gap * 0.46),
+            (cx, cy - gap * 0.38), (cx + half * 0.38, cy - gap * 0.46),
+            (cx + half * 1.06, cy - gap * 0.30)], fill=lip, width=lipw, joint="curve")
+    d.line([(cx - half * 0.94, cy + gap * 0.66), (cx - half * 0.30, cy + gap * 0.82),
+            (cx, cy + gap * 0.78), (cx + half * 0.30, cy + gap * 0.82),
+            (cx + half * 0.94, cy + gap * 0.66)], fill=lip, width=lipw, joint="curve")
+    d.arc([cx - half * 0.9, cy + gap * 0.84, cx + half * 0.9, cy + gap * 1.45], 200, 340,
+          fill=(120, 76, 70), width=max(1, int(mh * 0.40)))
 
 
-def paste(canvas, cid, x, feet, h, shadow=True, blink=0.0, mouth=None):
-    """Stand `cid` with their centre on `x`, feet on `feet`, then move only the face."""
+def paste(canvas, cid, x, feet, h, shadow=True, blink=0.0, mouth=None, tilt=0.0, bob=0.0,
+          sway=0.0):
+    """Stand `cid` with their centre on `x`, feet on `feet`, then move them a little.
+
+    `tilt` rocks the whole figure about its feet (a weight shift, not a head turn — a cutout has
+    no neck to break), `bob` lifts it a pixel or two on the stressed syllables, `sway` slides it.
+    """
     fig = figure(cid, h)
+    if abs(tilt) > 0.02:
+        fig = fig.rotate(tilt, Image.BICUBIC, center=(fig.width / 2.0, fig.height))
+    x = x + sway
     left = int(round(x - fig.width / 2.0))
-    top = int(round(feet - fig.height))
+    top = int(round(feet - fig.height + bob))
     if shadow:
         sil = Image.new("RGBA", fig.size, (0, 0, 0, 0))
         sil.putalpha(fig.split()[3].point(lambda v: int(v * 0.60)))

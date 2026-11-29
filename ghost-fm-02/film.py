@@ -88,9 +88,13 @@ def view(shot, u):
 
 
 # --------------------------------------------------------------------------- the cast
-def A(who, x, head, h, seed=0.0):
-    """x, head and h are fractions of the frame — a drawing is placed, not posed."""
-    return dict(who=who, x=x, head=head, h=h, seed=seed)
+def A(who, x, head, h, seed=0.0, voice=None):
+    """x, head and h are fractions of the frame — a drawing is placed, not posed.
+
+    `voice` is the line this figure is mouthing when it is not their own — the tape is in
+    Rahmat's voice, and the man standing there is RJ, so RJ's lips run b12 and b14.
+    """
+    return dict(who=who, x=x, head=head, h=h, seed=seed, voice=voice)
 
 
 def blink_at(a, t):
@@ -128,13 +132,35 @@ def foreground(im, plate, band, soft=110):
     im.alpha_composite(lay)
 
 
-def draw_actors(im, shot, beat, t):
+def draw_actors(im, shot, beat, t, u):
+    """Place the cast, and give each of them only the movement this film allows.
+
+    A drawing is a cutout, so the movement is a weight shift and a breath, not a pose change: the
+    body rocks about its feet by a degree or less, lifts a pixel on the stressed syllables, and
+    the face does the rest. Shots that need a gesture ask for one — `tilt`, `tremor`, `lean`.
+    """
     for a in shot.get("actors", []):
         hh = a["h"] * H
         head = a["head"] * H
-        mouth = mouth_at(beat, t) if a["who"] == beat.get("who") else 0.0
-        cel_actors.paste(im, a["who"], a["x"] * W, head + hh, hh,
-                         blink=blink_at(a, t) if hh > 700 else 0.0, mouth=mouth)
+        seed = a.get("seed", 0.0)
+        speaking = (a.get("voice") or a["who"]) == beat.get("who")
+        mouth = mouth_at(beat, t) if speaking else 0.0
+        mouth_val = mouth or 0.0
+
+        tilt = 0.0
+        if shot.get("tilt"):
+            t0, t1 = shot["tilt"]
+            tilt = t0 + (t1 - t0) * min(1.0, max(0.0, u))
+        tilt += 0.30 * math.sin(t * 0.55 + seed * 6.0)          # the weight, breathing
+        bob = -hh * 0.0022 * mouth_val                          # the head dipping on a syllable
+        bob += hh * 0.0011 * math.sin(t * 1.9 + seed * 4.0)
+        sway = hh * 0.0013 * math.sin(t * 0.62 + seed * 5.0)
+        if shot.get("tremor"):
+            sway += hh * 0.0014 * math.sin(t * 12.0 + seed)
+
+        cel_actors.paste(im, a["who"], a["x"] * W + shot.get("lean", 0.0) * W * u, head + hh, hh,
+                         blink=blink_at(a, t) if hh > 800 else 0.0, mouth=mouth,
+                         tilt=tilt, bob=bob, sway=sway)
 
 
 # --------------------------------------------------------------------------- the grade
@@ -267,7 +293,7 @@ SHOTS = {
     # 7 · the confession on tape
     "s24": dict(bg="tape", cam=((0.50, 0.48, 1.28), (0.52, 0.46, 1.42)), rx=0.5),
     "s25": dict(bg="archive", cam=((0.50, 0.46, 1.32), (0.50, 0.47, 1.44)),
-                actors=[A("rj", 0.50, 0.20, 0.70, seed=0.11)]),
+                actors=[A("rj", 0.50, 0.20, 0.70, seed=0.11, voice="rahmat")]),
 
     # 8 · what the peon carried out
     "s26": dict(bg="corridor", cam=((0.46, 0.46, 1.36), (0.46, 0.47, 1.50)),
@@ -277,7 +303,7 @@ SHOTS = {
 
     # 9 · the whisper at the end of the tape
     "s28": dict(bg="archive", cam=((0.48, 0.42, 1.52), (0.48, 0.43, 1.64)),
-                actors=[A("rj", 0.48, 0.16, 0.74, seed=0.11)]),
+                actors=[A("rj", 0.48, 0.16, 0.74, seed=0.11, voice="rahmat")]),
     "s29": dict(bg="tape", cam=((0.48, 0.46, 1.20), (0.50, 0.44, 1.34)), rx=0.7),
 
     # 10 · the radio in the corner
@@ -329,7 +355,7 @@ def frame_at(t, tl):
 
     plate = view(shot, u)
     im = plate.convert("RGBA")
-    draw_actors(im, shot, b, t)
+    draw_actors(im, shot, b, t, u)
     foreground(im, plate, shot.get("fg", 0.0), shot.get("fg_soft", 110))
     im = im.convert("RGB")
     im = cine(im, t)

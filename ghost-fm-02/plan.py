@@ -111,24 +111,47 @@ def snap(target, runs):
 
 
 def mouth_env(path, dur, speed):
-    """How open the mouth should be, at frame rate, taken from the line itself."""
+    """How open the mouth should be, at frame rate, measured off the line itself.
+
+    Three things make this read as lip-sync rather than as a wobble:
+
+      * the clip's own head air is skipped, so the mouth does not open before the first syllable
+        (score.py swallows the same air when it places the line — both read the same onset);
+      * level is measured in 2-frame windows with a fast attack and a slower release, the way a
+        jaw actually moves;
+      * a syllable floor keeps a closed mouth closed between words.
+    """
     x = load(path)
     win = max(1, int(SR / FPS * speed))
     n = int(dur * FPS)
+    # the same onset score.py hears: the first window with real level
+    probe = np.abs(x[: max(1, len(x) // max(1, int(0.01 * SR))) * int(0.01 * SR)])
+    if len(probe):
+        probe = probe.reshape(-1, int(0.01 * SR)).max(axis=1)
+        hit = np.nonzero(probe > 10 ** (-32 / 20.0))[0]
+        onset = int(hit[0]) * int(0.01 * SR) if len(hit) else 0
+    else:
+        onset = 0
     env = np.zeros(n, np.float32)
     for i in range(n):
-        a = int(i * win)
+        a = onset + int(i * win)
         seg = x[a:a + win]
         if len(seg) == 0:
             break
         env[i] = float(np.sqrt(np.mean(seg ** 2)))
     if env.max() > 1e-6:
         env = env / env.max()
-    # a mouth does not flutter: smooth it, and keep it a little above the noise floor
-    k = np.ones(3, np.float32) / 3.0
-    env = np.convolve(env, k, mode="same")
-    env = np.clip((env - 0.06) / 0.94, 0.0, 1.0)
-    return [round(float(v), 3) for v in env]
+    env = np.clip((env - 0.10) / 0.90, 0.0, 1.0)
+    # fast attack, slow release
+    out = np.zeros_like(env)
+    prev = 0.0
+    for i, v in enumerate(env):
+        k = 0.62 if v > prev else 0.28
+        prev = prev + (v - prev) * k
+        out[i] = prev
+    # hold the mouth shut on the gaps
+    out[out < 0.13] = 0.0
+    return [round(float(v), 3) for v in out]
 
 
 def build(verbose=True):
