@@ -87,6 +87,7 @@ python3 verify.py
 | `plan.py` | কাট বসানো, টাইমলাইন, নীরবতা |
 | `film.py` | প্লেট + রিগ → ২৬ শট, গ্রেড, ON AIR স্ট্যাম্প |
 | `score.py` | সব শব্দ, তিন কণ্ঠের ফিল্টার, মিক্স |
-| `verify.py` · `contact.py` · `cast_sheet.py` | যাচাই, কনট্যাক্ট শিট, চরিত্র শিট |
+| `verify.py` · `contact.py` · `cast_sheet.py` | যাচাই, কনট্যাক্ট শিট, রিগ-ভিত্তিক চরিত্র শিট |
+| `cast_2d.py` | AI আর্ট থেকে ২ডি সেল-শেড শিট → `raat-dutar-ghoshona-p1-cast-2d.png` |
 | `PROMPTS.md` | Veo/Kling/MiniMax প্রম্পট প্যাক |
 | `scene/` · `raw/` · `audio/` | প্লেট, চরিত্র শিটের প্লেট, ১০টি কণ্ঠ |
