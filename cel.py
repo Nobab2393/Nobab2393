@@ -186,13 +186,18 @@ def light_shafts(size, angle=68.0, count=4, colour=None, alpha=150, spread=0.075
 # palette audit — used by tests, so the rule cannot rot
 # --------------------------------------------------------------------------
 
-def palette_size(img, tolerance=8):
-    """How many distinct colours a frame really uses.
+def palette_size(img, tolerance=24, min_share=0.0015):
+    """How many colours a frame really *uses*, by area.
 
-    STYLE.md says 8–14. Anything above ~24 means a gradient crept in.
+    A naive unique-pixel count measures speckle, not palette: anti-aliasing and film
+    grain put ten thousand values in a five-colour drawing. What matters for the cel
+    look is whether any large region sits off-palette, so small-cover colours are
+    ignored and the rest are quantised coarsely.
     """
     a = np.asarray(img.convert("RGB")).reshape(-1, 3) // tolerance
-    return len(np.unique(a, axis=0))
+    _, counts = np.unique(a, axis=0, return_counts=True)
+    keep = counts >= max(1, min_share * counts.sum())
+    return int(keep.sum())
 
 
 def audit(img):

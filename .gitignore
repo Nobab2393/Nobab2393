@@ -9,3 +9,5 @@ build/voice.wav
 node_modules/
 output/*.mp4
 .pytest_cache/
+build/
+ticket/vo/*.mp3
