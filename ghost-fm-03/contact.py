@@ -15,9 +15,9 @@ import lines as L
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
-COLS, ROWS = 4, 6      # all 24 shots of the film
-TW, TH = 540, 960          # a 1080×1920 frame at half size
-GAP, PAD, HEAD = 18, 46, 150
+COLS, ROWS = 6, 6      # all 31 shots of the film
+TW, TH = 340, 604          # a 1080×1920 frame at about a third
+GAP, PAD, HEAD = 14, 46, 150
 
 
 def ffmpeg():
@@ -44,8 +44,8 @@ def main(video, out):
     sheet = Image.new("RGBA", (W, H), (12, 14, 22, 255))
     d = ImageDraw.Draw(sheet)
     deva.draw_text(sheet, (PAD, 52), L.TITLE, 52, 700, (234, 242, 232), anchor="lm")
-    deva.draw_text(sheet, (PAD + 380, 56), "%s · %d শট · %0.1f সেকেন্ড" % (L.SUBTITLE, len(times), total),
-                   24, 500, (140, 168, 152), anchor="lm")
+    deva.draw_text(sheet, (PAD + 470, 58), "%s · %d শট · %0.1f সেকেন্ড · ২৪ fps"
+                   % (L.SUBTITLE, len(times), total), 22, 500, (140, 168, 152), anchor="lm")
     d.line([(PAD, 104), (W - PAD, 104)], fill=(96, 176, 140), width=2)
 
     for i, t in enumerate(times):

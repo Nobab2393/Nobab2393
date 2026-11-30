@@ -37,8 +37,8 @@ DAWN_AT = None        # filled in below, after the beats are laid out
 
 # beat -> [(fraction along the clip, shot id)] — the fraction is a wish; the snap makes it true
 SHOT_IDS = {
-    "b01": [(0.00, "s01"), (0.40, "s02"), (0.70, "s03")],
-    "b02": [(0.00, "s04"), (0.46, "s05")],
+    "b01": [(0.00, "s01"), (0.44, "s03")],
+    "b02": [(0.00, "s02"), (0.30, "s04"), (0.62, "s05")],
     "b03": [(0.00, "s06"), (0.38, "s07"), (0.70, "s08")],
     "b04": [(0.00, "s09"), (0.40, "s10"), (0.74, "s11")],
     "b05": [(0.00, "s12"), (0.26, "s13"), (0.55, "s14"), (0.80, "s15")],
@@ -105,24 +105,24 @@ def envelope(x, win=0.01):
     return 20 * np.log10(np.maximum(env, 1e-9))
 
 
-def snap(target, runs, db=None):
-    """Where to put a cut: the quietest 10 ms inside a pause near the target.
+def snap(target, runs, db=None, reach=1.60):
+    """Where to put a cut: the middle of a real pause, as near the wished-for time as possible.
 
-    Part 2 snapped to the middle of a *silence*, which is right when the line has real silences
-    in it. Part 3's lines are tighter, so the rule is relaxed by one step: inside a pause when
-    there is one within 0.5 s, otherwise the quietest frame within 0.5 s — still measured on the
-    narration, never a wished-for number.
+    Part 2 snapped to the nearest silence and let the shot lengths fall where they may. Part 3's
+    lines are tighter, so the search reaches a little further (1.6 s) rather than accepting a cut
+    under a syllable — a cut under a syllable is the one thing this film is not allowed to do.
+    Only if the take has no pause anywhere near does it fall back on the quietest frame.
     """
     if not runs:
         return target
-    near = [r for r in runs if r[0] - 0.5 <= target <= r[1] + 0.5]
-    if near:
-        best = min(near, key=lambda r: abs((r[0] + r[1]) / 2 - target))
-        return (best[0] + best[1]) / 2
+    best = min(runs, key=lambda r: abs((r[0] + r[1]) / 2 - target))
+    mid = (best[0] + best[1]) / 2
+    if abs(mid - target) <= reach:
+        return mid
     if db is None:
         return target
-    lo = max(0, int((target - 0.5) / 0.01))
-    hi = min(len(db) - 1, int((target + 0.5) / 0.01))
+    lo = max(0, int((target - 0.6) / 0.01))
+    hi = min(len(db) - 1, int((target + 0.6) / 0.01))
     if hi <= lo:
         return target
     return (lo + int(np.argmin(db[lo:hi]))) * 0.01
