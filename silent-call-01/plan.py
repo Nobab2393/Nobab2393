@@ -20,17 +20,17 @@ BUILD = os.path.join(HERE, "build")
 
 FPS = 24
 SR = 48000
-PRE = 1.60            # the screen first, then the first word
-GAP = 0.42            # the breath between beats — cuts may land here too
+PRE = 1.30            # the screen first, then the first word
+GAP = 0.30            # the breath between beats — cuts may land here too
 GAPS = {"b01": 0.50, "b02": 0.34, "b03": 0.36, "b04": 0.40, "b05": 0.34, "b06": 0.36,
         "b07": 0.44, "b08": 0.40, "b09": 0.30, "b10": 0.30, "b11": 0.34, "b12": 0.36,
         "b13": 0.30, "b14": 0.40}
 SPEED = 1.00
 SPEEDS = {k: 1.00 for k in ("b%02d" % i for i in range(1, 15))}
 LEAD_IN = 0.10
-TAIL_SIL = 1.30
+TAIL_SIL = 1.00
 BEEP_GAP = 0.55
-END_CARD = 6.00
+END_CARD = 5.50
 CARD_IN = 0.55
 
 # beat -> [(fraction along the clip, shot id)] — the fraction is a wish; the snap makes it true
@@ -40,7 +40,7 @@ SHOT_IDS = {
     "b03": [(0.00, "s07")],
     "b04": [(0.00, "s08"), (0.58, "s09")],
     "b05": [(0.00, "s10"), (0.42, "s11"), (0.76, "s12")],
-    "b06": [(0.00, "s13"), (0.44, "s14"), (0.72, "s15")],
+    "b06": [(0.00, "s13"), (0.44, "s14"), (0.74, "s15")],
     "b07": [(0.00, "s16"), (0.52, "s17")],
     "b08": [(0.00, "s18"), (0.50, "s19")],
     "b09": [(0.00, "s20")],

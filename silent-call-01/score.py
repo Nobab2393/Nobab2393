@@ -285,10 +285,10 @@ def knock(level=1.0, pitch=1.0):
     body += np.sin(2 * np.pi * 430.0 * pitch * t) * np.exp(-t * 40.0) * 0.22
     x = (click * 0.5 + body) * env(n, a=0.0008, d=0.28, r=0.02)
     x = onepole(x, 2600.0, "low")
-    echo = np.zeros(n + int(0.13 * SR), np.float32)
-    echo[:n] += x
-    echo[int(0.13 * SR):] += x * 0.26
-    echo[int(0.27 * SR):] += x * 0.10
+    echo = np.zeros(n + int(0.27 * SR), np.float32)
+    for delay, gain in ((0.0, 1.0), (0.13, 0.26), (0.27, 0.10)):
+        i = int(delay * SR)
+        echo[i:i + n] += x * gain
     return echo / max(BELOW, np.abs(echo).max()) * level
 
 
@@ -446,7 +446,7 @@ def build_bed(tl, verbose=True):
     buf *= np.clip((total - np.arange(n) / SR) / 1.4, 0, 1)[:, None]
     peak = np.abs(buf).max()
     if peak > 0:
-        buf *= 0.62 / peak
+        buf *= 0.55 / peak
     if verbose:
         print("   bed %.2f s  peak %.2f" % (len(buf) / SR, np.abs(buf).max()))
     return buf
@@ -539,7 +539,7 @@ if __name__ == "__main__":
         raise SystemExit
 
     voice = narration_track(tl)
-    mix = voice * 0.96 + bed * duck(voice) * 0.34
+    mix = voice * 0.96 + bed * duck(voice, depth=0.66) * 0.17
     mix = np.tanh(mix * 1.03)
     peak = np.abs(mix).max()
     mix *= 0.93 / max(BELOW, peak)

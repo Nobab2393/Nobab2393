@@ -15,9 +15,9 @@ import lines as L
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
-COLS, ROWS = 6, 6      # all 31 shots of the film
-TW, TH = 340, 604          # a 1080×1920 frame at about a third
-GAP, PAD, HEAD = 14, 46, 150
+COLS, ROWS = 6, 5      # the 27 shots of নীরব কল, part 1
+TW, TH = 300, 533          # a 1080×1920 frame at a bit over a quarter
+GAP, PAD, HEAD = 12, 40, 138
 
 
 def ffmpeg():
