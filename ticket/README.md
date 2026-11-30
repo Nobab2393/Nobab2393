@@ -119,3 +119,46 @@ cannot reproduce the grain, vignette and perspective of the plate it sits on.
 - Gesture is pose animation on a silhouette, not skeletal rigging. There is no
   in-betweening library here; every pose is a function of `t`.
 - No lip sync anywhere, by design — the brief says eyes and bodies only.
+
+
+---
+
+# ভাগ ৩ / ৩ — "আয়না" (সম্পূর্ণ)
+
+`output/saptam_ticket_part3.mp4` · 124.00 s · 1080×1920 · 30 fps · 21.2 MB
+
+| check | result |
+|---|---|
+| duration | 124.00 s |
+| narration lines | 10/10 |
+| line level spread | 0.0878 – 0.1064 (1.21×) |
+| peak | 0.395 (no clipping) |
+| signature silences | 73.65–74.20, 88.10–88.70, 99.80–100.35 s |
+| palette audit | 9–17 colours per background, warm ≤ 0.08 % |
+
+## The three bugs this part cost
+
+1. **Length.** Part 3's read was far slower than parts 1–2 (122 s of speech for 10
+   lines vs 115 s for 10). Fixing it by cutting story was not acceptable, so the
+   narration was re-timed to 1.08× — same words, same voice, tighter. Recorded
+   into `vo3t/` and measured again rather than reusing the slow files.
+2. **A caption that lied.** The mirror shot said "সে হাসছে।" while the reflection had
+   no mouth. The film's own rule is eyes-and-bodies only, so a full mouth would break
+   it — the compromise is `ch.smile()`: one curved line, only on that face, only in
+   the last five seconds.
+3. **Bengali type collides vertically.** A title row spaced by `size * 1.55` put
+   "ভাগ ৩ / ৩" *inside* "সপ্তম টিকিট", because Bengali ascenders reach above the em
+   box. Rows are now spaced in absolute pixels. This is a general trap for this
+   project, not a one-off.
+
+Also: `✕` renders as tofu in Noto Sans Bengali — never use a non-Bengali glyph in a
+caption, use an em dash and draw any mark you actually need.
+
+## The trilogy
+
+| file | length | lines | gates |
+|---|---|---|---|
+| `output/saptam_ticket_part1.mp4` | 124.00 s | 14 | 3 |
+| `output/saptam_ticket_part2.mp4` | 124.00 s | 10 | 3 |
+| `output/saptam_ticket_part3.mp4` | 124.00 s | 10 | 3 |
+| **total** | **372.00 s** | **34** | **9** |

@@ -40,13 +40,13 @@ TOTAL = 124.0
 # --------------------------------------------------------------------------
 
 #: measured from the delivered mp3s.
-VO_DUR = [11.30, 10.82, 10.67, 11.46, 9.93, 11.05, 13.86, 11.60, 13.31, 9.80]
+VO_DUR = [13.93, 10.82, 10.67, 11.46, 9.93, 11.05, 13.86, 11.11, 9.31, 9.80]
 VO_FILE = ["p3_01", "p3_02", "p3_03", "p3_04", "p3_05",
            "p3_06", "p3_07", "p3_08", "p3_09", "p3_10"]
 
 #: silence after each line. The long one after L1 is the title; the gaps after the
 #: three revelations (L6, L7, L8) are the series gates.
-GAPS = [1.40, 0.55, 0.50, 0.50, 0.50, 0.75, 0.75, 0.70, 0.45]
+GAPS = [3.20, 0.42, 0.40, 0.38, 0.38, 0.60, 0.60, 0.55, 0.45]
 COLD = 1.00
 
 _starts, _t = [], COLD
@@ -75,7 +75,7 @@ B = {
     "cctv":   LINES[6]["t0"],
     "leave":  LINES[7]["t0"],
     "mirror": LINES[8]["t0"],
-    "end":    LAST_END + 0.05,
+    "end":    TOTAL - 0.55,
     "total":  TOTAL,
 }
 
@@ -104,16 +104,19 @@ def shot_title(t):                     # the card, over the two of them
     img = zoom(bg.get("far"), 1.30, cx=0.5, cy=0.40)
     img = Image.fromarray((np.asarray(img).astype(np.float32) * 0.38).astype(np.uint8))
     dur = B["derail"] - B["title"]
-    a = smoothstep(0.0, 0.9, t) * (1 - smoothstep(dur - 0.9, dur, t))
+    a = smoothstep(0.0, 0.45, t) * (1 - smoothstep(dur - 0.45, dur, t))
     fade = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(fade)
-    d.rectangle([0, H * 0.33, W, H * 0.62], fill=(2, 8, 12, int(210 * a)))
+    d.rectangle([0, H * 0.31, W, H * 0.58], fill=(2, 8, 12, int(225 * a)))
     img = Image.alpha_composite(img.convert("RGBA"), fade).convert("RGB")
     for i, (s, size, col) in enumerate([
-            ("সপ্তম টিকিট", 92, (208, 240, 236)),
-            ("ভাগ ৩ / ৩", 42, (208, 240, 236)),
-            ("আয়না", 64, (150, 214, 212))]):
-        img = text(img, s, size, H * 0.345 + i * size * 1.55, colour=col, alpha=int(255 * a))
+            ("সপ্তম টিকিট", 84, (232, 252, 248)),
+            ("ভাগ ৩ / ৩", 40, (150, 214, 212)),
+            ("আয়না", 58, (196, 240, 236))]):
+        # rows are spaced by *pixel* advance, not by font size: Bengali ascenders
+        # reach above the em box and a size-relative step collides badly.
+        rows = (H * 0.345, H * 0.424, H * 0.474)
+        img = text(img, s, size, rows[i], colour=col, alpha=int(255 * a))
     return img
 
 
@@ -185,7 +188,7 @@ def shot_ticket(t):                    # 5. the seventh ticket in his own lap
     img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
     if p > 0.05:
         img = text(img, "০৭", 120, y - 190, colour=(22, 60, 66), alpha=int(255 * p))
-        img = text(img, "ভৈরব ✕ ফেরার পথ", 34, y - 70,
+        img = text(img, "ভৈরব — ফেরার পথ", 34, y - 70,
                    colour=(150, 60, 48), alpha=int(255 * p))
         img = text(img, "১:৫০", 40, y + 130, colour=(40, 86, 92), alpha=int(255 * p))
     return shake(img, 1, int(t * FPS) + 1601)
@@ -248,19 +251,19 @@ def shot_mirror(t):                    # 9. the door opens on a mirror
     d = B["end"] - B["mirror"]
     # the mirror's reflection is *him*, standing where the body used to sit
     refl = smoothstep(0.5, 2.2, local)
+    grin = smoothstep(d - 5.4, d - 4.6, local) if local > d - 5.4 else 0.0
     if refl > 0.02:
-        img = ch.figure(img, "standing", cx=W * 0.80, base=H * 0.86,
-                        scale=0.62 * refl, hands="sides", look=(0.0, 0.0),
+        img = ch.figure(img, "standing", cx=W * 0.46, base=H * 0.84,
+                        scale=0.50 + 0.16 * smoothstep(0, d, local),
+                        hands="sides", look=(0.0, 0.0),
                         blink=blink_at(local, 4.0, 0.5),
-                        rim=(186, 240, 236), rim_offset=(6, -5), body=(9, 28, 38))
-    z = 1.04 + 0.30 * smoothstep(0, d, local)
-    img = zoom(img, z, cx=0.72, cy=0.52)
-    # the last reveal: the reflection smiles, which he is not doing
-    if local > d - 5.4:
-        s = smoothstep(d - 5.4, d - 4.6, local)
-        img = ch.overlay_glow(img, W * 0.80, H * 0.50, 220, (188, 244, 240), 0.12 * s)
+                        rim=(190, 242, 238), rim_offset=(6, -5), body=(9, 28, 38),
+                        grin=grin)
+    img = zoom(img, 1.02 + 0.10 * smoothstep(0, d, local), cx=0.5, cy=0.50)
+    if grin > 0.02:
+        img = ch.overlay_glow(img, W * 0.46, H * 0.62, 240, (188, 244, 240), 0.10 * grin)
         img = text(img, "সে হাসছে।", 40, H * 0.905,
-                   colour=(206, 240, 236), alpha=int(230 * s))
+                   colour=(206, 240, 236), alpha=int(230 * grin))
     return shake(img, 1, int(t * FPS) + 2001)
 
 

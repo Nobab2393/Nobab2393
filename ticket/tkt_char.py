@@ -39,6 +39,20 @@ def _rim(img, mask, colour, width=9, offset=(6, -5)):
     return Image.alpha_composite(img, layer)
 
 
+def smile(draw, cx, cy, half_w=34, dip=7, colour=(176, 232, 228), width=5):
+    """The one expression the film allows on a face: a line, curved up.
+
+    Nothing else about the head changes. A mouth would break the rule that the
+    cast has no faces beyond their eyes; a single hard line, and only when it is
+    the point of the shot, does not.
+    """
+    pts = []
+    for i in range(17):
+        u = -1 + 2 * i / 16
+        pts.append((cx + u * half_w, cy + dip * (u * u) - dip * 0.35))
+    draw.line(pts, fill=colour + (255,), width=width, joint="curve")
+
+
 def eyes(draw, cx, cy, gap=15, size=5.2, look=(0.0, 0.0), blink=0.0):
     """Two small glints — not a face you read, just proof of life.
 
@@ -184,7 +198,7 @@ def echo_mask(cx, base, scale, offset=34.0, hands="sides"):
 
 def figure(bg, kind="standing", cx=540, base=1500, scale=1.0, rim=(150, 224, 220),
            look=(0.0, 0.0), blink=0.0, phase=0.0, hands="sides", lean=0.0,
-           rim_offset=(7, -6), reach=0.0, ghost=0.0, body=(6, 18, 26)):
+           rim_offset=(7, -6), reach=0.0, ghost=0.0, body=(6, 18, 26), grin=0.0):
     """Composite one silhouette + rim + eyes onto `bg` (RGB). Returns a new RGB image."""
     base_img = bg.convert("RGBA")
     mask = Image.new("L", base_img.size, 0)
@@ -211,6 +225,9 @@ def figure(bg, kind="standing", cx=540, base=1500, scale=1.0, rim=(150, 224, 220
     eye_layer = Image.new("RGBA", out.size, (0, 0, 0, 0))
     ed = ImageDraw.Draw(eye_layer)
     eyes(ed, hx, hy, gap=15 * s, size=5.2 * s, look=look, blink=blink)
+    if grin > 0.02:
+        smile(ed, hx, hy + 30 * s, half_w=26 * s * grin, dip=7 * s * grin,
+              colour=(176, 232, 228), width=max(2, int(4.5 * s)))
     out = Image.alpha_composite(out, eye_layer)
     return out.convert("RGB")
 
