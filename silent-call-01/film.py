@@ -14,6 +14,7 @@ the waveform where they are heard.
 
 import argparse
 import bisect
+from collections import OrderedDict
 import json
 import math
 import os
@@ -370,16 +371,18 @@ def anim(sp, blink=0.0, mouth=0.0, anchors=None):
 
 
 def put(im, name, x, feet=None, head=None, h=0.6, expo=1.0, tint=(1, 1, 1), lift=0.0,
-        rim=None, rim_amt=0.0, shadow=0.55, flip=False, blink=0.0, mouth=0.0, anchors=None,
+        rim=None, rim_amt=0.0, shadow=0.55, flip=False, blink=0.0, mouth=None, anchors=None,
         shadow_dir=(-1.0, 0.35)):
     if not os.path.exists(os.path.join(HERE, "char", name + ".png")):
         return None                      # the sprite is still being painted
     sp = cast.sprite(name)
     feet_px = None if feet is None else feet * H
-    if anchors and (blink > 0.02 or mouth > 0.02):
-        # the face is animated on the sprite, then cached with everything else: quantise the two
-        # curves so a blink is three caches, not thirty
-        sp = _face_cached(name, sp, anchors, round(blink, 1), round(mouth * 5) / 5.0)
+    if not isinstance(mouth, tuple):
+        mouth = (0, float(mouth or 0.0))
+    if anchors and blink > 0.02:
+        # the lids are animated on the sprite, then cached with everything else: quantise the
+        # curve so a blink is three caches, not thirty
+        sp = _face_cached(name, sp, anchors, round(blink * 2) / 2.0)
     prep = cast.prepare(sp, int(h * H), expo=expo, tint=tint, lift=lift, rim=rim,
                         rim_amt=rim_amt, shadow=shadow, shadow_dir=shadow_dir)
     if flip:
@@ -387,17 +390,30 @@ def put(im, name, x, feet=None, head=None, h=0.6, expo=1.0, tint=(1, 1, 1), lift
     top = int(feet_px - prep["h"]) if feet_px is not None else int(head * H)
     left = int(x * W - prep["w"] / 2)
     cast.blit(im, prep, left, top, feet=feet_px)
+    if anchors and mouth and mouth[0]:
+        mx0, my0, mx1, my1 = anchors["mouth"]
+        if flip:
+            mx0, mx1 = 1.0 - mx1, 1.0 - mx0
+        w, h = prep["w"], prep["h"]
+        cast.mouth_on(im, (left + mx0 * w, top + my0 * h, left + mx1 * w, top + my1 * h),
+                      int(mouth[0]), float(mouth[1]))
     return (left, top)
 
 
-_facecache = {}
+_facecache = OrderedDict()
+FACE_CACHE = 14          # a head at 1080p is ~11 MB; more than this and the render runs out
 
 
-def _face_cached(name, sp, anchors, blink, mouth):
-    key = (name, blink, mouth)
-    if key not in _facecache:
-        _facecache[key] = cast.face(sp, anchors, blink=blink, mouth=mouth)
-    return _facecache[key]
+def _face_cached(name, sp, anchors, blink):
+    key = (name, blink)
+    if key in _facecache:
+        _facecache.move_to_end(key)
+        return _facecache[key]
+    out = cast.face(sp, anchors, blink=blink)
+    _facecache[key] = out
+    while len(_facecache) > FACE_CACHE:
+        _facecache.popitem(last=False)
+    return out
 
 
 def _flipped(prep):
@@ -421,14 +437,16 @@ def blink_at(t, seed=0.0, every=4.2):
     return 0.0
 
 
-def mouth_at(beat, t):
-    if not beat or not beat.get("env"):
-        return 0.0
-    i = int((t - beat["at"]) * FPS)
-    env = beat["env"]
-    if 0 <= i < len(env):
-        return float(env[i])
-    return 0.0
+def mouth_at(beat, t, soft=1.0):
+    """The viseme (shape) and how far the shape is carried, at this frame of this take."""
+    if not beat or not beat.get("vis"):
+        return (0, 0.0)
+    i = int((t - beat["at"]) * FPS * beat.get("speed", 1.0))
+    vis = beat["vis"]
+    if 0 <= i < len(vis):
+        v, a = vis[i]
+        return (int(v), float(a) * soft)
+    return (0, 0.0)
 
 
 # --------------------------------------------------------------------------- the shots
@@ -513,6 +531,7 @@ SHOTS = {
     "s21": dict(plate="corridor", dark=0.86, cam=((0.50, 0.56, 1.24), (0.50, 0.52, 1.40)),
                 seed=1.01, hud="SHIFT SUPERVISOR", cap=True,
                 people=[dict(sp="habib", x=0.52, feet=0.90, h=0.62, expo=0.94,
+                             blink="head", mouth="spoken",
                              rim=HEAD_RIM, rim_amt=0.30, shadow_dir=(-1.0, 0.3))]),
 
     # b11 · the morse
@@ -533,6 +552,7 @@ SHOTS = {
     "s25": dict(plate="corridor", dark=0.80, cam=((0.48, 0.50, 1.34), (0.50, 0.46, 1.52)),
                 seed=1.13, hud="SHIFT SUPERVISOR", cap=True,
                 people=[dict(sp="habib", x=0.54, feet=0.94, h=0.72, expo=0.94,
+                             blink="head", mouth="spoken",
                              rim=HEAD_RIM, rim_amt=0.32, shadow_dir=(-1.0, 0.3))]),
 
     # b14 · the bracelet
@@ -681,14 +701,13 @@ def frame_at(t, tl):
         sp = p["sp"]
         heads = HEAD_ANCHORS.get(sp)
         bl = 0.0
-        mo = 0.0
+        mo = (0, 0.0)
         if p.get("blink") == "head" and heads:
             bl = blink_at(t, seed=p.get("x", 0.5), every=4.6)
         if p.get("mouth") and heads:
-            if p["mouth"] == "spoken":
-                mo = mouth_at(beat, t) if beat.get("who") == "rakib" else 0.0
-            elif p["mouth"] == "whisper":
-                mo = mouth_at(beat, t) * 0.5 if beat.get("who") == "rakib" else 0.0
+            soft = 0.62 if p["mouth"] == "whisper" else 1.0
+            owner = "habib" if sp.startswith("habib") else "rakib"
+            mo = mouth_at(beat, t, soft) if beat.get("who") == owner else (0, 0.0)
         put(im, sp, p["x"], feet=p.get("feet"), head=p.get("head"), h=p["h"],
             expo=p.get("expo", 1.0), tint=p.get("tint", (1, 1, 1)), lift=p.get("lift", 0.0),
             rim=p.get("rim"), rim_amt=p.get("rim_amt", 0.0), shadow=p.get("shadow", 0.5),
@@ -760,7 +779,16 @@ def render(tl, out_path, crf=21, stills=None):
 
 HEAD_ANCHORS = {
     "rakib-head": dict(eyes=[(0.358, 0.296, 0.454, 0.350), (0.502, 0.296, 0.600, 0.350)],
-                       mouth=(0.432, 0.468, 0.556, 0.522)),
+                       mouth=(0.432, 0.462, 0.556, 0.516)),
+    # the profile behind the boom mic: one eye, the lips just above the mic
+    "rakib-whisper": dict(eyes=[(0.105, 0.375, 0.200, 0.435)],
+                          mouth=(0.160, 0.640, 0.280, 0.700)),
+    # three-quarter, seated: the head is small in frame, the mouth is a few pixels
+    "rakib-seated": dict(eyes=[(0.615, 0.148, 0.725, 0.198)],
+                         mouth=(0.650, 0.222, 0.765, 0.272)),
+    # the supervisor, standing: glasses, a moustache, and the lips right under it
+    "habib": dict(eyes=[(0.256, 0.080, 0.312, 0.100), (0.342, 0.080, 0.400, 0.100)],
+                  mouth=(0.298, 0.137, 0.368, 0.153)),
 }
 
 

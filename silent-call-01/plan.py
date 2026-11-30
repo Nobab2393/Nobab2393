@@ -13,6 +13,7 @@ import subprocess
 import numpy as np
 
 import lines as L
+import visemes as V
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AUDIO = os.path.join(HERE, "audio", "trim")
@@ -191,8 +192,9 @@ def build(verbose=True):
             db = envelope(x)
         start = t + LEAD_IN + float(beat.get("pause_before", 0.0))
         env = mouth_env(path, d, sp) if os.path.exists(path) else []
+        vis = V.frames(path) if os.path.exists(path) else []
         entry = dict(id=beat["id"], beat=beat["beat"], at=start, dur=d, path=path, speed=sp,
-                     who=beat.get("who"), env=env)
+                     who=beat.get("who"), env=env, vis=vis)
         timeline.append(entry)
         narration.append(dict(id=beat["id"], path=path, at=start, dur=d, speed=sp,
                               who=beat.get("who"), voice=beat.get("voice"),

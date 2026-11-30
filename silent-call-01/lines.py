@@ -74,7 +74,7 @@ END_CARD = "কলটা কেটে দিলাম না।"
 END_CARD2 = "পার্ট ২ — রাত ৩:০৪"
 END_SUB = "নীরব কল · ৯৯৯"
 
-VOICES = {"rakib": "voice-54", "habib": "voice-54"}
+VOICES = {"rakib": "voice-45", "habib": "voice-45"}   # এক কণ্ঠ; হাবিবের লাইন ফিল্টার করা
 
 CAST = {
     "rakib": dict(name="রাকিব", role="৩২ · ৯৯৯ ডিসপ্যাচার · সাত বছর"),
