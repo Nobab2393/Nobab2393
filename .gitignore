@@ -8,3 +8,4 @@ build/stills/
 build/voice.wav
 node_modules/
 output/*.mp4
+.pytest_cache/
