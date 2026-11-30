@@ -196,7 +196,13 @@ def render_frame(t, frame_no):
         return composite("suspects", None, t - FACES[0][2], B["deny"] - FACES[0][2],
                           frame_no, pan=0.16)
     if t < B["clue1"]:
-        return shot("deny", t - B["deny"], B["clue1"] - B["deny"], frame_no)
+        # Kabir has been in frame since the montage; break him out briefly so twenty
+        # seconds of the same figure is two shots instead of one long hold
+        KABIR_OUT = 74.0
+        if t < KABIR_OUT:
+            return composite("suspects", None, t - FACES[0][2], KABIR_OUT - FACES[0][2],
+                             frame_no, pan=0.16)
+        return shot("deny", t - KABIR_OUT, B["clue1"] - KABIR_OUT, frame_no)
     if t < B["clue2"]:
         return shot("clue1", t - B["clue1"], B["clue2"] - B["clue1"], frame_no)
     if t < B["ticket"]:
@@ -207,8 +213,13 @@ def render_frame(t, frame_no):
     if t < B["rabea"]:
         img = shot("name", t - B["name"], B["rabea"] - B["name"], frame_no)
         a = smoothstep(0.2, 1.1, t - B["name"])
-        img = text(img, "যাত্রী:", 44, H * 0.40, colour=(238, 211, 152), alpha=int(220 * a))
-        img = text(img, "SI কবির হোসেন", 74, H * 0.455, colour=(246, 228, 186), alpha=int(255 * a))
+        # a scrim, so the name reads against the corridor instead of over the face
+        scrim = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(scrim).rectangle([0, H * 0.665, W, H * 0.815],
+                                        fill=(2, 8, 12, int(190 * a)))
+        img = Image.alpha_composite(img.convert("RGBA"), scrim).convert("RGB")
+        img = text(img, "যাত্রী:", 44, H * 0.695, colour=(238, 211, 152), alpha=int(230 * a))
+        img = text(img, "SI কবির হোসেন", 74, H * 0.745, colour=(246, 228, 186), alpha=int(255 * a))
         return img
     if t < B["card"]:
         return shot("rabea", t - B["rabea"], B["card"] - B["rabea"], frame_no)
