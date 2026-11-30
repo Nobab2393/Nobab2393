@@ -36,6 +36,8 @@ def bounds(path):
 def main():
     os.makedirs(DST, exist_ok=True)
     for beat in L.BEATS:
+        if beat.get("silent"):
+            continue
         src = os.path.join(SRC, beat["id"] + ".mp3")
         if not os.path.exists(src):
             print("missing", src)

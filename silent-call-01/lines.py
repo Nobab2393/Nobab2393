@@ -22,8 +22,9 @@ BEATS = [
          "আমি নিচু গলায় বললাম, আপনি কথা বলতে না পারলে একবার ঠোকা দিন। না হলে দুবার। "
          "লাইনে নীরবতা। তারপর…"),
 
-    dict(id="b03", who="rakib", beat="প্রথম ঠক", pause_before=0.0, pause_after=0.0, text=
-         "ঠক।"),
+    # the first knock is a sound, not a word: no take, just the line going quiet for a second
+    dict(id="b03", who="rakib", beat="প্রথম ঠক", pause_before=0.05, pause_after=0.05, text="",
+         silent=1.05),
 
     dict(id="b04", who="rakib", beat="প্রশ্ন", pause_before=0.10, pause_after=0.0, text=
          "আপনি কি বিপদে আছেন? … আপনি কি কেউ আটকে রেখেছে? … আপনি কি জানেন আপনি কোথায়? "

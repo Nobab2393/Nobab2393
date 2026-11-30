@@ -478,6 +478,8 @@ def narration_track(tl):
     buf = np.zeros((n, 2), np.float32)
     tmp = os.path.join(BUILD, "line.wav")
     for item in tl["narration"]:
+        if not item.get("path"):
+            continue
         extra = FILTERS.get(item.get("who"), "")
         subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", item["path"],
                         "-filter:a", ("atempo=%0.3f,highpass=f=90,"

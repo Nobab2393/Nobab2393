@@ -86,6 +86,8 @@ def main(video):
     print("— cuts land in silence")
     clips = {}
     for b in tl["beats"]:
+        if not b.get("path"):
+            continue                     # the first knock is a sound effect, not a take
         clips[b["id"]] = P.silences(P.load(b["path"]))
 
     worst, bad = -999.0, 0
@@ -94,7 +96,7 @@ def main(video):
         local = (s["t0"] - beat["at"]) * beat.get("speed", tl["speed"])   # un-sped clip time
         if local <= 0.08:
             continue          # the first shot of a beat: its pause is the gap, not the clip
-        x = P.load(beat["path"]) if beat["id"] not in clips else None
+        x = P.load(beat["path"]) if (beat.get("path") and beat["id"] not in clips) else None
         runs = clips[beat["id"]]
         inside = any(a <= local <= b for a, b in runs)
         if not inside:
