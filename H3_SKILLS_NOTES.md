@@ -102,3 +102,52 @@ the official API (`platform.minimax.io`, `video-generation-v2-create`, needs the
 
 Demonstration of the portable half: `h3-prompts/law5_bangla_h3.md` rewrites the Law 5 concept into
 a legal T2VA prompt and a Ref2VA prompt that uses the existing `images/*.png` character art.
+
+---
+
+## 4 · Re-read at HEAD `199b7d0` (2026-10-28) — still current
+
+Checked: `pushed_at` 2026-10-28, latest commit still `199b7d0`, 12.3k stars, no
+newer release. So the notes above describe the live state of the repo.
+
+### What was added this pass
+
+- Read `references/base-en.txt` (222 lines) and `references/ref-en.txt` (341 lines)
+  in full rather than from the summary, and re-verified the rules.
+- Read the repo `README.md` (452 lines): model geometry, serving, and the real
+  request schema from `scripts/readme/reproducible-768p-*.sh`.
+
+### Corrections and additions to the notes above
+
+1. **Exact request schema** (SGLang serves `POST /v1/videos`):
+   `{"task": "t2va"|"fl2va"|"ref2va", "prompt": "<the whole prompt>", "conditions": [...],
+   "target": {"short_edge": 768, "aspect_ratio": "16:9", "duration_seconds": 10}, "seed": 0}`
+   - `conditions` entries are `{"type": "image"|"video"|"audio", "uri": ...}`;
+     keyframes add `"role": "keyframe", "frame_index": 0`.
+   - `uri` accepts `file:///abs/path` as well as `http(s)://` — resolved **by the
+     server process**, not the client.
+2. **Speakers are not in `conditions` at all.** The prompt carries them. So the
+   "one voice per character" ask is enforced purely by `(S1)`…`(S5)` wording plus
+   optional `<Audio N>` voice-timbre references in Ref2VA.
+3. **Bangla is not in the 11 stable dialogue languages.** Stable: Arabic, Chinese,
+   English, French, German, Italian, Japanese, Korean, Portuguese, Russian, Spanish;
+   "additional languages supported to varying degrees". Bengali output quality is
+   therefore unverified — the single biggest risk in using H3 for these films.
+4. **Model shape**: H3-Omni-Transformer is 33 B dense, ~13 B of it AdaLN branches
+   that are *not loaded for inference*; text encoder is the full Qwen3-VL-32B with
+   hidden states taken from layer 50. Visual VAE is f16t4d24 (16× spatial, 4×
+   temporal, 24 latent channels). Audio VAE: 32 kHz, 40 Hz latent rate, per-channel.
+5. **Not open-sourced**: `H3-Context-IR` (the prompt-enhancement front end) and
+   `H3-Regenerate-2K`. Only `H3-Base` (FL2VA and Ref2VA checkpoints) is weights-available.
+   The "Full 2K Workflow" is therefore *local 768p + hosted API calls*.
+6. **Serving**: `sglang serve --model-path MiniMaxAI/MiniMax-H3 --num-gpus 4
+   --ulysses-degree 4 --model-variant {fl2va|ref2va}`. Also vLLM, diffusers
+   (`ModularPipeline`, commit `f53d552`), and ComfyUI templates.
+
+### Worked demonstration
+
+`h3-prompts/sonar_horin_h3.md` — the lesson film's 10 Bengali lines rewritten as
+9 H3 prompts (6 base-mode T2VA/FL2VA/L2VA + 1 Ref2VA using our own cast art and
+voice references). Every line is verbatim from `lesson/SCRIPT.md`; all structural
+rules machine-checked (shot-1 timestamps, cut ordering, `<d>` language tags,
+soundscape purity) and passing.
