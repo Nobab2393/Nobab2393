@@ -11,3 +11,7 @@ output/*.mp4
 .pytest_cache/
 build/
 ticket/vo/*.mp3
+
+ticket/vo2/*.mp3
+ticket/vo3/*.mp3
+ticket/vo3t/*.mp3

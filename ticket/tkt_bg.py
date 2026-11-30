@@ -209,16 +209,8 @@ def get(name):
     return _CACHE[name]
 
 
-if __name__ == "__main__":
-    here = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.join(here, "..", "build")
-    os.makedirs(out, exist_ok=True)
-    for n in BUILDERS:
-        if n == "black":
-            continue
-        im = get(n)
-        im.save(os.path.join(out, f"tkt_{n}.png"))
-        print(n, "->", cel.audit(im))
+
+
 
 
 # --------------------------------------------------------------------------
@@ -438,11 +430,154 @@ def corridor_end(seed=10, lit=4):
     return _vignette(img, 0.72)
 
 
+
+
+# --------------------------------------------------------------------------
+# part 3 — the last rooms
+# --------------------------------------------------------------------------
+
+def _glow(img, x, y, r, colour, strength=0.2):
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.ellipse([x - r, y - r, x + r, y + r], fill=colour + (int(255 * strength),))
+    layer = layer.filter(ImageFilter.GaussianBlur(r * 0.55))
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
+def cctv(seed=11):
+    """The scanner's own recording, replayed on a small monitor.
+
+    Part 3's worst image is a man walking away from a camera, so the frame here is
+    built as a monitor inside the dark room: bezel, scanlines, a timestamp strip.
+    The picture stays deliberately lower-contrast than anything else in the series —
+    it is a copy of reality, and copies are worse.
+    """
+    img = Image.new("RGB", (W, H), (2, 9, 13))
+    d = ImageDraw.Draw(img)
+    # the room around the monitor
+    d.rectangle([0, 0, W, H], fill=(3, 14, 20))
+    # monitor body
+    mx0, mx1 = W * 0.07, W * 0.93
+    my0, my1 = H * 0.20, H * 0.72
+    d.rounded_rectangle([mx0, my0, mx1, my1], 22, fill=C["void"])
+    d.rounded_rectangle([mx0 + 16, my0 + 16, mx1 - 16, my1 - 16], 10, fill=(10, 44, 54))
+    # the frame inside the glass: a corridor, flattened
+    ix0, ix1 = mx0 + 44, mx1 - 44
+    iy0, iy1 = my0 + 44, my1 - 96
+    d.rectangle([ix0, iy0, ix1, iy1], fill=(16, 62, 72))
+    d.polygon([(ix0, iy0), (W * 0.5, iy0 + (iy1 - iy0) * 0.22),
+               (ix1, iy0), (ix1, iy1), (ix0, iy1)], fill=(11, 48, 58))
+    # the aisle receding, hard lines
+    cxm = (ix0 + ix1) / 2
+    d.polygon([(ix0, iy0 + 40), (cxm - 90, iy0 + 90), (cxm - 90, iy1 - 40), (ix0, iy1)],
+              fill=(20, 78, 88))
+    d.polygon([(ix1, iy0 + 40), (cxm + 90, iy0 + 90), (cxm + 90, iy1 - 40), (ix1, iy1)],
+              fill=(8, 38, 46))
+    d.polygon([(cxm - 90, iy0 + 90), (cxm + 90, iy0 + 90),
+               (cxm + 70, iy1 - 40), (cxm - 70, iy1 - 40)], fill=(26, 96, 104))
+    # scanlines
+    for y in range(int(iy0), int(iy1), 6):
+        d.line([ix0, y, ix1, y], fill=(13, 56, 66), width=1)
+    # timestamp strip
+    d.rectangle([ix0, iy1 + 14, ix1, iy1 + 62], fill=(3, 18, 25))
+    for i in range(4):
+        d.rectangle([ix0 + 20 + i * 120, iy1 + 28, ix0 + 100 + i * 120, iy1 + 48],
+                    fill=C["deep"] if i < 3 else C["mid"])
+    # the monitor's own glow bleeding onto the dark room
+    img = _glow(img, cxm, (my0 + my1) / 2, 520, (40, 130, 140), 0.10)
+    img = _grain(img, 6, seed)
+    return _vignette(img, 0.70)
+
+
+def platform_edge(seed=12):
+    """The last lamp on the platform, seen from a moving window.
+
+    Everything in this frame is one-directional: the lamp, the rail, the rain. It is
+    the only shot in the trilogy where the camera is *leaving*.
+    """
+    img = _canvas((3, 15, 23), (5, 24, 33))
+    d = ImageDraw.Draw(img)
+    # platform slab running away to the right
+    d.polygon([(0, H * 0.58), (W, H * 0.46), (W, H), (0, H)], fill=(8, 33, 43))
+    d.line([(0, H * 0.58), (W, H * 0.46)], fill=C["mid"], width=9)
+    # canopy
+    d.polygon([(0, H * 0.10), (W, H * 0.02), (W, H * 0.13), (0, H * 0.22)], fill=C["void"])
+    for i in range(4):
+        x = W * (0.14 + i * 0.24)
+        d.rectangle([x, H * 0.14, x + 12, H * 0.56], fill=C["shadow"])
+    # the last lamp, and it is the only warm pixel in part 3 — rationed to one
+    lx, ly = W * 0.72, H * 0.20
+    d.rectangle([lx - 5, ly - 54, lx + 5, ly], fill=C["haze"])
+    d.ellipse([lx - 26, ly - 14, lx + 26, ly + 26], fill=(238, 211, 152))
+    # rails leaving frame
+    d.line([(0, H * 0.93), (W, H * 0.72)], fill=C["mid"], width=8)
+    d.line([(0, H * 0.97), (W, H * 0.76)], fill=C["deep"], width=6)
+    # rain, hard diagonals, no blur
+    for i in range(46):
+        x = (i * 83) % W
+        y = (i * 197) % int(H * 0.7)
+        d.line([x, y, x - 16, y + 58], fill=(30, 96, 104), width=3)
+    img = _grain(img, 4, seed)
+    return _vignette(img, 0.68)
+
+
+def mirror_cabin(seed=13):
+    """Cabin 4 in the first light — and the mirror nobody reported.
+
+    The room from part 1, rebuilt at dawn: the window is no longer black, the lamp is
+    off, and the wardrobe door on the right carries a full-height mirror. Because the
+    audience already knows this room, every difference reads without a line of text.
+    """
+    img = _canvas((16, 46, 58), (7, 26, 35))
+    d = ImageDraw.Draw(img)
+    # window with first light — the only time the film allows a lighter sky
+    win = [W * 0.14, H * 0.09, W * 0.62, H * 0.30]
+    d.rectangle(win, fill=(28, 76, 88), outline=C["shadow"], width=7)
+    d.rectangle([win[0] + 14, win[1] + 14, win[2] - 14, win[3] - 14], fill=(38, 94, 104))
+    for i in range(4):
+        y = win[1] + 44 + i * 52
+        d.line([win[0] + 20, y, win[2] - 20, y - 70], fill=(52, 120, 128), width=8)
+    # ceiling
+    d.pieslice([-W * 0.3, -H * 0.34, W * 1.3, H * 0.16], 0, 180, fill=C["shadow"])
+    # bunk, stripped — the mattress bare, no sheet
+    bunk_y = int(H * 0.62)
+    d.rectangle([0, bunk_y, W * 0.58, bunk_y + 66], fill=C["deep"])
+    d.rectangle([0, bunk_y + 66, W * 0.58, bunk_y + 98], fill=C["void"])
+    d.rectangle([0, bunk_y - 40, W * 0.58, bunk_y], fill=C["understory"])
+    # the wardrobe with its mirror, right of frame, full height
+    wx0, wx1 = W * 0.62, W * 0.98
+    d.rectangle([wx0, H * 0.36, wx1, H * 0.90], fill=C["fg"])
+    d.rectangle([wx0 + 12, H * 0.38, wx1 - 12, H * 0.88], fill=(17, 54, 66))
+    # the mirror itself: a cooler, flatter panel — it reflects, so it is lighter
+    d.rectangle([wx0 + 26, H * 0.40, wx1 - 26, H * 0.86], fill=(46, 104, 114))
+    d.polygon([(wx0 + 26, H * 0.40), (wx1 - 26, H * 0.40),
+               (wx1 - 26, H * 0.46), (wx0 + 26, H * 0.44)], fill=(62, 124, 132))
+    d.line([(wx0 + 26, H * 0.86), (wx1 - 26, H * 0.86)], fill=C["haze"], width=4)
+    # floor
+    d.rectangle([0, int(H * 0.90), W, H], fill=(5, 20, 28))
+    img = _grain(img, 4, seed)
+    return _vignette(img, 0.66)
+
 BUILDERS.update({
     **{f"far{n}": (lambda n=n: corridor_end(lit=n)) for n in range(5)},
+    "cctv": cctv,
+    "edge": platform_edge,
+    "mirror": mirror_cabin,
     "vestibule": vestibule,
     "night": corridor_night,
     "latch": latch,
     "gate": gate_shed,
     "far": corridor_end,
 })
+
+
+if __name__ == "__main__":
+    here = os.path.dirname(os.path.abspath(__file__))
+    out = os.path.join(here, "..", "build")
+    os.makedirs(out, exist_ok=True)
+    for n in BUILDERS:
+        if n == "black":
+            continue
+        im = get(n)
+        im.save(os.path.join(out, f"tkt_{n}.png"))
+        print(n, "->", cel.audit(im))
