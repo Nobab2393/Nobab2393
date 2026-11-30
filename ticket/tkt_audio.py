@@ -16,7 +16,7 @@ import subprocess
 import numpy as np
 
 SR = 44100
-TOTAL = 120.0
+TOTAL = 124.0
 
 
 # --------------------------------------------------------------------------
@@ -124,7 +124,7 @@ def drone(dur=TOTAL, f0=55.0, seed=3):
     return np.stack([sig + sig2, sig], axis=1).astype(np.float32)
 
 
-def heartbeat(dur=TOTAL, start=108.0, bpm=58.0):
+def heartbeat(dur=TOTAL, start=110.0, bpm=58.0):
     """Two thumps per beat, quiet — starts under the scanner reveal."""
     n = int(dur * SR)
     out = np.zeros((n, 2), dtype=np.float32)
@@ -148,7 +148,7 @@ def heartbeat(dur=TOTAL, start=108.0, bpm=58.0):
     return out
 
 
-def whistle(dur=TOTAL, at=(0.6, 119.2), amp=0.13):
+def whistle(dur=TOTAL, at=(0.6, 123.2), amp=0.13):
     """The shriek that opens and closes the film."""
     n = int(dur * SR)
     out = np.zeros((n, 2), dtype=np.float32)
@@ -171,21 +171,78 @@ def whistle(dur=TOTAL, at=(0.6, 119.2), amp=0.13):
 # mix
 # --------------------------------------------------------------------------
 
-def build_audio(path, lines=(), narration_gain=1.0, seed=11):
+def gate_on_silence(narration, cuts, floor=0.006, min_gap=0.45):
+    """Move each gate onto the longest real pause near it.
+
+    Hand-timed gates kept landing on speech, because the mp3 clips carry leading
+    silence and the script's sentence breaks are not where the TTS put them. So the
+    placement is measured instead: find voice-inactive stretches in the narration
+    bus, and snap each requested gate to the middle of the best one within ±1.2 s.
+    """
+    hop = int(0.01 * SR)
+    env = np.array([np.sqrt((narration[i:i + hop] ** 2).mean())
+                    for i in range(0, len(narration) - hop, hop)])
+    quiet = env < floor
+    runs, start = [], None
+    for i, q in enumerate(quiet):
+        if q and start is None:
+            start = i
+        elif not q and start is not None:
+            runs.append((start * 0.01, (i - start) * 0.01))
+            start = None
+    if start is not None:
+        runs.append((start * 0.01, (len(quiet) - start) * 0.01))
+
+    moved = []
+    for want, length in cuts:
+        best, best_q = None, -1.0
+        for a, ln in runs:
+            if ln < min_gap:
+                continue
+            mid = a + ln / 2
+            if abs(mid - want) > 2.6:
+                continue
+            if ln > best_q:
+                best, best_q = (mid, ln), ln
+        if best is None:
+            moved.append((want, length))
+            continue
+        mid, ln = best
+        span = max(0.30, min(length, ln * 0.7))
+        moved.append((mid - span / 2, span))
+    return moved
+
+
+def build_audio(path, lines=(), narration_gain=1.0, seed=11, cuts=CUTS):
     """`lines` is [(t0, wav_path)] — already time-stretched, already levelled."""
     import imageio_ffmpeg
     ff = imageio_ffmpeg.get_ffmpeg_exe()
 
     beds = train_bed() + drone() + heartbeat() + whistle()
-    beds = apply_cuts(beds).astype(np.float32)
 
     def read(p):
         r = subprocess.run([ff, "-v", "error", "-i", p, "-f", "s16le",
                             "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True)
         return np.frombuffer(r.stdout, dtype=np.int16).astype(np.float32) / 32768
 
+    # build the narration bus first, so the gates can be placed on its real pauses
+    narr = np.zeros(len(beds), dtype=np.float32)
+    clips = []
     for t0, p in lines:
         x = read(p) * narration_gain
+        clips.append((t0, x))
+        i = int(t0 * SR)
+        j = min(len(narr), i + len(x))
+        if i < len(narr):
+            narr[i:j] += x[: j - i]
+
+    placed = gate_on_silence(narr, cuts)
+    for (a, ln), (b, lm) in zip(cuts, placed):
+        if abs(a - b) > 0.05:
+            print(f"  gate {a:.2f}s -> {b:.2f}s (snapped to a real pause, {lm:.2f}s)")
+    beds = apply_cuts(beds, placed).astype(np.float32)
+
+    for t0, x in clips:
         i = int(t0 * SR)
         j = min(len(beds), i + len(x))
         if i >= len(beds):

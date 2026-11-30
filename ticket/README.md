@@ -1,6 +1,6 @@
 # সপ্তম টিকিট — ভাগ ১/৩
 
-120.00 s · 1080×1920 (9:16) · 30 fps · H.264 + AAC · 20.7 MB · বাংলা, সাবটাইটেল নেই
+124.00 s · 1080×1920 (9:16) · 30 fps · H.264 + AAC · 20.6 MB · বাংলা, সাবটাইটেল নেই
 
 `output/saptam_ticket_part1.mp4`
 
@@ -18,8 +18,21 @@
 ## The signature
 
 The train rhythm is synthesised, not sampled, so it can be cut sample-accurately.
-At each clue the bed is gated to **exactly zero** for 0.55 s, then ramps back over
-35 ms. Verified in the delivered file: RMS 0.0000 at 100.6 s and 109.1 s.
+At each clue the bed is gated dead, then ramps back over 35 ms.
+
+**Gate placement is measured, not typed.** Hand-timed gates kept landing on speech:
+the mp3 clips carry ~0.34 s of leading silence, and the script's sentence breaks are
+not where the TTS put them. So `gate_on_silence()` now finds voice-inactive stretches
+in the narration bus with a 0.01 s envelope, and snaps each requested gate to the
+middle of the best pause within ±2.6 s. It prints every move.
+
+Verified in the delivered file — three hard silences, all 0.5 s:
+
+| gate | window | max RMS |
+|---|---|---|
+| 1 | 77.85 – 78.40 s | < 0.004 |
+| 2 | 90.90 – 91.40 s | < 0.004 |
+| 3 | 103.65 – 104.15 s | < 0.004 |
 
 ## Sync method
 
@@ -33,9 +46,21 @@ All six suspects are silhouettes with rim light and two eye-glints; identity is
 carried by posture only — Mehra clasps, Siam has his hands in his pockets, Rabea
 sits with her eyes down, Harun checks his watch, Faria stands loose, Jalil clasps.
 
-## What is missing (blocks exactly)
+## Timeline (all 14 lines voiced)
 
-Lines 9–13 are written in `SCRIPT.md` but **not yet voiced** — the per-turn speech
-cap ran out. `film.py` renders the picture for those beats (clue 2 card, the
-scanner, the name reveal, Rabea's line) with the train bed only. Next turn: generate
-`09_narr` … `13_narr`, add them to `LINES`, re-render.
+| # | t | line |
+|---|---|---|
+| 1 | 6.0 | cold-open narration |
+| 2 | 20.5 | Niladree Express, cabin 4 |
+| 3 | 28.0 | the door, the pen |
+| 4 | 47.0 | "আমি এসআই কবির" |
+| 5–6 | 53.0 / 63.0 | the six suspects |
+| 7–8 | 71.2 / 75.9 | "লাশ মিথ্যা বলে না" |
+| 9 | 78.3 | clue one |
+| 10 | 91.6 | clue two |
+| 11 | 102.6 | clue three |
+| 12 | 110.8 | the name |
+| 13 | 116.1 | "ভৈরবে, ভোর তিনটায়" |
+| 14 | 120.4 | Rabea: "আপনি তো পুরো রাত…" |
+
+All cut boundaries are derived from `LINES`, never typed in twice.

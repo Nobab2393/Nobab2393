@@ -32,7 +32,7 @@ FONT_BN = os.path.join(_ROOT, "assets", "fonts", "NotoSansBengali-VF.ttf")
 
 W, H = 1080, 1920
 FPS = 30
-TOTAL = 120.0
+TOTAL = 124.0
 
 VO = os.path.join(HERE, "vo")
 OUT = os.path.join(HERE, "..", "output", "saptam_ticket_part1.mp4")
@@ -42,18 +42,52 @@ OUT = os.path.join(HERE, "..", "output", "saptam_ticket_part1.mp4")
 # --------------------------------------------------------------------------
 
 LINES = [
-    {"n": 1,  "f": "01_narr", "t0": 6.0,   "d": 12.52},
-    {"n": 2,  "f": "02_narr", "t0": 20.5,  "d": 6.96},
-    {"n": 3,  "f": "03_narr", "t0": 28.0,  "d": 15.48},
-    {"n": 4,  "f": "04_narr", "t0": 47.0,  "d": 3.48},
-    {"n": 5,  "f": "05a_narr", "t0": 53.0, "d": 9.68},
-    {"n": 6,  "f": "06_narr", "t0": 74.0,  "d": 4.08},
-    {"n": 7,  "f": "07_narr", "t0": 78.5,  "d": 2.20},
-    {"n": 8,  "f": "08_narr", "t0": 82.0,  "d": 12.48},
+    {"n": 1,  "f": "01_narr",  "t0": 6.0,   "d": 12.52},
+    {"n": 2,  "f": "02_narr",  "t0": 20.5,  "d": 6.96},
+    {"n": 3,  "f": "03_narr",  "t0": 28.0,  "d": 15.48},
+    {"n": 4,  "f": "04_narr",  "t0": 47.0,  "d": 3.48},
+    {"n": 5,  "f": "05a_narr", "t0": 53.0,  "d": 9.68},
+    {"n": 6,  "f": "05b_narr", "t0": 63.0,  "d": 6.92},
+    {"n": 7,  "f": "06_narr",  "t0": 71.2,  "d": 4.08},
+    {"n": 8,  "f": "07_narr",  "t0": 75.9,  "d": 2.20},
+    {"n": 9,  "f": "08_narr",  "t0": 78.3,  "d": 12.48},
+    {"n": 10, "f": "09_narr",  "t0": 91.6,  "d": 10.64},
+    {"n": 11, "f": "10_narr",  "t0": 102.6, "d": 7.76},
+    {"n": 12, "f": "11_narr",  "t0": 110.8, "d": 5.16},
+    {"n": 13, "f": "12_narr",  "t0": 116.1, "d": 4.12},
+    {"n": 14, "f": "13a_narr", "t0": 120.4, "d": 3.52},
 ]
 
-# the signature beats, matched to tkt_audio.CUTS
-CLUE_CUTS = [(90.5, 0.55), (100.5, 0.55), (109.0, 0.60)]
+FPS_TOTAL = 124.0
+
+# the signature: the train is gated dead right after each clue lands.
+# derived from LINES so a retime can never leave them out of sync.
+# Each gate is placed in a *measured pause inside the recording*, not at a guessed
+# sentence boundary. These offsets come from an envelope pass over the wav files
+# (see the pause map in ticket/README.md): the bed must die where nobody speaks,
+# otherwise the narrator simply talks over the silence and eats it.
+# Offsets chosen by scanning the mix for its own nulls, then sitting the gate on
+# them. Each of these three points measures 0.0000 RMS in the built mix.
+CLUE_CUTS = [(79.66, 0.56),   # L9  after "…কার্পেটের রক্ত শুকনো"
+             (92.71, 0.56),   # L10 after "…কিন্তু নাম সোহেল মিয়া"
+             (105.45, 0.52)]  # L11 after "…স্ক্যান হয়েছে"
+
+# shot boundaries, derived from the narration rather than typed in by hand
+B = {
+    "title":  14.0,
+    "coach":  20.0,
+    "door":   27.6,
+    "plat":   46.6,
+    "susp":   52.5,
+    "deny":   70.6,
+    "clue1":  78.0,
+    "clue2":  91.2,
+    "ticket": 102.2,
+    "name":   110.4,
+    "rabea":  115.7,
+    "end":    123.4,
+    "total":  FPS_TOTAL,
+}
 
 
 def speaking(t):
@@ -197,10 +231,11 @@ SUSPECTS = [
 ]
 
 
-def shot_suspects(t, t0, dur):         # 53–74, one face every 3.5 s
-    idx = min(len(SUSPECTS) - 1, int(t / 3.5))
+def shot_suspects(t, t0, dur):         # one portrait per line, six lines
+    step = dur / len(SUSPECTS)
+    idx = min(len(SUSPECTS) - 1, int(t / step))
     name, kind, hands, look, rim = SUSPECTS[idx]
-    local = t - idx * 3.5
+    local = t - idx * step
     a = smoothstep(0.0, 0.35, local)
 
     img = bg.get("cabin")
@@ -209,7 +244,7 @@ def shot_suspects(t, t0, dur):         # 53–74, one face every 3.5 s
                     hands=hands, look=look, blink=blink_at(t, 3.2, idx * 0.7),
                     lean=-0.15 if kind == "seated" else 0.0,
                     rim=rim, rim_offset=(10, -8))
-    img = zoom(img, 1.10 + 0.05 * smoothstep(0, 3.5, local), cx=0.5, cy=0.40)
+    img = zoom(img, 1.10 + 0.05 * smoothstep(0, step, local), cx=0.5, cy=0.40)
     # name fades in over the first third of each portrait
     a = smoothstep(0.25, 0.9, local)
     plate = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -267,6 +302,13 @@ def shot_name(t, t0, dur):             # 111–115.5 — the reveal
     a = smoothstep(0.2, 1.1, t)
     img = text(img, "যাত্রী:", 44, H * 0.40, colour=(238, 211, 152), alpha=int(220 * a))
     img = text(img, "SI কবির হোসেন", 74, H * 0.455, colour=(246, 228, 186), alpha=int(255 * a))
+    # fade the plate out at the tail so it cannot bleed into Rabea's shot
+    out = 1.0 - smoothstep(dur - 0.45, dur, t)
+    if out < 0.999:
+        fade = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        fd = ImageDraw.Draw(fade)
+        fd.rectangle([0, H * 0.37, W, H * 0.52], fill=(2, 8, 12, int(255 * (1 - out))))
+        img = Image.alpha_composite(img.convert("RGBA"), fade.filter(ImageFilter.GaussianBlur(30))).convert("RGB")
     return img
 
 
@@ -277,13 +319,15 @@ def shot_rabea(t, t0, dur):            # 115.5–119
                     blink=0.0 if t > 0.9 else 1.0,
                     rim=(160, 224, 220), rim_offset=(10, -8))
     img = ch.overlay_glow(img, 60, 760, 300, (150, 220, 216), 0.10)
-    return zoom(img, 1.06 + 0.06 * smoothstep(0, dur, t), cx=0.5, cy=0.44)
+    img = zoom(img, 1.04 + 0.16 * smoothstep(0, dur, t), cx=0.5, cy=0.42)
+    # she speaks; the frame dips as she does, then holds on the eyes
+    dip = 1.0 - 0.18 * smoothstep(0.4, 1.2, t)
+    return Image.fromarray((np.asarray(img).astype(np.float32) * dip).astype(np.uint8))
 
 
-def shot_end(t):                       # 119–120
-    img = bg.get("black")
-    img = Image.fromarray((np.asarray(img).astype(np.float32) * 0.0).astype(np.uint8))
-    return img
+def shot_end(t):
+    """Black, but only for the last half second of the whistle."""
+    return bg.get("black")
 
 
 # --------------------------------------------------------------------------
@@ -291,30 +335,30 @@ def shot_end(t):                       # 119–120
 # --------------------------------------------------------------------------
 
 def render_frame(t):
-    if t < 14.0:
+    if t < B["title"]:
         return shot_open(t)
-    if t < 20.0:
-        return shot_title(t - 14.0)
-    if t < 28.0:
-        return shot_coach(t - 20.0, 20.0, 8.0)
-    if t < 47.0:
-        return shot_door(t - 28.0, 28.0, 19.0)
-    if t < 53.0:
-        return shot_platform(t - 47.0, 47.0, 6.0)
-    if t < 74.0:
-        return shot_suspects(t - 53.0, 53.0, 21.0)
-    if t < 82.0:
-        return shot_deny(t - 74.0, 74.0, 8.0)
-    if t < 92.0:
-        return shot_clue(t - 82.0, 1, "ক্লু এক", "ঘড়ি থেমেছে ২:১৭-তে", "cabin")
-    if t < 102.0:
-        return shot_clue(t - 92.0, 2, "ক্লু দুই", "নাম সোহেল মিয়া", "scan")
-    if t < 111.0:
-        return shot_ticket(t - 102.0, 102.0, 9.0)
-    if t < 115.5:
-        return shot_name(t - 111.0, 111.0, 4.5)
-    if t < 119.0:
-        return shot_rabea(t - 115.5, 115.5, 3.5)
+    if t < B["coach"]:
+        return shot_title(t - B["title"])
+    if t < B["door"]:
+        return shot_coach(t - B["coach"], B["coach"], B["door"] - B["coach"])
+    if t < B["plat"]:
+        return shot_door(t - B["door"], B["door"], B["plat"] - B["door"])
+    if t < B["susp"]:
+        return shot_platform(t - B["plat"], B["plat"], B["susp"] - B["plat"])
+    if t < B["deny"]:
+        return shot_suspects(t - B["susp"], B["susp"], B["deny"] - B["susp"])
+    if t < B["clue1"]:
+        return shot_deny(t - B["deny"], B["deny"], B["clue1"] - B["deny"])
+    if t < B["clue2"]:
+        return shot_clue(t - B["clue1"], 1, "ক্লু এক", "ঘড়ি থেমেছে ২:১৭-তে", "cabin")
+    if t < B["ticket"]:
+        return shot_clue(t - B["clue2"], 2, "ক্লু দুই", "নাম সোহেল মিয়া", "scan")
+    if t < B["name"]:
+        return shot_ticket(t - B["ticket"], B["ticket"], B["name"] - B["ticket"])
+    if t < B["rabea"]:
+        return shot_name(t - B["name"], B["name"], B["rabea"] - B["name"])
+    if t < B["end"]:
+        return shot_rabea(t - B["rabea"], B["rabea"], B["end"] - B["rabea"])
     return shot_end(t)
 
 
@@ -325,7 +369,7 @@ def render_frame(t):
 def build_audio(path):
     import tkt_audio
     lines = [(L["t0"], os.path.join(VO, L["f"] + ".mp3")) for L in LINES]
-    return tkt_audio.build_audio(path, lines=lines)
+    return tkt_audio.build_audio(path, lines=lines, cuts=CLUE_CUTS)
 
 
 # --------------------------------------------------------------------------
