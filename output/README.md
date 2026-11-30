@@ -9,7 +9,14 @@
 | ২ | `saptam_ticket_part2.mp4` | 124.00 s | 22 MB |
 | ৩ | `saptam_ticket_part3.mp4` | 124.00 s | 21 MB |
 
-ডাউনলোড: `https://github.com/Nobab2393/Nobab2393/raw/media-saptam-ticket/<file>`
+ডাউনলোড (ব্রাউজারে ক্লিক করলেই ফাইল নামবে):
+
+- ভাগ ১ — https://github.com/Nobab2393/Nobab2393/raw/arena/24c2a3ea-nobab2393/output/saptam_ticket_part1.mp4
+- ভাগ ২ — https://github.com/Nobab2393/Nobab2393/raw/arena/24c2a3ea-nobab2393/output/saptam_ticket_part2.mp4
+- ভাগ ৩ — https://github.com/Nobab2393/Nobab2393/raw/arena/24c2a3ea-nobab2393/output/saptam_ticket_part3.mp4
+
+ব্র্যাঞ্চ: `arena/24c2a3ea-nobab2393`. ফাইল বদলালে লিংকও বদলাবে, তাই
+স্থায়ী লিংক দরকার হলে ওই কমিট-হ্যাশ পিন করে দিতে হবে।
 
 কেন `media-saptam-ticket` ব্রাঞ্চ: মিডিয়া ব্লব আলাদা রাখলে `main`-এ প্রতিবার
 ৬৩ MB ইতিহাস বাড়ে না। ভিডিও বদলালে শুধু ওই ব্রাঞ্চে নতুন কমিট।
