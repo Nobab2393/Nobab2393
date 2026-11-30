@@ -46,7 +46,7 @@ SHOTS = [
     ("clue1",  "shot_open",     (1.44, 1.50, 0.52, 0.54, 0.44, 0.42)),
     ("clue2",  "shot_scan",     (1.22, 1.30, 0.50, 0.48, 0.46, 0.44)),
     ("ticket", "shot_scan",     (1.34, 1.42, 0.50, 0.52, 0.44, 0.42)),
-    ("name",   "shot_scan",     (1.44, 1.50, 0.50, 0.50, 0.42, 0.40)),
+    ("name",   "shot_mirror",   (1.20, 1.30, 0.66, 0.64, 0.46, 0.44)),
     ("rabea",  "ch_rabea_sheet2", (2.30, 2.40, 0.50, 0.50, 0.46, 0.48)),
 ]
 
@@ -75,11 +75,10 @@ def get_plate(name):
 FACES = [
     # name,        plate,             cut at,  eye box on the plate (fractions), camera
     # eye boxes are per eye, measured on the plate (fractions of plate width/height)
-    ("meher",  "ch_meher",      53.12, [(0.396, 0.2850, 0.4375, 0.2985),
-                                        (0.517, 0.2850, 0.5585, 0.2985)],
+    ("meher",  "ch_meher",      53.12, [(0.4275, 0.2870, 0.4695, 0.3015),
+                                        (0.5480, 0.2870, 0.5900, 0.3015)],
                                         (1.62, 1.74, 0.50, 0.49, 0.33, 0.32)),
-    ("siam",   "shot_suspects", 54.56, [(0.288, 0.2890, 0.3340, 0.3090),
-                                        (0.4365, 0.2890, 0.4830, 0.3060)],
+    ("siam",   "shot_suspects", 54.56, [(0.4385, 0.2880, 0.4865, 0.3045)],
                                         (1.34, 1.44, 0.52, 0.50, 0.30, 0.29)),
     ("rabea",  "ch_rabea_close",55.78, (0.380, 0.250, 0.640, 0.280), (1.50, 1.62, 0.51, 0.50, 0.31, 0.30)),
     ("harun",  "ch_harun",      57.55, (0.370, 0.250, 0.660, 0.285), (1.58, 1.70, 0.52, 0.51, 0.31, 0.30)),
@@ -87,11 +86,13 @@ FACES = [
     ("jalil",  "ch_jalil",      60.58, (0.365, 0.258, 0.655, 0.290), (1.52, 1.64, 0.51, 0.50, 0.31, 0.30)),
 ]
 FACE_END = 62.18          # last name's pause runs out here; Kabir takes the frame back
+FACE_HOLD = 2.2           # no single face may sit on screen longer than this
 
-# A face whose plate is not on disk yet must not punch a hole in the film: it is
-# dropped from the montage and its window is absorbed by the face before it. The
-# montage is therefore always complete, just shorter, and filling in a plate
-# lengthens it without touching a single number.
+# A face whose plate is not on disk yet must not punch a hole in the film, and a
+# face that *does* exist must not be left holding the screen for seven seconds
+# because its neighbours are missing. So each present face takes its own measured
+# cut and holds for `FACE_HOLD`; the gaps between faces belong to the corridor.
+# Filling in a plate lengthens the montage without touching a single number.
 FACES = [f for f in FACES
          if os.path.exists(os.path.join(g.PLATES, f[1] + ".png"))]
 
@@ -115,16 +116,19 @@ def face_shot(spec, t, dur, frame_no):
 
 #: shots where a cut-out character stands in a room instead of filling the frame
 COMPOSITES = {
+    # `pan` walks the figure across the frame as the room pushes in behind it, so a
+    # long hold is a tracking shot instead of a frozen still
     "suspects": dict(bg="bg_corridor", sheet="ch_kabir_sheet", third=0,
-                     h=1180, x=0.50, base=0.86),
+                     h=1180, x=0.50, base=0.86, pan=0.0),
     "rabea":    dict(bg="bg_rabea_room", sheet="ch_rabea_sheet2", third=2,
                      h=1240, x=0.56, base=0.88),
 }
 
 
-def composite(name, plate, t, dur, frame_no):
+def composite(name, plate, t, dur, frame_no, pan=None):
     spec = COMPOSITES[name]
-    bgp = g.zoom_to_frame(g.plate(spec["bg"]), 1.06 + 0.05 * (t / max(dur, 1e-6)))
+    u = t / max(dur, 1e-6)
+    bgp = g.zoom_to_frame(g.plate(spec["bg"]), 1.06 + 0.05 * u)
     im = Image.open(os.path.join(g.PLATES, spec["sheet"] + ".png")).convert("RGB")
     w, h = im.size
     third = w // 3
@@ -132,7 +136,13 @@ def composite(name, plate, t, dur, frame_no):
                                  w if spec["third"] == 2 else (spec["third"] + 1) * third, h)))
     ph = spec["h"]
     pose = pose.resize((max(1, int(pose.width * ph / pose.height)), ph), Image.LANCZOS)
-    px = int(g.W * spec["x"] - pose.width / 2)
+    # the figure drifts across and grows slightly as the room pushes in
+    p_amt = spec.get("pan", 0.0) if pan is None else pan
+    x = spec["x"] + p_amt * (u - 0.5)
+    grow = 1.0 + 0.10 * (u - 1.0)
+    pose = pose.resize((max(1, int(pose.width * grow)), max(1, int(pose.height * grow))),
+                       Image.LANCZOS)
+    px = int(g.W * x - pose.width / 2)
     py = int(g.H * spec["base"] - pose.height)
     frame = bgp.copy()
     frame.paste(pose, (px, py), pose)
@@ -173,12 +183,18 @@ def render_frame(t, frame_no):
         return shot("plat", t - B["plat"], B["susp"] - B["plat"], frame_no)
     if t < B["deny"]:
         if not FACES or t < FACES[0][2]:
-            return composite("suspects", None, t - B["susp"], FACES[0][2] - B["susp"], frame_no)
+            return shot("susp", t - B["susp"], FACES[0][2] - B["susp"], frame_no)
         for i, spec in enumerate(FACES):
+            # a face may run into a missing neighbour's gap, but never overlap the
+            # next face that actually exists
             nxt = FACES[i + 1][2] if i + 1 < len(FACES) else FACE_END
-            if t < nxt:
-                return face_shot(spec, t - spec[2], nxt - spec[2], frame_no)
-        return composite("suspects", None, t - FACE_END, B["deny"] - FACE_END, frame_no)
+            end = min(spec[2] + FACE_HOLD, nxt, FACE_END)
+            if spec[2] <= t < end:
+                return face_shot(spec, t - spec[2], end - spec[2], frame_no)
+        # Kabir walks the corridor while all six deny it — a figure keeps the beat
+        # alive where an empty carriage would just be a still for eight seconds
+        return composite("suspects", None, t - FACES[0][2], B["deny"] - FACES[0][2],
+                          frame_no, pan=0.16)
     if t < B["clue1"]:
         return shot("deny", t - B["deny"], B["clue1"] - B["deny"], frame_no)
     if t < B["clue2"]:

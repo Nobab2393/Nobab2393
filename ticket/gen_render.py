@@ -108,14 +108,15 @@ def blink(img, box, t, period=3.6, phase=0.0, colour=(2, 10, 14)):
     return Image.alpha_composite(img.convert("RGBA"), lay).convert("RGB")
 
 
-def blink_skin(img, boxes, t, period=3.4, phase=0.0, ink=(6, 20, 26)):
+def blink_skin(img, boxes, t, period=3.4, phase=0.0, ink=(6, 20, 26), lid=0.90):
     """A blink on generated art.
 
-    An ink bar over a painted face reads as a smudge, so the *aperture* of each eye
-    is filled with skin sampled from a ring around it — the bright quartile of that
-    ring, which is always lit skin and never the lash line or the shadow under the
-    brow — and closed with one thin lash arc. The fill is a lens, not a rectangle,
-    so no edge of it can read as a bar.
+    The ink bar that works on the flat PIL film reads as a smudge over painted skin,
+    and a rectangle of skin reads as a patch. So each eye is closed as an *inscribed
+    ellipse* the width and height of its own eye box — the shape can never leave the
+    aperture, so it cannot touch the glasses, the brow or the nose bridge — filled
+    with the face's own skin tone darkened by `lid` (a closed lid is always a shade
+    below the cheek), and struck with one lash stroke.
 
     `boxes` is one box or a list of them, in frame pixels. Three frames at 30 fps,
     which is how long a real blink lasts.
@@ -124,41 +125,48 @@ def blink_skin(img, boxes, t, period=3.4, phase=0.0, ink=(6, 20, 26)):
     if p > 0.10:
         return img
     k = 1.0 - abs((p / 0.10) * 2 - 1) ** 0.7
-    hgt_frac = k
-    if hgt_frac < 0.05:
+    if k < 0.05:
         return img
     if boxes and isinstance(boxes[0], (int, float)):
         boxes = [boxes]
+    a = np.asarray(img).astype(np.float32)
     lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     drew = False
     for box in boxes:
         x0, y0, x1, y1 = [int(v) for v in box]
-        if x1 - x0 < 6 or y1 - y0 < 2:
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(img.width, x1), min(img.height, y1)
+        if x1 - x0 < 6 or y1 - y0 < 3:
             continue
         pad = max(8, int((y1 - y0) * 1.6))
         rx0, ry0 = max(0, x0 - pad), max(0, y0 - pad)
         rx1, ry1 = min(img.width, x1 + pad), min(img.height, y1 + pad)
-        ring = img.crop((rx0, ry0, rx1, ry1))
-        px = sorted(ring.getdata(), key=lambda c: c[0] * 3 + c[1] * 6 + c[2])
-        bright = px[int(len(px) * 0.70):] or px
-        skin = tuple(sum(c[i] for c in bright) // len(bright) for i in range(3))
-        hgt = (y1 - y0) * hgt_frac
-        if hgt < 1.2:
+        ring = a[ry0:ry1, rx0:rx1].reshape(-1, 3)
+        lum = ring @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+        hi = ring[lum >= np.percentile(lum, 72)]
+        skin = hi.mean(axis=0) if len(hi) else ring.mean(axis=0)
+        tone = tuple(int(min(255, v * lid)) for v in skin)
+        # the lid closes from above; at k=1 the whole aperture is shut
+        hgt = (y1 - y0) * k
+        if hgt < 1.5:
             continue
         drew = True
-        if hgt_frac >= 0.995:
-            d.ellipse([x0, y0, x1, y1], fill=skin + (255,))
-            d.line([(x0 + 2, (y0 + y1) / 2), (x1 - 2, (y0 + y1) / 2)],
-                   fill=ink + (240,), width=max(2, (y1 - y0) // 4))
-        else:
-            m = Image.new("L", img.size, 0)
-            dm = ImageDraw.Draw(m)
-            dm.ellipse([x0, y0, x1, y1], fill=255)
+        m = Image.new("L", img.size, 0)
+        dm = ImageDraw.Draw(m)
+        dm.ellipse([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=255)
+        if k < 0.995:
             dm.rectangle([0, int(y0 + hgt), img.width, img.height], fill=0)
-            lay.paste(Image.new("RGBA", img.size, skin + (255,)), (0, 0), m)
-            d.line([(x0 + 2, y0 + hgt), (x1 - 2, y0 + hgt)],
-                   fill=ink + (int(210 * k),), width=max(2, (y1 - y0) // 6))
+        if not m.getbbox():
+            continue
+        lay.paste(Image.new("RGBA", img.size, tone + (255,)), (0, 0), m)
+        # one lash stroke, only as wide as the part of the eye that is covered
+        w = m.getbbox()
+        if w:
+            ly = y0 + 1 + hgt if k < 0.995 else (y0 + y1) / 2
+            d.line([(w[0] + 1, ly), (w[2] - 1, ly)],
+                   fill=ink + (int(230 * min(1.0, k * 1.6)),),
+                   width=max(2, (y1 - y0) // 5))
     if not drew:
         return img
     return Image.alpha_composite(img.convert("RGBA"), lay).convert("RGB")
