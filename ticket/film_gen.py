@@ -1,0 +1,238 @@
+"""film_gen.py — part 1 rebuilt on generated cel-shaded plates.
+
+Same narration, same timeline, same gates as the PIL version: only the picture
+changed, from drawn rectangles to generated cel art.
+
+A shot is a plate plus a camera move. Where a plate does not exist yet the shot
+falls back to the best plate that does, rather than to nothing — a film with one
+wrong shot is better than a film with a hole in it.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+
+import gen_render as g
+W, H = g.W, g.H
+import film as old          # timeline, lines and gates, unchanged
+import tkt_audio
+from film import FONT_BN, text, smoothstep
+
+OUT = os.path.join(HERE, "..", "output", "saptam_ticket_part1_cel.mp4")
+TOTAL = 124.0
+
+LINES = old.LINES
+CLUE_CUTS = old.CLUE_CUTS
+B = old.B
+
+#: shot -> (plate, camera path). The path is (z0, z1, cx0, cx1, cy0, cy1).
+SHOTS = [
+    ("open",   "shot_open",     (1.34, 1.20, 0.52, 0.50, 0.46, 0.50)),
+    ("title",  "shot_open",     (1.26, 1.20, 0.50, 0.50, 0.50, 0.52)),
+    ("coach",  "shot_open",     (1.40, 1.30, 0.50, 0.54, 0.44, 0.46)),
+    ("door",   "shot_door",     (1.18, 1.34, 0.46, 0.42, 0.50, 0.54)),
+    ("plat",   "bg_platform",   (1.16, 1.24, 0.50, 0.62, 0.50, 0.46)),
+    ("susp",   "shot_suspects", (1.24, 1.32, 0.52, 0.48, 0.44, 0.42)),
+    ("deny",   "bg_corridor",   (1.10, 1.22, 0.50, 0.50, 0.48, 0.44)),
+    ("clue1",  "shot_open",     (1.44, 1.50, 0.52, 0.54, 0.44, 0.42)),
+    ("clue2",  "shot_scan",     (1.22, 1.30, 0.50, 0.48, 0.46, 0.44)),
+    ("ticket", "shot_scan",     (1.34, 1.42, 0.50, 0.52, 0.44, 0.42)),
+    ("name",   "shot_scan",     (1.44, 1.50, 0.50, 0.50, 0.42, 0.40)),
+    ("rabea",  "ch_rabea_sheet2", (2.30, 2.40, 0.50, 0.50, 0.46, 0.48)),
+]
+
+
+def camera(plate, path, u):
+    z = path[0] + (path[1] - path[0]) * u
+    cx = path[2] + (path[3] - path[2]) * u
+    cy = path[4] + (path[5] - path[4]) * u
+    return g.crop(plate, z, cx, cy)
+
+
+_CACHE = {}
+
+
+def get_plate(name):
+    if name not in _CACHE:
+        _CACHE[name] = g.plate(name)
+    return _CACHE[name]
+
+
+#: The six-name montage (L5). Each cut lands a quarter-second *before* the name is
+#: spoken and holds through the pause that follows it, so the face is already on
+#: screen when the narrator says who it is. The cut times come from a silence pass
+#: over `vo/05a_narr.mp3` (gaps at 1.16, 1.81, 2.55, 3.03, 4.08, 4.80, 5.58, 6.20,
+#: 7.40, 7.83 s) — they are measured, not guessed.
+FACES = [
+    # name,        plate,             cut at,  eye box on the plate (fractions), camera
+    # eye boxes are per eye, measured on the plate (fractions of plate width/height)
+    ("meher",  "ch_meher",      53.12, [(0.396, 0.2850, 0.4375, 0.2985),
+                                        (0.517, 0.2850, 0.5585, 0.2985)],
+                                        (1.62, 1.74, 0.50, 0.49, 0.33, 0.32)),
+    ("siam",   "shot_suspects", 54.56, [(0.288, 0.2890, 0.3340, 0.3090),
+                                        (0.4365, 0.2890, 0.4830, 0.3060)],
+                                        (1.34, 1.44, 0.52, 0.50, 0.30, 0.29)),
+    ("rabea",  "ch_rabea_close",55.78, (0.380, 0.250, 0.640, 0.280), (1.50, 1.62, 0.51, 0.50, 0.31, 0.30)),
+    ("harun",  "ch_harun",      57.55, (0.370, 0.250, 0.660, 0.285), (1.58, 1.70, 0.52, 0.51, 0.31, 0.30)),
+    ("faria",  "ch_faria",      58.95, (0.360, 0.255, 0.650, 0.288), (1.55, 1.66, 0.50, 0.51, 0.31, 0.30)),
+    ("jalil",  "ch_jalil",      60.58, (0.365, 0.258, 0.655, 0.290), (1.52, 1.64, 0.51, 0.50, 0.31, 0.30)),
+]
+FACE_END = 62.18          # last name's pause runs out here; Kabir takes the frame back
+
+# A face whose plate is not on disk yet must not punch a hole in the film: it is
+# dropped from the montage and its window is absorbed by the face before it. The
+# montage is therefore always complete, just shorter, and filling in a plate
+# lengthens it without touching a single number.
+FACES = [f for f in FACES
+         if os.path.exists(os.path.join(g.PLATES, f[1] + ".png"))]
+
+
+def face_shot(spec, t, dur, frame_no):
+    """One suspect, one slow push, one blink. No mouth motion — the brief is strict."""
+    _, plate_name, _, eye_box, path = spec
+    p = get_plate(plate_name)
+    u = smoothstep(0, 1, t / max(dur, 1e-6))
+    z = path[0] + (path[1] - path[0]) * u
+    cx = path[2] + (path[3] - path[2]) * u
+    cy = path[4] + (path[5] - path[4]) * u
+    m = g.crop_map(p, z, cx, cy)
+    box = [g.to_frame(p, m, b) for b in eye_box]
+    img = g.crop(p, z, cx, cy)
+    # first blink 0.55 s into the cut, then every 1.9 s
+    img = g.blink_skin(img, box, t - 0.55, period=1.9)
+    img = g.vignette(img, 0.42)
+    return g.jitter(img, 1, frame_no)
+
+
+#: shots where a cut-out character stands in a room instead of filling the frame
+COMPOSITES = {
+    "suspects": dict(bg="bg_corridor", sheet="ch_kabir_sheet", third=0,
+                     h=1180, x=0.50, base=0.86),
+    "rabea":    dict(bg="bg_rabea_room", sheet="ch_rabea_sheet2", third=2,
+                     h=1240, x=0.56, base=0.88),
+}
+
+
+def composite(name, plate, t, dur, frame_no):
+    spec = COMPOSITES[name]
+    bgp = g.zoom_to_frame(g.plate(spec["bg"]), 1.06 + 0.05 * (t / max(dur, 1e-6)))
+    im = Image.open(os.path.join(g.PLATES, spec["sheet"] + ".png")).convert("RGB")
+    w, h = im.size
+    third = w // 3
+    pose = g.cut_white(im.crop((spec["third"] * third, 0,
+                                 w if spec["third"] == 2 else (spec["third"] + 1) * third, h)))
+    ph = spec["h"]
+    pose = pose.resize((max(1, int(pose.width * ph / pose.height)), ph), Image.LANCZOS)
+    px = int(g.W * spec["x"] - pose.width / 2)
+    py = int(g.H * spec["base"] - pose.height)
+    frame = bgp.copy()
+    frame.paste(pose, (px, py), pose)
+    return frame
+
+
+def shot(shot_name, t, dur, frame_no):
+    if shot_name in COMPOSITES:
+        return composite(shot_name, None, t, dur, frame_no)
+    _, plate_name, path = next(s for s in SHOTS if s[0] == shot_name)
+    p = get_plate(plate_name)
+    u = smoothstep(0, 1, t / max(dur, 1e-6))
+    img = camera(p, path, u)
+    if shot_name == "title":
+        img = Image.fromarray((np.asarray(img).astype(np.float32) * 0.40).astype(np.uint8))
+        a = smoothstep(0, 0.8, t) * (1 - smoothstep(dur - 0.8, dur, t))
+        fade = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(fade)
+        d.rectangle([0, H * 0.36, W, H * 0.60], fill=(2, 8, 12, int(200 * a)))
+        img = Image.alpha_composite(img.convert("RGBA"), fade).convert("RGB")
+        rows = (H * 0.375, H * 0.442)
+        for i, (s, size) in enumerate([("সপ্তম টিকিট", 84), ("ভাগ ১ / ৩", 38)]):
+            img = text(img, s, size, rows[i], colour=(236, 252, 248), alpha=int(255 * a))
+    img = g.vignette(img, 0.42)
+    return g.jitter(img, 1, frame_no)
+
+
+def render_frame(t, frame_no):
+    if t < B["title"]:
+        return shot("open", t, B["title"], frame_no)
+    if t < B["coach"]:
+        return shot("title", t - B["title"], B["coach"] - B["title"], frame_no)
+    if t < B["door"]:
+        return shot("coach", t - B["coach"], B["door"] - B["coach"], frame_no)
+    if t < B["plat"]:
+        return shot("door", t - B["door"], B["plat"] - B["door"], frame_no)
+    if t < B["susp"]:
+        return shot("plat", t - B["plat"], B["susp"] - B["plat"], frame_no)
+    if t < B["deny"]:
+        if not FACES or t < FACES[0][2]:
+            return composite("suspects", None, t - B["susp"], FACES[0][2] - B["susp"], frame_no)
+        for i, spec in enumerate(FACES):
+            nxt = FACES[i + 1][2] if i + 1 < len(FACES) else FACE_END
+            if t < nxt:
+                return face_shot(spec, t - spec[2], nxt - spec[2], frame_no)
+        return composite("suspects", None, t - FACE_END, B["deny"] - FACE_END, frame_no)
+    if t < B["clue1"]:
+        return shot("deny", t - B["deny"], B["clue1"] - B["deny"], frame_no)
+    if t < B["clue2"]:
+        return shot("clue1", t - B["clue1"], B["clue2"] - B["clue1"], frame_no)
+    if t < B["ticket"]:
+        img = shot("clue2", t - B["clue2"], B["ticket"] - B["clue2"], frame_no)
+        return text(img, "ক্লু দুই", 62, H * 0.72, colour=(232, 96, 84))
+    if t < B["name"]:
+        return shot("ticket", t - B["ticket"], B["name"] - B["ticket"], frame_no)
+    if t < B["rabea"]:
+        img = shot("name", t - B["name"], B["rabea"] - B["name"], frame_no)
+        a = smoothstep(0.2, 1.1, t - B["name"])
+        img = text(img, "যাত্রী:", 44, H * 0.40, colour=(238, 211, 152), alpha=int(220 * a))
+        img = text(img, "SI কবির হোসেন", 74, H * 0.455, colour=(246, 228, 186), alpha=int(255 * a))
+        return img
+    if t < B["card"]:
+        return shot("rabea", t - B["rabea"], B["card"] - B["rabea"], frame_no)
+    img = composite("rabea", None, 0.6, 1.0, frame_no)
+    a = smoothstep(0.0, 0.28, t - B["card"])
+    fade = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(fade)
+    d.rectangle([0, H * 0.70, W, H * 0.90], fill=(2, 8, 12, int(210 * a)))
+    img = Image.alpha_composite(img.convert("RGBA"), fade).convert("RGB")
+    img = text(img, "খুনির টিকিটে কার নাম?", 54, H * 0.735,
+               colour=(236, 252, 248), alpha=int(255 * a))
+    return img
+
+
+def build_audio(path):
+    lines = [(L["t0"], os.path.join(HERE, "vo", L["f"] + ".mp3")) for L in LINES]
+    return tkt_audio.build_audio(path, lines=lines, cuts=CLUE_CUTS, total=TOTAL)
+
+
+def main():
+    import imageio_ffmpeg
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    mix = os.path.join(HERE, "..", "build", "ticket_cel_mix.wav")
+    build_audio(mix)
+    print("audio ok")
+    n = int(TOTAL * g.FPS)
+    cmd = [ff, "-y", "-v", "error",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{g.W}x{g.H}", "-r", str(g.FPS), "-i", "-",
+           "-i", mix, "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+           "-threads", "2", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUT]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for i in range(n):
+        p.stdin.write(render_frame(i / g.FPS, i).tobytes())
+        if i % 120 == 0:
+            print(f"  {i}/{n}", flush=True)
+    p.stdin.close()
+    p.wait()
+    print("done ->", OUT)
+
+
+if __name__ == "__main__":
+    main()
