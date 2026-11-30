@@ -95,8 +95,11 @@ def _cutout(cid):
         ImageDraw.floodfill(flood2, corner, (255, 0, 255), thresh=30)
     fa = np.asarray(flood2)
     m = ~((fa[..., 0] == 255) & (fa[..., 1] == 0) & (fa[..., 2] == 255))
-    alpha = Image.fromarray((m.astype(np.uint8) * 255), "L").filter(ImageFilter.GaussianBlur(0.8))
-    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.6))
+    alpha = Image.fromarray((m.astype(np.uint8) * 255), "L").filter(ImageFilter.GaussianBlur(0.4))
+    # erode twice: a drawing dropped on a dark plate shows a one-pixel cream fringe that reads
+    # as a cut-out edge. Two pixels in, and the edge is the drawing's own ink.
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MinFilter(3))
+    alpha = alpha.filter(ImageFilter.GaussianBlur(0.35))
 
     rgb = np.asarray(frame).astype(np.float32) / 255.0
     rgb = rgb * TINT
@@ -107,11 +110,59 @@ def _cutout(cid):
     return out
 
 
-def figure(cid, h):
+_lit = {}
+
+
+def _shade(fig, light=(0.0, -0.4), key=(1.0, 0.97, 0.92), expo=1.0, wrap=(0.0, 0.0, 0.0),
+           wrap_amt=0.0, strength=0.55):
+    """Light the drawing like the room around it.
+
+    A cutout carries its own flat light, so dropped into a lamp-lit plate it always looks
+    brighter than the wall behind it. Three cheap things sell it:
+
+      * a directional gradient across the figure along the practical's direction — the side away
+        from the bulb falls off;
+      * an exposure match to the plate behind the figure (a dark corner darkens the drawing);
+      * a light wrap: the outermost pixels of the silhouette take a little of the background's
+        own colour, so the edge sits in the room instead of on top of it.
+    """
+    a = np.asarray(fig.convert("RGBA")).astype(np.float32) / 255.0
+    rgb, al = a[..., :3], a[..., 3:]
+    h, w = rgb.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    g = ((xx / max(1, w - 1)) - 0.5) * light[0] + ((yy / max(1, h - 1)) - 0.5) * light[1]
+    g = np.clip(g * 2.0, -1.0, 1.0)
+    mult = 1.0 + strength * g
+    rgb = rgb * mult[..., None]
+    lit = np.clip(g, 0, 1)[..., None]
+    rgb = rgb * (1.0 - 0.22 * lit) + rgb * np.array(key, np.float32) * (0.22 * lit * 1.25)
+    rgb = rgb * expo
+    if wrap_amt > 0.0:
+        edge = al[..., 0] - np.asarray(
+            Image.fromarray((al[..., 0] * 255).astype(np.uint8), "L")
+            .filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.6)),
+            np.float32) / 255.0
+        edge = np.clip(edge, 0, 1)[..., None] * wrap_amt
+        rgb = rgb * (1.0 - edge) + np.array(wrap, np.float32)[None, None, :] * edge
+    a = np.concatenate([np.clip(rgb, 0, 1), al], axis=2)
+    return Image.fromarray((a * 255).astype(np.uint8), "RGBA")
+
+
+def figure(cid, h, light=(0.0, -0.4), key=(1.0, 0.97, 0.92), expo=1.0, wrap=(0.0, 0.0, 0.0),
+           wrap_amt=0.0):
+    ck = (cid, int(h), round(light[0], 2), round(light[1], 2), tuple(round(v, 2) for v in key),
+          round(expo, 3), tuple(round(v, 3) for v in wrap), round(wrap_amt, 2))
+    if ck in _lit:
+        return _lit[ck]
     im = _cutout(cid)
     k = max(1e-3, float(h) / im.height)
     size = (max(1, int(round(im.width * k))), max(1, int(round(im.height * k))))
-    return im.resize(size, Image.LANCZOS)
+    im = im.resize(size, Image.LANCZOS)
+    im = _shade(im, light, key, expo, wrap, wrap_amt)
+    if len(_lit) > 64:
+        _lit.clear()
+    _lit[ck] = im
+    return im
 
 
 def _local(canvas, box, blur):
@@ -261,25 +312,38 @@ def _mouth(canvas, fig, left, top, f, openness):
 
 
 def paste(canvas, cid, x, feet, h, shadow=True, blink=0.0, mouth=None, tilt=0.0, bob=0.0,
-          sway=0.0):
+          sway=0.0, light=(0.0, -0.4), key=(1.0, 0.97, 0.92), expo=1.0, wrap=(0.0, 0.0, 0.0),
+          wrap_amt=0.0):
     """Stand `cid` with their centre on `x`, feet on `feet`, then move them a little.
 
     `tilt` rocks the whole figure about its feet (a weight shift, not a head turn — a cutout has
     no neck to break), `bob` lifts it a pixel or two on the stressed syllables, `sway` slides it.
     """
-    fig = figure(cid, h)
+    fig = figure(cid, h, light, key, expo, wrap, wrap_amt)
     if abs(tilt) > 0.02:
         fig = fig.rotate(tilt, Image.BICUBIC, center=(fig.width / 2.0, fig.height))
     x = x + sway
     left = int(round(x - fig.width / 2.0))
     top = int(round(feet - fig.height + bob))
     if shadow:
-        sil = Image.new("RGBA", fig.size, (0, 0, 0, 0))
-        sil.putalpha(fig.split()[3].point(lambda v: int(v * 0.60)))
-        layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-        off = min(12.0, 0.018 * h)
-        layer.paste((6, 9, 11, 255), (left + int(off), top + int(off * 0.8)), sil)
-        canvas.alpha_composite(layer)
+        # a cast shadow, thrown away from the practical rather than straight down. Drawn on a
+        # tile the size of the figure (plus the blur), not on the whole frame.
+        sx = int(-light[0] * 0.05 * h)
+        sy = int(-light[1] * 0.03 * h + 0.004 * h)
+        blur = max(2.0, 0.006 * h)
+        m = int(blur * 3)
+        k = 3.0                                   # the shadow is soft: build it at a third size
+        tw, th = int((fig.width + 2 * m) / k), int((fig.height + 2 * m) / k)
+        sil = fig.split()[3].resize((max(1, int(fig.width / k)), max(1, int(fig.height / k))),
+                                    Image.BILINEAR)
+        sil = sil.point(lambda v: int(v * 0.34))
+        tile = Image.new("L", (max(1, tw), max(1, th)), 0)
+        tile.paste(sil, (int(m / k), int(m / k)))
+        tile = tile.filter(ImageFilter.GaussianBlur(max(1.5, blur / k)))
+        lay = Image.new("RGBA", tile.size, (5, 8, 10, 255))
+        lay.putalpha(tile)
+        lay = lay.resize((int(tw * k), int(th * k)), Image.BILINEAR)
+        canvas.alpha_composite(lay, (left + sx - m, top + sy - m))
     canvas.alpha_composite(fig, (left, top))
     if cid in FACES and h > 900:          # only where a face is actually big enough to read
         f = FACES[cid]

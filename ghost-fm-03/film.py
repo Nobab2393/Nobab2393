@@ -85,12 +85,110 @@ def view(shot, u):
     plate = background(shot["bg"], shot.get("flip", False), shot.get("dark", 1.0))
     pw, ph = plate.size
     cx, cy, z = camera(shot, min(u, 1.0))
+    d = shot.get("drift", 1.0)
+    if d:
+        ph0 = shot.get("seed", 0.0) * 6.283
+        cx += 0.0022 * d * math.sin(6.0 * u + ph0)
+        cy += 0.0015 * d * math.cos(4.5 * u + ph0 * 1.7)
     z = max(1.0, z)
     cw, ch = pw / z, ph / z
     x0 = min(max(cx * pw - cw / 2, 0), pw - cw)
     y0 = min(max(cy * ph - ch / 2, 0), ph - ch)
     im = plate.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.LANCZOS)
     return im
+
+
+# --------------------------------------------------------------------------- the light
+# plate -> (direction toward the practical, its colour, how much of it lands on a face)
+LIGHT = {
+    "studio-wide": ((0.55, -0.35), (1.00, 0.94, 0.86), 0.42),
+    "console": ((0.35, -0.55), (1.00, 0.92, 0.84), 0.38),
+    "corridor": ((0.30, -0.50), (1.00, 0.90, 0.78), 0.48),
+    "1995-archive": ((0.00, -0.65), (1.00, 0.89, 0.72), 0.50),
+    "salma-room": ((0.50, -0.28), (1.00, 0.84, 0.66), 0.50),
+    "archive": ((0.25, -0.50), (0.98, 0.95, 0.88), 0.40),
+    "village-room": ((0.60, -0.30), (1.00, 0.86, 0.68), 0.46),
+    "dawn-studio": ((0.55, 0.10), (0.74, 0.86, 1.00), 0.38),
+    "studio-mic": ((0.60, -0.30), (1.00, 0.92, 0.84), 0.40),
+    "tape": ((0.45, -0.40), (1.00, 0.92, 0.82), 0.40),
+    "radio-dial": ((0.30, -0.45), (1.00, 0.90, 0.76), 0.42),
+    "nana-bed": ((0.50, -0.30), (1.00, 0.88, 0.72), 0.44),
+}
+
+
+# plate -> the row where a standing figure's feet meet the floor (fractions of the plate).
+# The camera decides where that lands in frame, so a medium shot simply crops the feet away
+# instead of hanging the drawing in the air.
+FLOOR = {
+    "1995-archive": 0.90, "salma-room": 0.80, "corridor": 0.90, "studio-wide": 0.90,
+    "dawn-studio": 0.86, "archive": 0.90, "village-room": 0.90, "console": 0.95,
+    "studio-mic": 0.95, "tape": 0.95, "radio-dial": 0.95, "studio-corner": 0.92,
+}
+
+
+def feet_of(shot, u, hh):
+    """Where the feet land in frame, given the plate's floor and this shot's camera."""
+    floor = shot.get("floor", FLOOR.get(shot["bg"]))
+    if floor is None:
+        return None
+    _, cy, z = camera(shot, min(u, 1.0))
+    fy = (floor - cy) * max(1.0, z) + 0.5
+    return min(1.06, max(0.50, fy)) * H
+
+
+_rl = {}
+
+
+def room_light(shot, plate, a):
+    """Exposure and wrap colour for one figure: read off the plate it is about to stand on.
+
+    Cached per (shot, figure): the plate drifts by a couple of pixels over a shot, and the
+    average colour behind a figure does not.
+    """
+    key = (shot.get("id") or shot["bg"], a["who"], round(a["x"], 3), round(a["head"], 3),
+           round(a["h"], 3))
+    if key in _rl:
+        return _rl[key]
+    hh = a["h"] * H
+    cx, cy = a["x"] * W, (a["head"] + a["h"] * 0.5) * H
+    half_w = max(40, int(0.5 * hh * 0.36))
+    box = (int(max(0, cx - half_w)), int(max(0, cy - hh * 0.5)),
+           int(min(W, cx + half_w)), int(min(H, cy + hh * 0.5)))
+    if box[2] <= box[0] or box[3] <= box[1]:
+        return 1.0, (0.5, 0.5, 0.5)
+    patch = np.asarray(plate.convert("RGB").crop(box)).astype(np.float32) / 255.0
+    lum = float((patch[..., 0] * 0.299 + patch[..., 1] * 0.587 + patch[..., 2] * 0.114).mean())
+    col = patch.reshape(-1, 3).mean(axis=0)
+    expo = float(np.clip(0.74 + 1.55 * lum, 0.80, 1.16))
+    out = (expo, tuple(float(min(1.0, v * 1.25 + 0.04)) for v in col))
+    if len(_rl) > 128:
+        _rl.clear()
+    _rl[key] = out
+    return out
+
+
+def contact(im, x, feet, h, dark=0.55, wide=0.115):
+    """The shadow where the shoes meet the floor — without it a figure hovers.
+
+    Built on a small tile and composited back: blurring a full 1080x1920 layer once per figure
+    per frame costs more than every other effect in the film put together.
+    """
+    rx = max(6.0, wide * h)
+    ry = max(3.0, 0.022 * h)
+    blur = max(3.0, 0.012 * h)
+    m = int(blur * 3)
+    x0 = int(max(0, x - rx - m))
+    x1 = int(min(W, x + rx + m))
+    y0 = int(max(0, feet - ry - m))
+    y1 = int(min(H, feet + ry * 0.7 + m))
+    if x1 <= x0 or y1 <= y0:
+        return
+    tile = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tile)
+    d.ellipse([x - rx - x0, feet - ry - y0, x + rx - x0, feet + ry * 0.7 - y0],
+              fill=(4, 6, 8, int(255 * dark)))
+    tile = tile.filter(ImageFilter.GaussianBlur(blur))
+    im.alpha_composite(tile, (x0, y0))
 
 
 # --------------------------------------------------------------------------- the cast
@@ -138,8 +236,9 @@ def foreground(im, plate, band, soft=110):
     im.alpha_composite(lay)
 
 
-def draw_actors(im, shot, beat, t, u):
+def draw_actors(im, shot, beat, t, u, plate=None):
     """Place the cast, and give each of them only the movement this film allows."""
+    light, key, wrap_amt = LIGHT.get(shot["bg"], ((0.0, -0.4), (1.0, 0.96, 0.9), 0.40))
     for a in shot.get("actors", []):
         hh = a["h"] * H
         head = a["head"] * H
@@ -159,9 +258,20 @@ def draw_actors(im, shot, beat, t, u):
         if shot.get("tremor"):
             sway += hh * 0.0014 * math.sin(t * 12.0 + seed)
 
+        # a figure standing behind a desk has its feet out of the frame anyway (the plate's near
+        # edge is put back over the legs), so the floor rule only applies where feet can show
+        feet_px = None if shot.get("fg") else feet_of(shot, u, hh)
+        if feet_px is not None:
+            head = feet_px - hh
+        expo, wrap_col = room_light(shot, plate, a) if plate is not None else (1.0, (0.4, 0.4, 0.4))
+        if shot.get("flat"):                      # a silhouette against the light: no shading
+            expo, wrap_amt = 1.0, 0.0
+        contact(im, a["x"] * W, head + hh, hh,
+                dark=0.26 if shot.get("fg") else 0.52)
         cel_actors.paste(im, a["who"], a["x"] * W + shot.get("lean", 0.0) * W * u, head + hh, hh,
                          blink=blink_at(a, t) if hh > 800 else 0.0, mouth=mouth,
-                         tilt=tilt, bob=bob, sway=sway)
+                         tilt=tilt, bob=bob, sway=sway,
+                         light=light, key=key, expo=expo, wrap=wrap_col, wrap_amt=wrap_amt)
 
 
 # --------------------------------------------------------------------------- the grade
@@ -302,25 +412,26 @@ def end_card():
 SHOTS = {
     # 1 · the hook — the room, the lamp, and the line that stops the shift
     "s01": dict(bg="studio-wide", dark=0.96, cam=((0.50, 0.54, 1.02), (0.52, 0.50, 1.14)),
-                fg=0.47, fg_soft=26, actors=[A("rj", 0.46, 0.34, 0.46, seed=0.11)]),
-    "s02": dict(bg="console", dark=0.92, cam=((0.52, 0.54, 1.10), (0.50, 0.52, 1.26))),
+                fg=0.47, fg_soft=26, actors=[A("rj", 0.46, 0.29, 0.51, seed=0.11)]),
+    "s02": dict(bg="console", dark=0.94, cam=((0.78, 0.13, 3.20), (0.79, 0.14, 3.40)),
+                seed=0.31),
     "s03": dict(bg="studio-wide", dark=0.92, cam=((0.46, 0.44, 1.46), (0.46, 0.45, 1.60)),
                 fg=0.42, fg_soft=26, actors=[A("rj", 0.47, 0.18, 0.66, seed=0.11)]),
 
     # 2 · Jalil: who Salma was
     "s04": dict(bg="corridor", dark=0.94, cam=((0.50, 0.50, 1.10), (0.52, 0.52, 1.24)),
-                actors=[A("jalil", 0.50, 0.44, 0.42, seed=0.27)]),
+                actors=[A("jalil", 0.50, 0.44, 0.50, seed=0.27)]),
     "s05": dict(bg="1995-archive", dark=1.0, cam=((0.50, 0.50, 1.03), (0.50, 0.48, 1.13)),
-                actors=[A("rahmat95", 0.34, 0.42, 0.50, seed=0.41),
-                        A("salma", 0.68, 0.43, 0.48, seed=0.63)]),
+                actors=[A("rahmat95", 0.34, 0.42, 0.52, seed=0.41),
+                        A("salma", 0.68, 0.43, 0.50, seed=0.63)]),
 
     # 3 · two separate lies
     "s06": dict(bg="corridor", dark=0.92, cam=((0.46, 0.44, 1.40), (0.46, 0.45, 1.52)),
                 actors=[A("jalil", 0.46, 0.20, 0.62, seed=0.27)]),
     "s07": dict(bg="salma-room", dark=1.0, cam=((0.52, 0.50, 1.16), (0.50, 0.52, 1.30)),
-                actors=[A("rahmat95", 0.36, 0.42, 0.46, seed=0.41)]),
+                actors=[A("rahmat95", 0.36, 0.40, 0.46, seed=0.41)]),
     "s08": dict(bg="salma-room", dark=1.02, cam=((0.44, 0.50, 1.30), (0.46, 0.48, 1.44)),
-                actors=[A("salma", 0.44, 0.32, 0.56, seed=0.63)]),
+                actors=[A("salma", 0.44, 0.32, 0.60, seed=0.63)]),
 
     # 4 · Mitu, and the night she stopped
     "s09": dict(bg="radio-dial", dark=0.94, cam=((0.50, 0.50, 1.06), (0.52, 0.48, 1.18)), rx=0.25),
@@ -329,8 +440,8 @@ SHOTS = {
     "s11": dict(bg="tape", dark=0.94, cam=((0.50, 0.52, 1.10), (0.52, 0.50, 1.26)), rx=0.2),
 
     # 5 · the set was built to talk to a dead boy
-    "s12": dict(bg="1995-archive", dark=0.98, cam=((0.46, 0.46, 1.20), (0.46, 0.48, 1.34)),
-                actors=[A("rahmat95", 0.40, 0.36, 0.56, seed=0.41)]),
+    "s12": dict(bg="1995-archive", dark=0.98, cam=((0.47, 0.50, 1.30), (0.47, 0.52, 1.42)),
+                fg=0.19, fg_soft=34, actors=[A("rahmat95", 0.44, 0.36, 0.58, seed=0.41)]),
     "s13": dict(bg="studio-mic", dark=0.92, cam=((0.50, 0.50, 1.10), (0.52, 0.48, 1.24))),
     "s14": dict(bg="archive", dark=0.92, cam=((0.50, 0.52, 1.06), (0.50, 0.50, 1.18)),
                 actors=[A("rj", 0.34, 0.40, 0.44, seed=0.11)]),
@@ -338,15 +449,17 @@ SHOTS = {
 
     # 6 · only one voice can stop it
     "s16": dict(bg="1995-archive", dark=0.96, cam=((0.48, 0.44, 1.36), (0.48, 0.45, 1.48)),
-                actors=[A("rahmat95", 0.48, 0.20, 0.72, seed=0.41)]),
-    "s17": dict(bg="console", dark=0.90, cam=((0.50, 0.52, 1.24), (0.52, 0.50, 1.38)), rx=0.2),
+                fg=0.20, fg_soft=34, actors=[A("rahmat95", 0.48, 0.20, 0.72, seed=0.41)]),
+    "s17": dict(bg="console", dark=0.90, cam=((0.55, 0.95, 2.00), (0.56, 0.97, 2.10)), rx=0.2,
+                seed=0.44),
     "s18": dict(bg="studio-wide", dark=0.94, cam=((0.46, 0.42, 1.52), (0.46, 0.43, 1.64)),
                 actors=[A("rj", 0.46, 0.16, 0.68, seed=0.11)]),
 
     # 7 · at the microphone
     "s19": dict(bg="studio-wide", dark=0.92, cam=((0.48, 0.40, 1.60), (0.48, 0.41, 1.72)),
                 fg=0.45, fg_soft=26, actors=[A("rj", 0.48, 0.14, 0.74, seed=0.11)]),
-    "s20": dict(bg="console", dark=0.90, cam=((0.52, 0.54, 1.26), (0.50, 0.52, 1.40))),
+    "s20": dict(bg="studio-corner", dark=0.90, cam=((0.50, 0.56, 1.10), (0.52, 0.54, 1.24)),
+                seed=0.57),
     "s21": dict(bg="studio-mic", dark=0.90, cam=((0.50, 0.48, 1.34), (0.52, 0.47, 1.48))),
 
     # 8 · the heaviest name
@@ -354,10 +467,12 @@ SHOTS = {
                 fg=0.47, fg_soft=26, actors=[A("rj", 0.48, 0.06, 0.86, seed=0.11)]),
     "s23": dict(bg="radio-dial", dark=0.92, cam=((0.50, 0.50, 1.24), (0.50, 0.49, 1.36)), rx=0.5),
     "s24": dict(bg="1995-archive", dark=0.98, cam=((0.48, 0.44, 1.30), (0.48, 0.45, 1.42)),
+                fg=0.18, fg_soft=34,
                 actors=[A("rahmat95", 0.46, 0.20, 0.64, seed=0.41, voice="rahmat")]),
 
     # 9 · the answer — 1995, and the sky
     "s25": dict(bg="1995-archive", dark=0.98, cam=((0.46, 0.36, 1.66), (0.46, 0.37, 1.76)),
+                fg=0.20, fg_soft=34,
                 actors=[A("rahmat95", 0.46, 0.08, 0.84, seed=0.41, voice="rahmat")]),
     "s26": dict(bg="dawn-studio", dark=1.0, cam=((0.50, 0.52, 1.04), (0.52, 0.50, 1.16)), dawn=1.0),
 
@@ -365,7 +480,7 @@ SHOTS = {
     "s27": dict(bg="radio-dial", dark=0.88, cam=((0.50, 0.52, 1.30), (0.50, 0.54, 1.44)), rx=0.2,
                 dawn=0.55),
     "s28": dict(bg="dawn-studio", dark=1.0, cam=((0.46, 0.48, 1.20), (0.46, 0.46, 1.32)),
-                dawn=1.0, actors=[A("rj", 0.40, 0.32, 0.54, seed=0.11)]),
+                dawn=1.0, actors=[A("rj", 0.40, 0.32, 0.66, seed=0.11)]),
 
     # 11 · the new voice, and the light that stays on
     "s29": dict(bg="dawn-studio", dark=1.0, cam=((0.25, 0.27, 1.84), (0.25, 0.27, 1.96)), dawn=1.0),
@@ -424,7 +539,7 @@ def frame_at(t, tl):
 
     plate = view(shot, u)
     im = plate.convert("RGBA")
-    draw_actors(im, shot, b, t, u)
+    draw_actors(im, shot, b, t, u, plate)
     foreground(im, plate, shot.get("fg", 0.0), shot.get("fg_soft", 110))
     im = im.convert("RGB")
     im = cine(im, t, dawn=max(dawn_k, shot.get("dawn", 0.0) * dawn_k))
