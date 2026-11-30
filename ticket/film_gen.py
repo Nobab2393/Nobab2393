@@ -42,7 +42,10 @@ TOTAL = 124.0
 
 LINES = old.LINES
 CLUE_CUTS = old.CLUE_CUTS
-B = old.B
+B = dict(old.B)
+# The script's shot 13 is "রাবেয়ার চোখ তোলে" — a beat of its own, not a caption
+# squeezed into the last half-second. It gets 1.75 s before the cut to black.
+B["card"] = 121.55
 
 #: shot -> (plate, camera path). The path is (z0, z1, cx0, cx1, cy0, cy1).
 SHOTS = [
@@ -372,19 +375,20 @@ def end_card(t, frame_no):
     whistle. The cliffhanger line rides the push as a caption, which is all the time
     it can have before the black.
     """
-    EYE_FADE = 0.62            # the push ends and the picture starts to go here
-    if t >= 1.45:
+    SPAN = TOTAL - B["card"]          # 121.55 -> 124.00
+    BLACK_AT = 1.75                   # relative: the cut to black, on the whistle
+    if t >= BLACK_AT:
         return Image.new("RGB", (W, H), (0, 0, 0))
-    img = shot("eyes", t, 1.45, frame_no)
+    img = shot("eyes", t, BLACK_AT, frame_no)
     # a caption, then the black takes it with the picture
-    a = smoothstep(0.02, 0.24, t)
+    a = smoothstep(0.55, 0.95, t)
     scrim = Image.new("RGBA", img.size, (0, 0, 0, 0))
     ImageDraw.Draw(scrim).rectangle([0, H * 0.775, W, H * 0.875],
                                     fill=(2, 8, 12, int(150 * a)))
     img = Image.alpha_composite(img.convert("RGBA"), scrim).convert("RGB")
     img = text(img, "খুনির টিকিটে কার নাম?", 50, H * 0.808 + 31,
                colour=(238, 252, 248), alpha=int(235 * a))
-    fade = smoothstep(EYE_FADE, 1.45, t)
+    fade = smoothstep(BLACK_AT - 0.10, BLACK_AT, t)
     if fade > 0:
         a2 = (1.0 - fade) * 255.0
         img = Image.fromarray((np.asarray(img).astype(np.float32) * (a2 / 255.0) + 3 * fade)
@@ -398,9 +402,9 @@ def end_card(t, frame_no):
 #:   · the train bed is cut dead at the cut to black, the way the three clue gates
 #:     cut it dead — the signature silence, used one last time for the cliffhanger
 #:   · one whistle lands *on* the black, not under it
-END_CUT = 123.42        # same instant the picture cuts to the close-up
+END_CUT = 123.30        # same instant the picture cuts to black
 BLACK_AT = 124.0 - 0.02  # (kept explicit: the tail is exactly TOTAL)
-WHISTLE_AT = 123.72
+WHISTLE_AT = 123.32
 
 
 def build_audio(path):
