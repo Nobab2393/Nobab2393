@@ -202,20 +202,27 @@ def gate_on_silence(narration, cuts, floor=0.006, min_gap=0.45):
         runs.append((start * 0.01, (len(quiet) - start) * 0.01))
 
     moved = []
+    # one gate per pause: two gates that snapped to the same silence would cut the
+    # bed twice in the same place and leave the other clue beat completely open
+    taken = []
     for want, length in cuts:
-        best, best_q = None, -1.0
+        cands = []
         for a, ln in runs:
             if ln < min_gap:
                 continue
             mid = a + ln / 2
             if abs(mid - want) > 2.6:
                 continue
-            if ln > best_q:
-                best, best_q = (mid, ln), ln
-        if best is None:
+            if any(abs(mid - t) < 0.35 for t in taken):
+                continue
+            cands.append((mid, ln))
+        if not cands:
             moved.append((want, length))
             continue
-        mid, ln = best
+        # nearest pause first; a long one only wins if it is also close
+        cands.sort(key=lambda c: abs(c[0] - want) - 0.15 * c[1])
+        mid, ln = cands[0]
+        taken.append(mid)
         span = max(0.30, min(length, ln * 0.7))
         moved.append((mid - span / 2, span))
     return moved
