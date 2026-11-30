@@ -5,7 +5,7 @@
 
 | ভাগ | ফাইল | দৈর্ঘ্য | আকার |
 |---|---|---|---|
-| ১ | `saptam_ticket_part1.mp4` | 124.00 s | 20 MB |
+| ১ | `saptam_ticket_part1.mp4` | 124.00 s | **42 MB** — জেনারেটেড সেল প্লেটে নতুন রেন্ডার |
 | ২ | `saptam_ticket_part2.mp4` | 124.00 s | 22 MB |
 | ৩ | `saptam_ticket_part3.mp4` | 124.00 s | 21 MB |
 
