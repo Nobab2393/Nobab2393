@@ -271,16 +271,30 @@ def end_card():
     d.rectangle([26, 26, W - 26, H - 26], outline=(72, 24, 24, 255), width=3)
     d.ellipse([64, 72, 94, 102], fill=(228, 46, 42, 255))
     d.text((106, 62), "ON AIR", font=mono(34), fill=(232, 66, 58))
-    d.text((64, 116), L.END_CARD2 + "  ·  FM 103.3", font=mono(26), fill=(150, 76, 70))
-    deva.draw_text(im, (W // 2, 560), "রেডিও এখনো চালু", 34, 500, (150, 168, 170))
-    deva.draw_text(im, (W // 2, 660), L.END_CARD, 56, 700, (240, 78, 66))
-    deva.draw_text(im, (W // 2, 780), "👂", 64, 400, (232, 96, 84))
-    deva.draw_text(im, (W // 2, 930), L.TITLE, 52, 700, (226, 234, 232))
-    deva.draw_text(im, (W // 2, 998), "ভূত এফএম · ৩ পার্টে সম্পূর্ণ", 26, 400, (140, 158, 158))
-    deva.draw_text(im, (W // 2, 1180), "যে নাম পড়া হয়নি,", 30, 500, (222, 92, 80))
-    deva.draw_text(im, (W // 2, 1232), "সে আজও জেগে আছে।", 30, 500, (222, 92, 80))
-    deva.draw_text(im, (W // 2, 1420), "হেডফোনে শুনুন · সাউন্ড অন করুন", 24, 500, (172, 184, 182))
-    deva.draw_text(im, (W // 2, 1600), "পরের রাতের জন্য ফলো করুন", 24, 500, (200, 76, 66))
+    deva.draw_text(im, (64, 132), L.END_CARD2.replace("ON AIR ● ", ""), 26, 500, (150, 76, 70),
+                   anchor="lm")
+    d.text((190, 116), "FM 103.3", font=mono(24), fill=(150, 76, 70))
+    d.line([(64, 176), (W - 64, 176)], fill=(58, 22, 22), width=2)
+
+    deva.draw_text(im, (W // 2, 470), "রেডিও এখনো চালু", 34, 500, (150, 168, 170))
+    deva.draw_text(im, (W // 2, 560), L.END_CARD, 58, 700, (240, 78, 66))
+
+    # a listening mark instead of an emoji: a dot with three waves coming off it
+    cx, cy = W // 2, 700
+    d.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=(232, 96, 84, 255))
+    for i, rr in enumerate((34, 62, 90)):
+        d.arc([cx - rr, cy - rr, cx + rr, cy + rr], -52, 52,
+              fill=(232, 96, 84, 235 - i * 60), width=6)
+        d.arc([cx - rr, cy - rr, cx + rr, cy + rr], 128, 232,
+              fill=(232, 96, 84, 235 - i * 60), width=6)
+
+    deva.draw_text(im, (W // 2, 880), L.TITLE, 52, 700, (226, 234, 232))
+    deva.draw_text(im, (W // 2, 948), "ভূত এফএম · ৩ পার্টে সম্পূর্ণ", 26, 400, (140, 158, 158))
+    d.line([(W // 2 - 90, 1010), (W // 2 + 90, 1010)], fill=(96, 30, 28), width=2)
+    deva.draw_text(im, (W // 2, 1090), "যে নাম পড়া হয়নি,", 32, 500, (222, 92, 80))
+    deva.draw_text(im, (W // 2, 1146), "সে আজও জেগে আছে।", 32, 500, (222, 92, 80))
+    deva.draw_text(im, (W // 2, 1330), "হেডফোনে শুনুন · সাউন্ড অন করুন", 26, 500, (172, 184, 182))
+    deva.draw_text(im, (W // 2, 1580), "পরের রাতের জন্য ফলো করুন", 26, 500, (200, 76, 66))
     return im
 
 

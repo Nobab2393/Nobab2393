@@ -195,12 +195,26 @@ def _mouth(canvas, fig, left, top, f, openness):
     # and what sits right above them (Rahmat's and Jalil's moustaches are the fragile ones)
     kx, kt, kb = f.get("pad", (1.50, 1.15, 1.80))
     bx = (cx - mw * kx, cy - mh * kt, cx + mw * kx, cy + mh * kb)
-    patch, (px, py) = _local(canvas, bx, max(1.3, mw * 0.22))
+    patch, (px, py) = _local(canvas, bx, max(1.5, mw * 0.30))
     if patch is not None:
+        # pull the patch toward the skin on either side of the mouth, or the patch reads as a
+        # lighter rectangle sitting on the cheeks — the drawing has no such rectangle
+        sides = []
+        for sx in (-1, 1):
+            box = (canvas, (cx + sx * mw * (kx + 0.25) - mw * 0.35, cy - mh * 0.4,
+                            cx + sx * mw * (kx + 0.25) + mw * 0.35, cy + mh * 0.9))
+            piece, _ = _local(box[0], box[1], 1.0)
+            if piece is not None:
+                sides.append(np.asarray(piece.convert("RGB")).reshape(-1, 3))
+        if sides:
+            tone = np.median(np.concatenate(sides), axis=0)
+            a = np.asarray(patch.convert("RGB")).astype(np.float32)
+            a = a * 0.45 + tone[None, None, :] * 0.55
+            patch = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
         m = Image.new("L", patch.size, 0)
-        ImageDraw.Draw(m).ellipse([patch.width * 0.04, patch.height * 0.08,
-                                   patch.width * 0.96, patch.height * 0.94], fill=255)
-        m = m.filter(ImageFilter.GaussianBlur(max(0.9, mw * 0.16)))
+        ImageDraw.Draw(m).ellipse([patch.width * 0.02, patch.height * 0.10,
+                                   patch.width * 0.98, patch.height * 0.92], fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(max(1.2, mw * 0.26)))
         patch.putalpha(m)
         canvas.alpha_composite(patch, (px, py))
 
