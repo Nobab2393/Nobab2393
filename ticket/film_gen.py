@@ -57,7 +57,9 @@ SHOTS = [
     ("clue2",  "shot_scan",     (1.22, 1.30, 0.50, 0.48, 0.46, 0.44)),
     ("ticket", "shot_scan",     (1.34, 1.42, 0.50, 0.52, 0.44, 0.42)),
     ("name",   "shot_mirror",   (1.20, 1.30, 0.66, 0.64, 0.46, 0.44)),
-    ("rabea",  "ch_rabea_sheet2", (2.30, 2.40, 0.50, 0.50, 0.46, 0.48)),
+    ("eyes",   "bg_rabea_close", (1.20, 1.44, 0.52, 0.53, 0.42, 0.44)),
+    # drawn in-camera: she is *in* the room, so there is no matte to fail
+    ("rabea",  "shot_rabea_seated", (1.16, 1.30, 0.50, 0.52, 0.46, 0.48)),
 ]
 
 
@@ -82,56 +84,70 @@ def get_plate(name):
 #: screen when the narrator says who it is. The cut times come from a silence pass
 #: over `vo/05a_narr.mp3` (gaps at 1.16, 1.81, 2.55, 3.03, 4.08, 4.80, 5.58, 6.20,
 #: 7.40, 7.83 s) — they are measured, not guessed.
+#:
+#: Every plate is *drawn in its room*, not cut out and pasted into one. That is the
+#: difference between a character standing in a carriage and a sticker on a photo:
+#: the bedding behind her is compressed by her weight, the corridor light falls on
+#: his cheek. `eye` boxes are per eye, in plate fractions, measured on the plate.
 FACES = [
-    # name,        plate,             cut at,  eye box on the plate (fractions), camera
-    # eye boxes are per eye, measured on the plate (fractions of plate width/height)
-    ("meher",  "ch_meher",      53.12, [(0.4275, 0.2870, 0.4695, 0.3015),
-                                        (0.5480, 0.2870, 0.5900, 0.3015)],
-                                        (1.62, 1.74, 0.50, 0.49, 0.33, 0.32)),
-    ("siam",   "shot_suspects", 54.56, [(0.4385, 0.2880, 0.4865, 0.3045)],
-                                        (1.34, 1.44, 0.52, 0.50, 0.30, 0.29)),
-    ("rabea",  "ch_rabea_close",55.78, (0.380, 0.250, 0.640, 0.280), (1.50, 1.62, 0.51, 0.50, 0.31, 0.30)),
-    ("harun",  "ch_harun",      57.55, (0.370, 0.250, 0.660, 0.285), (1.58, 1.70, 0.52, 0.51, 0.31, 0.30)),
-    ("faria",  "ch_faria",      58.95, (0.360, 0.255, 0.650, 0.288), (1.55, 1.66, 0.50, 0.51, 0.31, 0.30)),
-    ("jalil",  "ch_jalil",      60.58, (0.365, 0.258, 0.655, 0.290), (1.52, 1.64, 0.51, 0.50, 0.31, 0.30)),
+    ("meher", "face_meher", 53.12,
+     [(0.440, 0.2640, 0.5000, 0.2860), (0.530, 0.2640, 0.5920, 0.2860)],
+     (1.10, 1.20, 0.50, 0.51, 0.40, 0.41)),
+    ("siam", "face_siam", 54.56,
+     [(0.440, 0.2280, 0.5000, 0.2500), (0.640, 0.2280, 0.7000, 0.2500)],
+     (1.12, 1.22, 0.50, 0.51, 0.40, 0.41)),
+    ("rabea", "face_rabea", 55.78,
+     [(0.330, 0.3560, 0.3800, 0.3760), (0.470, 0.3560, 0.5200, 0.3760)],
+     (1.10, 1.20, 0.50, 0.49, 0.40, 0.41)),
+    ("harun", "ch_harun", 57.55,
+     [(0.450, 0.2990, 0.5050, 0.3210), (0.570, 0.2990, 0.6250, 0.3210)],
+     (1.14, 1.24, 0.50, 0.51, 0.38, 0.39)),
+    ("faria", "ch_faria", 58.95,
+     [(0.465, 0.3020, 0.5150, 0.3240), (0.550, 0.3020, 0.6000, 0.3240)],
+     (1.12, 1.22, 0.50, 0.50, 0.39, 0.40)),
+    ("jalil", "ch_jalil", 60.58,
+     [(0.480, 0.3520, 0.5300, 0.3720), (0.580, 0.3520, 0.6300, 0.3720)],
+     (1.12, 1.22, 0.50, 0.51, 0.39, 0.40)),
 ]
 FACE_END = 62.18          # last name's pause runs out here; Kabir takes the frame back
 FACE_HOLD = 2.2           # no single face may sit on screen longer than this
 
-# A face whose plate is not on disk yet must not punch a hole in the film, and a
-# face that *does* exist must not be left holding the screen for seven seconds
-# because its neighbours are missing. So each present face takes its own measured
-# cut and holds for `FACE_HOLD`; the gaps between faces belong to the corridor.
-# Filling in a plate lengthens the montage without touching a single number.
-FACES = [f for f in FACES
-         if os.path.exists(os.path.join(g.PLATES, f[1] + ".png"))]
-
 
 def face_shot(spec, t, dur, frame_no):
     """One suspect, one slow push, one blink. No mouth motion — the brief is strict."""
-    _, plate_name, _, eye_box, path = spec
+    _, plate_name, _, eye_boxes, path = spec
     p = get_plate(plate_name)
     u = smoothstep(0, 1, t / max(dur, 1e-6))
     z = path[0] + (path[1] - path[0]) * u
     cx = path[2] + (path[3] - path[2]) * u
     cy = path[4] + (path[5] - path[4]) * u
     m = g.crop_map(p, z, cx, cy)
-    box = [g.to_frame(p, m, b) for b in eye_box]
+    boxes = [g.to_frame(p, m, b) for b in eye_boxes]
     img = g.crop(p, z, cx, cy)
     # first blink 0.55 s into the cut, then every 1.9 s
-    img = g.blink_skin(img, box, t - 0.55, period=1.9)
+    img = g.blink_skin(img, boxes, t - 0.55, period=1.9)
     img = g.vignette(img, 0.42)
     return g.jitter(img, 1, frame_no)
+
+
+#: A face whose plate is not on disk must not punch a hole in the film, and a face
+#: that *does* exist must not hold the screen for seven seconds because its
+#: neighbours are missing. Each present face takes its own measured cut and holds
+#: for `FACE_HOLD`; the gaps belong to the corridor.
+FACES = [f for f in FACES if os.path.exists(os.path.join(g.PLATES, f[1] + ".png"))]
 
 
 #: shots where a cut-out character stands in a room instead of filling the frame
 COMPOSITES = {
     # `pan` walks the figure across the frame as the room pushes in behind it, so a
     # long hold is a tracking shot instead of a frozen still
+    # `tint` is the room's own colour cast (r, g, b multipliers); `floor` is the
+    # amount of the floor's bounce light that reaches the figure from below. Both are
+    # what "the character is in the room" means: a cut-out that is merely pasted has
+    # neither, and reads as a sticker however good its matte is.
     "suspects": dict(bg="bg_corridor", sheet="ch_kabir_sheet", third=0,
-                     h=1180, x=0.50, base=0.86, pan=0.0),
-    "rabea":    dict(bg="bg_rabea_room", sheet="ch_rabea_sheet2", third=2,
-                     h=1240, x=0.56, base=0.88),
+                     h=1180, x=0.50, base=0.86, pan=0.0,
+                     tint=(0.93, 1.00, 1.06), floor=0.16, shadow=0.60, wrap=0.50),
 }
 
 
@@ -172,11 +188,21 @@ def _lightwrap(pose, bg, box, amount=0.45, band=3):
     return out
 
 
-def _cooler(pose, amount=0.94):
-    """Sit the figure in the corridor's cold key instead of on top of it."""
+def _grade(pose, tint=(1.0, 1.0, 1.0), floor=0.0, floor_colour=(9, 54, 56)):
+    """Sit the figure in the room's light instead of on top of it.
+
+    `tint` is the room's own colour cast, channel by channel. `floor` adds the floor's
+    bounce from below, weighted by how low the pixel is in the figure — a real body in
+    a lit room is never lit only from above, and the missing bounce is half of why a
+    cut-out reads as pasted even when the matte is perfect.
+    """
     a = np.asarray(pose).astype(np.float32)
-    a[..., :3] *= amount
-    a[..., 2] *= 1.035          # a touch more blue, the way the plates are graded
+    rgb = a[..., :3] * np.array(tint, dtype=np.float32)
+    if floor > 0:
+        h = rgb.shape[0]
+        grad = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None, None] ** 1.7
+        rgb = rgb + grad * np.array(floor_colour, dtype=np.float32) * floor
+    a[..., :3] = rgb
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
 
 
@@ -229,14 +255,37 @@ def composite(name, plate, t, dur, frame_no, pan=None):
     py = int(g.H * spec["base"] - pose.height)
     frame = _contact_shadow(bgp, (px, py, px + pose.width, py + pose.height),
                             spec.get("shadow", 0.55))
-    pose = _cooler(pose, spec.get("cool", 0.94))
+    pose = _rim(pose, colour=spec.get("rim", (74, 186, 184)),
+                side="left", width=spec.get("rim_w", 3))
+    pose = _grade(pose, spec.get("tint", (1, 1, 1)), spec.get("floor", 0.0))
     pose = _lightwrap(pose, frame, (px, py), spec.get("wrap", 0.45))
-    pose = _rim(pose, side="left", width=3)
     frame.paste(pose, (px, py), pose)
     return frame
 
 
+#: eye boxes for the end close-up, in plate fractions (measured on the plate)
+EYES_BOX = [(0.404, 0.333, 0.469, 0.352), (0.578, 0.333, 0.643, 0.352)]
+
+
+def _eyes_shot(t, dur, frame_no):
+    """The end close-up: a push that tightens on the eyes, one blink, no more."""
+    _, plate_name, path = next(s for s in SHOTS if s[0] == "eyes")
+    p = get_plate(plate_name)
+    u = smoothstep(0, 1, t / max(dur, 1e-6))
+    z = path[0] + (path[1] - path[0]) * u
+    cx = path[2] + (path[3] - path[2]) * u
+    cy = path[4] + (path[5] - path[4]) * u
+    m = g.crop_map(p, z, cx, cy)
+    boxes = [g.to_frame(p, m, b) for b in EYES_BOX]
+    img = g.crop(p, z, cx, cy)
+    img = g.blink_skin(img, boxes, t - 0.18, period=1.05)
+    img = g.vignette(img, 0.46)
+    return g.jitter(img, 1, frame_no)
+
+
 def shot(shot_name, t, dur, frame_no):
+    if shot_name == "eyes":
+        return _eyes_shot(t, dur, frame_no)
     if shot_name in COMPOSITES:
         return composite(shot_name, None, t, dur, frame_no)
     _, plate_name, path = next(s for s in SHOTS if s[0] == shot_name)
@@ -311,20 +360,99 @@ def render_frame(t, frame_no):
         return img
     if t < B["card"]:
         return shot("rabea", t - B["rabea"], B["card"] - B["rabea"], frame_no)
-    img = composite("rabea", None, 0.6, 1.0, frame_no)
-    a = smoothstep(0.0, 0.28, t - B["card"])
-    fade = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(fade)
-    d.rectangle([0, H * 0.70, W, H * 0.90], fill=(2, 8, 12, int(210 * a)))
-    img = Image.alpha_composite(img.convert("RGBA"), fade).convert("RGB")
-    img = text(img, "খুনির টিকিটে কার নাম?", 54, H * 0.735 + 34,
-               colour=(236, 252, 248), alpha=int(255 * a))
+    return end_card(t - B["card"], frame_no)
+
+
+def end_card(t, frame_no):
+    """Shot 13 and 14 of the script: she lifts her eyes, then black.
+
+    The script asks for "রাবেয়ার চোখ তোলে" and then "কালো, হুইসেল". So the last
+    1.45 s is not a caption over a held frame any more: it is the close-up, the eyes
+    already on the lens, a slow push into them, then a hard fade to black on the
+    whistle. The cliffhanger line rides the push as a caption, which is all the time
+    it can have before the black.
+    """
+    EYE_FADE = 0.62            # the push ends and the picture starts to go here
+    if t >= 1.45:
+        return Image.new("RGB", (W, H), (0, 0, 0))
+    img = shot("eyes", t, 1.45, frame_no)
+    # a caption, then the black takes it with the picture
+    a = smoothstep(0.02, 0.24, t)
+    scrim = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(scrim).rectangle([0, H * 0.775, W, H * 0.875],
+                                    fill=(2, 8, 12, int(150 * a)))
+    img = Image.alpha_composite(img.convert("RGBA"), scrim).convert("RGB")
+    img = text(img, "খুনির টিকিটে কার নাম?", 50, H * 0.808 + 31,
+               colour=(238, 252, 248), alpha=int(235 * a))
+    fade = smoothstep(EYE_FADE, 1.45, t)
+    if fade > 0:
+        a2 = (1.0 - fade) * 255.0
+        img = Image.fromarray((np.asarray(img).astype(np.float32) * (a2 / 255.0) + 3 * fade)
+                              .astype(np.uint8))
     return img
 
 
+#: The script's shot 14 is "কালো, হুইসেল" — black, and a whistle. The film had
+#: neither: the picture held on the last caption and the bed just faded out under
+#: it. So the tail is authored here instead of being left to the fade:
+#:   · the train bed is cut dead at the cut to black, the way the three clue gates
+#:     cut it dead — the signature silence, used one last time for the cliffhanger
+#:   · one whistle lands *on* the black, not under it
+END_CUT = 123.42        # same instant the picture cuts to the close-up
+BLACK_AT = 124.0 - 0.02  # (kept explicit: the tail is exactly TOTAL)
+WHISTLE_AT = 123.72
+
+
 def build_audio(path):
-    lines = [(L["t0"], os.path.join(HERE, "vo", L["f"] + ".mp3")) for L in LINES]
-    return tkt_audio.build_audio(path, lines=lines, cuts=CLUE_CUTS, total=TOTAL)
+    """The part-1 mix.
+
+    The narration takes are not in this checkout any more (they were never
+    committed — `ticket/vo/` is gitignored, and the sandbox was reset). The
+    delivered mix *is* committed with the mp4, so it is the source of truth: it is
+    the exact bed the picture was cut against, gates included. The ending is then
+    authored on top of it.
+    """
+    import wave
+
+    base = os.path.join(HERE, "..", "build", "part1_bed.wav")
+    if not os.path.exists(base):
+        raise SystemExit("missing build/part1_bed.wav (extract it from the last mp4)")
+    with wave.open(base) as w:
+        sr, n, ch = w.getframerate(), w.getnframes(), w.getnchannels()
+        raw = np.frombuffer(w.readframes(n), dtype=np.int16).astype(np.float32) / 32768.0
+    bed = raw.reshape(-1, ch).copy()
+    total = int(TOTAL * sr)
+    if len(bed) < total:
+        bed = np.vstack([bed, np.zeros((total - len(bed), ch), dtype=np.float32)])
+    bed = bed[:total]
+
+    # 1. the bed dies at the cut to the close-up, over 40 ms — a cut, not a fade-out
+    i0 = int(END_CUT * sr)
+    ramp = int(0.040 * sr)
+    bed[i0:i0 + ramp] *= np.linspace(1.0, 0.0, ramp, dtype=np.float32)[:, None]
+    bed[i0 + ramp:] = 0.0
+
+    # 2. the whistle, on the black
+    # `tkt_audio` works at its own rate; generate in *seconds* and resample to the
+    # bed's rate, otherwise the whistle lands somewhere in the middle of nowhere
+    wh = tkt_audio.whistle(dur=TOTAL, at=(WHISTLE_AT,), amp=0.16)
+    if tkt_audio.SR != sr:
+        idx = (np.arange(int(len(bed) * tkt_audio.SR / sr)) * sr / tkt_audio.SR).astype(np.int64)
+        idx = np.clip(idx, 0, len(wh) - 1)
+        wh = wh[idx]
+    if len(wh) < len(bed):
+        wh = np.vstack([wh, np.zeros((len(bed) - len(wh), wh.shape[1]), dtype=np.float32)])
+    bed = bed + wh[:len(bed)].astype(np.float32)
+
+    peak = float(np.max(np.abs(bed))) or 1.0
+    if peak > 0.97:
+        bed *= 0.97 / peak
+    with wave.open(path, "wb") as w:
+        w.setnchannels(ch)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((np.clip(bed, -1, 1) * 32767).astype(np.int16).tobytes())
+    return path
 
 
 def main():

@@ -155,13 +155,21 @@ def whistle(dur=TOTAL, at=(0.6, 123.2), amp=0.13):
     for t0 in at:
         i = int(t0 * SR)
         ln = int(1.5 * SR)
-        if i + ln >= n:
+        if i >= n:
+            continue
+        # a whistle near the end of the film must be truncated by the film, not
+        # dropped: the old `continue` here is why shot 14 had no whistle at all
+        ln = min(ln, n - i)
+        if ln < int(0.25 * SR):
             continue
         tt = np.arange(ln) / SR
         f = 1180 + 260 * np.exp(-tt * 3.2)
-        sig = (np.sin(2 * np.pi * np.cumsum(np.full(ln, 1.0)) * f / SR)
-               * np.exp(-tt * 2.6) * amp)
-        sig += np.sin(2 * np.pi * np.cumsum(np.full(ln, 1.0)) * f * 2.02 / SR) * np.exp(-tt * 3.4) * amp * 0.3
+        # phase must ACCUMULATE over the instantaneous frequency. The old line
+        # multiplied a constant cumsum by f, which is a straight line in time, so
+        # the sine's argument barely moved and this function rendered silence.
+        phase = 2 * np.pi * np.cumsum(f) / SR
+        sig = np.sin(phase) * np.exp(-tt * 2.6) * amp
+        sig += np.sin(phase * 2.02) * np.exp(-tt * 3.4) * amp * 0.3
         out[i:i + ln, 0] += sig.astype(np.float32)
         out[i:i + ln, 1] += sig.astype(np.float32)
     return out
