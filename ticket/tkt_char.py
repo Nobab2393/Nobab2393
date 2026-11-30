@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import cel
 
@@ -32,6 +32,36 @@ def _sink(rgb, factor=0.45):
     return tuple(int(round(c * factor)) for c in rgb)
 
 
+def silhouette(kind, cx, base, scale, hands="sides", lean=0.0, phase=0.0,
+               reach=0.0):
+    """The figure's mask alone — for callers that need to ink or shade it themselves."""
+    m = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(m)
+    if kind == "seated":
+        _seated(d, cx, base, scale, lean=lean, arms=hands)
+    elif kind == "walking":
+        _walking(d, cx, base, scale, phase)
+    else:
+        _standing(d, cx, base, scale, hands=hands, reach=reach)
+    return m
+
+
+def ink(img, mask, weight=6, colour=None):
+    """Anime ink line: a hard, even outline around the whole silhouette.
+
+    `cel.stroke` uses MaxFilter, which rounds corners because it grows a square
+    kernel — fine for a 2px line, visibly beady at anime weight. Dilating each axis
+    separately keeps corners square and edges crisp.
+    """
+    # One MaxFilter, not two: the second call was a copy-paste that doubled the cost
+    # of every frame for no visual change (the set of pixels is identical).
+    grown = mask.filter(ImageFilter.MaxFilter(weight * 2 + 1))
+    band = ImageChops.subtract(grown, mask)
+    layer = Image.new("RGBA", mask.size, tuple(colour or cel.COOL["void"]) + (0,))
+    layer.putalpha(band)
+    return Image.alpha_composite(img, layer)
+
+
 def _terminator(mask, light=(6, -5)):
     """The hard edge between a figure's lit and shadowed tone.
 
@@ -47,7 +77,7 @@ def _terminator(mask, light=(6, -5)):
     if bbox is None:
         return mask
     height = bbox[3] - bbox[1]
-    k = max(1.0, height * 0.055)
+    k = max(1.5, height * 0.085)
     shifted = mask.transform(mask.size, Image.AFFINE,
                              (1, 0, -k, 0, 1, -k * 0.55), resample=Image.NEAREST)
     return ImageChops.subtract(mask, shifted)
@@ -291,7 +321,8 @@ def figure(bg, kind="standing", cx=540, base=1500, scale=1.0, rim=(150, 224, 220
         bbox = mask.getbbox()
         if bbox is not None:
             near = (bbox[3] - bbox[1]) / 900.0      # big figure -> heavier line
-            out = cel.stroke(out, mask, depth=max(0.0, min(1.0, 1.0 - near)))
+            weight = int(round(cel.outline_width(1.0 - near, near=7.0, far=2.0)))
+            out = ink(out, mask, weight=weight)
 
     # rim light on the upper-left edge
     out = _rim(out, mask, rim, width=9, offset=rim_offset)

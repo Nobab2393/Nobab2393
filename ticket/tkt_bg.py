@@ -45,6 +45,18 @@ def _under_shadow(img, y0=0.62, y1=0.86, strength=0.55, seed_band=None):
     return Image.alpha_composite(img.convert("RGBA"), lay).convert("RGB")
 
 
+def _shafts(img, count=3, alpha=26, angle=74.0, seed=0):
+    """Anime background-painting light: hard-edged diagonal bands, no falloff.
+
+    STYLE.md §4 asks for diagonals and says nothing is lit frontally. `cel.light_shafts`
+    has existed since the style commit and was never called; this is where it earns
+    its keep. Cool light, not warm — warm stays rationed to the lamp and the screen.
+    """
+    lay = cel.light_shafts(img.size, angle=angle, count=count,
+                           colour=C["haze"], alpha=alpha, spread=0.085)
+    return Image.alpha_composite(img.convert("RGBA"), lay).convert("RGB")
+
+
 def _grain(img, amount=4, seed=1):
     rng = np.random.default_rng(seed)
     a = np.asarray(img).astype(np.int16)
@@ -100,6 +112,7 @@ def cabin(seed=1):
     d.rectangle([0, int(H * 0.30), W * 0.42, int(H * 0.325)], fill=C["fg"])
     d.line([0, int(H * 0.325), W * 0.42, int(H * 0.325)], fill=C["mid"], width=4)
 
+    img = _shafts(img, count=3, alpha=24)
     img = _under_shadow(img, 0.695, 0.775, 0.5)
     img = _grain(img, 4, seed)
     return _vignette(img, 0.6)
@@ -127,6 +140,7 @@ def corridor(seed=2):
         d.rectangle([cx - hw, y0, cx - hw + 16, H - (H * 0.22 - y0)],
                     fill=C["fg"] if i % 2 else C["shadow"])
         d.rectangle([cx + hw - 16, y0, cx + hw, H - (H * 0.22 - y0)], fill=C["shadow"])
+    img = _shafts(img, count=4, alpha=22)
     img = _under_shadow(img, 0.8, 0.9, 0.45)
     img = _grain(img, 5, seed)
     return _vignette(img, 0.7)
@@ -152,6 +166,7 @@ def platform(seed=3):
     # rails
     d.line([(0, H * 0.94), (W, H * 0.88)], fill=C["mid"], width=7)
     d.line([(0, H * 0.97), (W, H * 0.91)], fill=C["mid"], width=7)
+    img = _shafts(img, count=2, alpha=30)
     img = _under_shadow(img, 0.87, 0.955, 0.38)
     img = _grain(img, 4, seed)
     return _vignette(img, 0.62)
@@ -203,6 +218,7 @@ def rabea_berth(seed=5):
     d.rectangle([0, int(H * 0.84), W, H], fill=(2, 10, 16))
     # a sliver of corridor light at the left edge — the only directional cue
     d.rectangle([0, int(H * 0.40), W * 0.045, H * 0.80], fill=C["understory"])
+    img = _shafts(img, count=2, alpha=18)
     img = _under_shadow(img, 0.845, 0.93, 0.45)
     img = _grain(img, 4, seed)
     return _vignette(img, 0.74)
@@ -302,6 +318,7 @@ def corridor_night(seed=7):
         hw = 170 + f * 380
         d.rectangle([cx - hw, H * 0.20, cx - hw + 14, H * 0.80], fill=C["fg"])
         d.rectangle([cx + hw - 14, H * 0.20, cx + hw, H * 0.80], fill=C["shadow"])
+    img = _shafts(img, count=3, alpha=20)
     img = _under_shadow(img, 0.8, 0.895, 0.48)
     img = _grain(img, 5, seed)
     return _vignette(img, 0.80)
@@ -444,6 +461,7 @@ def corridor_end(seed=10, lit=4):
     # a hard lit floor patch under the figure
     d.polygon([(cx - 250, H * 0.86), (cx + 250, H * 0.86),
                (cx + 330, H), (cx - 330, H)], fill=(13, 62, 74))
+    img = _shafts(img, count=3, alpha=26)
     img = _under_shadow(img, 0.84, 0.93, 0.42)
     img = _grain(img, 5, seed)
     return _vignette(img, 0.72)

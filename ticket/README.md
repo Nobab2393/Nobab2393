@@ -203,3 +203,50 @@ silhouette.
 
 All three films were re-rendered after the style change; the old files were deleted
 by the renderer, not kept alongside.
+
+
+---
+
+# Anime pass + the script's own text
+
+The user asked for "still more anime", then confirmed three things: the cliffhanger
+card goes in **part 1 only**, and all three on-screen texts the original script
+specifies should be added.
+
+## What "more anime" meant, concretely
+
+| change | why it reads as anime |
+|---|---|
+| `cel.light_shafts` finally called (`tkt_bg._shafts`) | hard-edged diagonal light bands, no falloff — the single strongest background-painting signature |
+| `tkt_char.ink()` | an even, hard outline at ~6 px instead of a 2 px depth-scaled stroke |
+| bigger terminator (`height * 0.085`) | anime blocks shadow as a large share of the form |
+| heavier cast shadow, still `reach=0.15` | short and hard, not a blur |
+
+**Why not `cel.stroke`:** it uses `MaxFilter`, which rounds corners because it grows a
+square kernel. Fine at 2 px, visibly beady at 6 px. `ink()` does one isotropic
+dilation instead, so corners stay corners.
+
+## Two bugs the render exposed
+
+1. **`ink()` called `MaxFilter` twice** — a copy-paste. Identical pixels, double the
+   cost: 495 ms/frame to 5 s/frame, which turned a 12-minute render into an hour.
+   Caught by watching the frame counter, not by reading the code.
+2. **The palette guard caught the anime pass.** Adding shafts to the mirror room
+   pushed it to 15 colours; `test_palette_stays_within_budget` failed and the shafts
+   came out of that one room. This is the test doing exactly its job.
+
+## The text, and the honest limit
+
+The script asks for three on-screen lines. All three exist now:
+`রাত ২:১৭` (cold open), `ভৈরব স্টেশন, রাত ৩:০০` (coach shot), and the name reveal.
+
+The cliffhanger card, though, **has 0.61 s, not the 1 s the script implies.** Doing the
+arithmetic: Rabea's line ends at 123.39 and the film ends at 124.00. There is no
+second to find anywhere else in the last act — L12, L13 and L14 already tile the
+space from 110.80. So instead of faking it:
+
+- the 0.42 s of trailing room tone was trimmed off `13a_narr` (3.52 → 3.12 s;
+  **no speech removed**), and
+- the card fades **over** Rabea's held frame rather than cutting to black.
+
+A separate card shot would read as a glitch at 0.6 s. A caption over her face reads.

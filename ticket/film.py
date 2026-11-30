@@ -54,8 +54,10 @@ LINES = [
     {"n": 10, "f": "09_narr",  "t0": 91.6,  "d": 10.64},
     {"n": 11, "f": "10_narr",  "t0": 102.6, "d": 7.76},
     {"n": 12, "f": "11_narr",  "t0": 110.8, "d": 5.16},
-    {"n": 13, "f": "12_narr",  "t0": 116.1, "d": 4.12},
-    {"n": 14, "f": "13a_narr", "t0": 120.4, "d": 3.52},
+    {"n": 13, "f": "12_narr",  "t0": 116.10, "d": 4.12},
+    # `vo_fix/13a_narr` is the same take with its trailing room tone trimmed
+    # (3.52 s -> 3.12 s). Nothing spoken was cut; it buys the end card its second.
+    {"n": 14, "f": "13a_narr", "t0": 120.30, "d": 3.12},
 ]
 
 FPS_TOTAL = 124.0
@@ -84,8 +86,9 @@ B = {
     "clue2":  91.2,
     "ticket": 102.2,
     "name":   110.4,
-    "rabea":  115.7,
-    "end":    123.4,
+    "rabea":  116.05,
+    "card":   123.42,
+    "end":    999.0,          # the end card owns the last second; no black tail
     "total":  FPS_TOTAL,
 }
 
@@ -132,6 +135,15 @@ def zoom(img, z, cx=0.5, cy=0.5):
     top = min(max(cy * h - chh / 2, 0.0), h - chh)
     return img.resize((w, h), Image.BILINEAR,
                       box=(left, top, left + cw, top + chh))
+
+
+def stamp(img, s, size=40, y=0.895, colour=(176, 226, 224), alpha=210):
+    """A station clock, bottom-left. The script asks for these by name.
+
+    Kept small and low: in a 9:16 mystery the top third is where the subject is,
+    and a timestamp across it would fight the composition.
+    """
+    return text(img, s, size, H * y, colour=colour, alpha=alpha, centre=False)
 
 
 def text(img, s, size, y, colour=(206, 236, 232), alpha=255, centre=True):
@@ -181,6 +193,12 @@ def shot_open(t):                      # 0–14 s  cold open on the body
         z = 1.0 + 0.22 * smoothstep(7.0, 14.0, t)
         img = zoom(img, z, cx=0.42, cy=0.42)
     img = shake(img, 2, int(t * FPS))
+    # the script's opening stamp: the hour on the watch, before the narrator speaks
+    if t < 6.6:
+        a = smoothstep(0.5, 1.3, t) * (1.0 - smoothstep(5.4, 6.6, t))
+        if a > 0.02:
+            img = stamp(img, "রাত ২:১৭", 44, 0.885,
+                        colour=(238, 211, 152), alpha=int(225 * a))
     return img
 
 
@@ -197,7 +215,12 @@ def shot_coach(t, t0, dur):            # 20–28
                     rim=(140, 214, 212), rim_offset=(9, -7))
     z = 1.04 + 0.10 * smoothstep(0, dur, t)
     img = zoom(img, z, cx=0.5, cy=0.52)
-    return shake(img, 2, int(t * FPS) + 11)
+    img = shake(img, 2, int(t * FPS) + 11)
+    # the place-and-hour stamp the script puts under the location line
+    a = smoothstep(0.6, 1.6, t) * (1.0 - smoothstep(dur - 0.8, dur, t))
+    if a > 0.02:
+        img = stamp(img, "ভৈরব স্টেশন, রাত ৩:০০", 36, 0.885, alpha=int(210 * a))
+    return img
 
 
 def shot_door(t, t0, dur):             # 28–47
@@ -325,9 +348,30 @@ def shot_rabea(t, t0, dur):            # 115.5–119
     return Image.fromarray((np.asarray(img).astype(np.float32) * dip).astype(np.uint8))
 
 
-def shot_end(t):
-    """Black, but only for the last half second of the whistle."""
-    return bg.get("black")
+CARD_LIFE = TOTAL - 123.20      # 0.80 s of *fade start*, not of full card
+
+
+def shot_card(t, at):
+    """The cliffhanger line, fading up over Rabea's held frame.
+
+    Measured, not guessed: her last syllable lands at 123.39 and the film ends at
+    124.00, so the card gets 0.61 s of screen time. At that length a hard cut-in
+    reads as a glitch, so it fades *over* the picture she is already in — the
+    audience reads it in the same beat as her whisper.
+    """
+    img = shot_rabea(0.61 + t, 0.0, 0.61 + t)     # hold her last frame, still
+    a = smoothstep(0.0, 0.30, t)
+    if a <= 0.01:
+        return img
+    fade = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(fade)
+    d.rectangle([0, H * 0.70, W, H * 0.90], fill=(2, 8, 12, int(215 * a)))
+    img = Image.alpha_composite(img.convert("RGBA"), fade).convert("RGB")
+    img = text(img, "খুনির টিকিটে কার নাম?", 56, H * 0.735,
+               colour=(236, 252, 248), alpha=int(255 * a))
+    img = text(img, "পার্ট ২ — আলিবাই", 36, H * 0.815,
+               colour=(140, 206, 204), alpha=int(255 * a))
+    return img
 
 
 # --------------------------------------------------------------------------
@@ -357,9 +401,11 @@ def render_frame(t):
         return shot_ticket(t - B["ticket"], B["ticket"], B["name"] - B["ticket"])
     if t < B["rabea"]:
         return shot_name(t - B["name"], B["name"], B["rabea"] - B["name"])
-    if t < B["end"]:
-        return shot_rabea(t - B["rabea"], B["rabea"], B["end"] - B["rabea"])
-    return shot_end(t)
+    if t < B["card"]:
+        return shot_rabea(t - B["rabea"], B["rabea"], B["card"] - B["rabea"])
+    # the last 0.6 s: Rabea's shot, with the cliffhanger line over it. A separate
+    # card shot would need a full second, and 2:00 has no second to give.
+    return shot_card(t - B["card"], B["card"])
 
 
 # --------------------------------------------------------------------------
@@ -368,7 +414,11 @@ def render_frame(t):
 
 def build_audio(path):
     import tkt_audio
-    lines = [(L["t0"], os.path.join(VO, L["f"] + ".mp3")) for L in LINES]
+    fix = os.path.join(HERE, "vo_fix")
+    lines = []
+    for L in LINES:
+        p = os.path.join(fix, L["f"] + ".mp3")
+        lines.append((L["t0"], p if os.path.exists(p) else os.path.join(VO, L["f"] + ".mp3")))
     return tkt_audio.build_audio(path, lines=lines, cuts=CLUE_CUTS)
 
 
