@@ -393,9 +393,9 @@ def build_bed(tl, verbose=True):
         return b[key]["at"] + frac * b[key]["dur"]
 
     # 1. the room, for the whole film
-    place(buf, mains(total, 0.30), 0.0, 1.0)
+    place(buf, mains(total, 0.18), 0.0, 1.0)
     place(buf, room(total, 0.05), 0.0, 1.0)
-    place(buf, drone(total, 55.0, 0.16), 0.0, 1.0)
+    place(buf, drone(total, 55.0, 0.10), 0.0, 1.0)
     place(buf, hiss(total, 0.05, 900.0), 0.0, 1.0)
 
     # 2. the call arriving: a beep, then the line opens and stays open
@@ -403,7 +403,7 @@ def build_bed(tl, verbose=True):
     place(buf, beep(0.14, 1480.0, 0.75), max(0.0, at("b01") - 0.78))
     line_on = max(0.0, at("b02") - 0.55)
     line_dur = at("b14") + b["b14"]["dur"] + 1.2 - line_on
-    place(buf, hiss(line_dur, 0.30, 3400.0), line_on, 1.0)
+    place(buf, hiss(line_dur, 0.19, 3400.0), line_on, 1.0)
     if verbose:
         print("   line opens %.2f s, %.1f s of hiss" % (line_on, line_dur))
 
@@ -453,12 +453,12 @@ def build_bed(tl, verbose=True):
 
 
 FILTERS = {
-    # the dispatcher: dry, close, a little room around his head
-    "rakib": ",highpass=f=110,lowpass=f=7200,equalizer=f=240:t=q:w=1.0:g=-1.2,"
-             "equalizer=f=3100:t=q:w=1.2:g=2.0,aecho=0.22:0.18:55:0.07",
-    # the supervisor standing behind him: rounder, further back, in the corridor's reverb
-    "habib": ",highpass=f=80,lowpass=f=3600,equalizer=f=420:t=q:w=1.1:g=2.2,"
-             "equalizer=f=1800:t=q:w=1.4:g=-1.6,aecho=0.45:0.32:85|170:0.16|0.07",
+    # the dispatcher: dry and open. No cabinet, no echo, nothing narrowing the consonants —
+    # a voice you can hear every word of, not a voice with a mood on it.
+    "rakib": "",
+    # the supervisor: further off, and on the corridor's cheaper speaker
+    "habib": ",lowpass=f=5600,equalizer=f=430:t=q:w=1.1:g=1.0,"
+             "aecho=0.30:0.22:70:0.08",
 }
 
 
@@ -482,16 +482,25 @@ def narration_track(tl):
             continue
         extra = FILTERS.get(item.get("who"), "")
         subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", item["path"],
-                        "-filter:a", ("atempo=%0.3f,highpass=f=90,"
-                                      "equalizer=f=300:t=q:w=1.0:g=-1.4,"
-                                      "equalizer=f=2600:t=q:w=1.2:g=2.2,"
-                                      "acompressor=threshold=0.20:ratio=2.4:attack=6:release=150,"
-                                      "alimiter=limit=0.95" + extra) % item.get("speed", 1.0),
+                        "-filter:a", ("atempo=%0.3f,highpass=f=95,"
+                                      "equalizer=f=300:t=q:w=1.2:g=-2.2,"
+                                      "equalizer=f=900:t=q:w=1.4:g=-0.8,"
+                                      "equalizer=f=2800:t=q:w=1.2:g=2.2,"
+                                      "equalizer=f=5200:t=q:w=1.6:g=1.0,"
+                                      "acompressor=threshold=0.18:ratio=2.0:attack=5:release=140,"
+                                      "alimiter=limit=0.97" + extra) % item.get("speed", 1.0),
                         "-ar", str(SR), "-ac", "1", tmp], check=True)
         raw = subprocess.run([ffmpeg(), "-v", "quiet", "-i", tmp, "-f", "s16le", "-ac", "1",
                               "-ar", str(SR), "-"], capture_output=True).stdout
         x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768
-        x /= max(BELOW, np.abs(x).max()) / 0.92
+        # level on the speech itself, not on the loudest sample: two lines from the same throat
+        # should sit at the same height, and a clip with one hard consonant should not get
+        # pushed down for it
+        a = np.abs(x)
+        live = a[a > a.max() * 0.06]
+        rms = math.sqrt(float(np.mean(live ** 2))) if live.size else 0.0
+        gain = min(0.92 / max(BELOW, a.max()), 0.145 / max(1e-6, rms))
+        x *= gain
         head = min(0.60, onset_of(x) / SR)
         place(buf, x, item["at"] - head, 1.0)
     return buf
@@ -541,7 +550,7 @@ if __name__ == "__main__":
         raise SystemExit
 
     voice = narration_track(tl)
-    mix = voice * 0.96 + bed * duck(voice, depth=0.66) * 0.17
+    mix = voice * 0.98 + bed * duck(voice, depth=0.85) * 0.15
     mix = np.tanh(mix * 1.03)
     peak = np.abs(mix).max()
     mix *= 0.93 / max(BELOW, peak)

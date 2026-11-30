@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SC = os.path.join(HERE, "scene")
 BUILD = os.path.join(HERE, "build")
 W, H = 1080, 1920
+LIPSYNC = False          # mouths stay as the sprite drew them — the film is carried by the voice
 FPS = 24
 M = 1.42
 
@@ -390,7 +391,7 @@ def put(im, name, x, feet=None, head=None, h=0.6, expo=1.0, tint=(1, 1, 1), lift
     top = int(feet_px - prep["h"]) if feet_px is not None else int(head * H)
     left = int(x * W - prep["w"] / 2)
     cast.blit(im, prep, left, top, feet=feet_px)
-    if anchors and mouth and mouth[0]:
+    if LIPSYNC and anchors and mouth and mouth[0]:
         mx0, my0, mx1, my1 = anchors["mouth"]
         if flip:
             mx0, mx1 = 1.0 - mx1, 1.0 - mx0
