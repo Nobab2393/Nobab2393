@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -25,7 +25,17 @@ import gen_render as g
 W, H = g.W, g.H
 import film as old          # timeline, lines and gates, unchanged
 import tkt_audio
-from film import FONT_BN, text, smoothstep
+from film import FONT_BN, smoothstep
+import bn_text
+
+
+def text(img, s, size, y, colour=(236, 252, 248), alpha=255, centre=True):
+    """Every line of Bengali on screen goes through the real shaper.
+
+    `film.text` walks glyphs left to right with no shaping, which is why "টিকিট"
+    came out with its ি signs on the wrong side. Shapes are shaped here instead.
+    """
+    return bn_text.draw(img, s, size, y, colour=colour, alpha=alpha, centre=centre)
 
 OUT = os.path.join(HERE, "..", "output", "saptam_ticket_part1_cel.mp4")
 TOTAL = 124.0
@@ -125,6 +135,77 @@ COMPOSITES = {
 }
 
 
+def _matte(pose, erode=2):
+    """Cut a clean matte instead of a white-fringed one.
+
+    `cut_white` returns binary alpha, so every anti-aliased edge pixel — a blend of
+    ink and the sheet's white — stays fully opaque and shows up as a pale halo. The
+    halo lives in the outer two pixels, so the matte is pulled in by two and then
+    feathered; at 1080 wide that costs nothing and the fringe is gone.
+    """
+    al = pose.split()[3].filter(ImageFilter.MinFilter(2 * erode + 1))
+    al = al.filter(ImageFilter.GaussianBlur(0.8))
+    out = pose.copy()
+    out.putalpha(al)
+    return out
+
+
+def _lightwrap(pose, bg, box, amount=0.45, band=3):
+    """Bleed the room's light onto the figure's edge, which is what stops a cut-out
+    from reading as a sticker pasted on a photograph."""
+    x, y = box
+    w, h = pose.size
+    bw, bh = bg.size
+    src = bg.crop((max(0, x), max(0, y), min(bw, x + w), min(bh, y + h)))
+    canvas = Image.new("RGB", (w, h), (6, 18, 22))
+    canvas.paste(src, (max(0, -x), max(0, -y)))
+    canvas = canvas.filter(ImageFilter.GaussianBlur(10))
+    al = np.asarray(pose.split()[3]).astype(np.float32) / 255.0
+    edge = Image.fromarray((np.clip(1.0 - al, 0, 1) * 255).astype(np.uint8))
+    edge = edge.filter(ImageFilter.MaxFilter(2 * band + 1)).filter(ImageFilter.GaussianBlur(3))
+    wgt = (np.asarray(edge).astype(np.float32) / 255.0) * amount
+    p = np.asarray(pose.convert("RGB")).astype(np.float32)
+    b = np.asarray(canvas).astype(np.float32)
+    mixed = p * (1 - wgt[..., None]) + b * wgt[..., None]
+    out = Image.fromarray(np.clip(mixed, 0, 255).astype(np.uint8)).convert("RGBA")
+    out.putalpha(pose.split()[3])
+    return out
+
+
+def _cooler(pose, amount=0.94):
+    """Sit the figure in the corridor's cold key instead of on top of it."""
+    a = np.asarray(pose).astype(np.float32)
+    a[..., :3] *= amount
+    a[..., 2] *= 1.035          # a touch more blue, the way the plates are graded
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+
+def _rim(pose, colour=(64, 173, 171), width=3, side="left"):
+    """A hard rim light down one silhouette edge — the corridor is lit from behind."""
+    al = pose.split()[3]
+    shifted = Image.new("L", al.size, 0)
+    dx = width if side == "left" else -width
+    shifted.paste(al, (dx, 0))
+    band = np.asarray(al).astype(np.int16) - np.asarray(shifted).astype(np.int16)
+    band = np.clip(band, 0, 255).astype(np.uint8)
+    m = Image.fromarray(band, "L").filter(ImageFilter.GaussianBlur(0.6))
+    lay = Image.new("RGBA", pose.size, tuple(colour) + (0,))
+    lay.putalpha(m.point(lambda v: int(v * 0.55)))
+    out = pose.convert("RGBA")
+    return Image.alpha_composite(out, lay)
+
+
+def _contact_shadow(frame, box, strength=0.55):
+    """The dark the figure stands in — without it a cut-out floats."""
+    x0, y0, x1, y1 = box
+    m = Image.new("L", frame.size, 0)
+    ImageDraw.Draw(m).ellipse([x0 - 10, y1 - 40, x1 + 10, y1 + 46], fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(22))
+    dark = 1.0 - (np.asarray(m).astype(np.float32) / 255.0) * strength
+    a = np.asarray(frame).astype(np.float32) * dark[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 def composite(name, plate, t, dur, frame_no, pan=None):
     spec = COMPOSITES[name]
     u = t / max(dur, 1e-6)
@@ -134,17 +215,23 @@ def composite(name, plate, t, dur, frame_no, pan=None):
     third = w // 3
     pose = g.cut_white(im.crop((spec["third"] * third, 0,
                                  w if spec["third"] == 2 else (spec["third"] + 1) * third, h)))
+    pose = _matte(pose)
     ph = spec["h"]
     pose = pose.resize((max(1, int(pose.width * ph / pose.height)), ph), Image.LANCZOS)
     # the figure drifts across and grows slightly as the room pushes in
     p_amt = spec.get("pan", 0.0) if pan is None else pan
     x = spec["x"] + p_amt * (u - 0.5)
     grow = 1.0 + 0.10 * (u - 1.0)
-    pose = pose.resize((max(1, int(pose.width * grow)), max(1, int(pose.height * grow))),
-                       Image.LANCZOS)
+    nw, nh = max(1, int(pose.width * grow)), max(1, int(pose.height * grow))
+    if (nw, nh) != pose.size:
+        pose = pose.resize((nw, nh), Image.LANCZOS)
     px = int(g.W * x - pose.width / 2)
     py = int(g.H * spec["base"] - pose.height)
-    frame = bgp.copy()
+    frame = _contact_shadow(bgp, (px, py, px + pose.width, py + pose.height),
+                            spec.get("shadow", 0.55))
+    pose = _cooler(pose, spec.get("cool", 0.94))
+    pose = _lightwrap(pose, frame, (px, py), spec.get("wrap", 0.45))
+    pose = _rim(pose, side="left", width=3)
     frame.paste(pose, (px, py), pose)
     return frame
 
@@ -165,7 +252,8 @@ def shot(shot_name, t, dur, frame_no):
         img = Image.alpha_composite(img.convert("RGBA"), fade).convert("RGB")
         rows = (H * 0.375, H * 0.442)
         for i, (s, size) in enumerate([("সপ্তম টিকিট", 84), ("ভাগ ১ / ৩", 38)]):
-            img = text(img, s, size, rows[i], colour=(236, 252, 248), alpha=int(255 * a))
+            img = text(img, s, size, rows[i] + size * 0.62,
+                       colour=(236, 252, 248), alpha=int(255 * a))
     img = g.vignette(img, 0.42)
     return g.jitter(img, 1, frame_no)
 
@@ -207,7 +295,7 @@ def render_frame(t, frame_no):
         return shot("clue1", t - B["clue1"], B["clue2"] - B["clue1"], frame_no)
     if t < B["ticket"]:
         img = shot("clue2", t - B["clue2"], B["ticket"] - B["clue2"], frame_no)
-        return text(img, "ক্লু দুই", 62, H * 0.72, colour=(232, 96, 84))
+        return text(img, "ক্লু দুই", 62, H * 0.72 + 38, colour=(232, 96, 84))
     if t < B["name"]:
         return shot("ticket", t - B["ticket"], B["name"] - B["ticket"], frame_no)
     if t < B["rabea"]:
@@ -218,8 +306,8 @@ def render_frame(t, frame_no):
         ImageDraw.Draw(scrim).rectangle([0, H * 0.665, W, H * 0.815],
                                         fill=(2, 8, 12, int(190 * a)))
         img = Image.alpha_composite(img.convert("RGBA"), scrim).convert("RGB")
-        img = text(img, "যাত্রী:", 44, H * 0.695, colour=(238, 211, 152), alpha=int(230 * a))
-        img = text(img, "SI কবির হোসেন", 74, H * 0.745, colour=(246, 228, 186), alpha=int(255 * a))
+        img = text(img, "যাত্রী:", 44, H * 0.695 + 30, colour=(238, 211, 152), alpha=int(230 * a))
+        img = text(img, "এসআই কবির হোসেন", 74, H * 0.745 + 46, colour=(246, 228, 186), alpha=int(255 * a))
         return img
     if t < B["card"]:
         return shot("rabea", t - B["rabea"], B["card"] - B["rabea"], frame_no)
@@ -229,7 +317,7 @@ def render_frame(t, frame_no):
     d = ImageDraw.Draw(fade)
     d.rectangle([0, H * 0.70, W, H * 0.90], fill=(2, 8, 12, int(210 * a)))
     img = Image.alpha_composite(img.convert("RGBA"), fade).convert("RGB")
-    img = text(img, "খুনির টিকিটে কার নাম?", 54, H * 0.735,
+    img = text(img, "খুনির টিকিটে কার নাম?", 54, H * 0.735 + 34,
                colour=(236, 252, 248), alpha=int(255 * a))
     return img
 
