@@ -53,6 +53,8 @@ SHOTS = [
     ("title",  "shot_open",     (1.26, 1.20, 0.50, 0.50, 0.50, 0.52)),
     ("coach",  "shot_open",     (1.40, 1.30, 0.50, 0.54, 0.44, 0.46)),
     ("door",   "shot_door",     (1.18, 1.34, 0.46, 0.42, 0.50, 0.54)),
+    # script shot 5: "দরজা ভাঙা, করিডোরে আলো" — the bolt is torn out, not just shut
+    ("broke",  "shot_door_broken", (1.16, 1.30, 0.46, 0.54, 0.50, 0.46)),
     ("plat",   "bg_platform",   (1.16, 1.24, 0.50, 0.62, 0.50, 0.46)),
     ("susp",   "shot_suspects", (1.24, 1.32, 0.52, 0.48, 0.44, 0.42)),
     ("deny",   "bg_corridor",   (1.10, 1.22, 0.50, 0.50, 0.48, 0.44)),
@@ -318,7 +320,11 @@ def render_frame(t, frame_no):
     if t < B["door"]:
         return shot("coach", t - B["coach"], B["door"] - B["coach"], frame_no)
     if t < B["plat"]:
-        return shot("door", t - B["door"], B["plat"] - B["door"], frame_no)
+        # 27.6-46.6 is 19 s: two shots, the bolt, then the door hanging open
+        SPLIT = 38.0
+        if t < SPLIT:
+            return shot("door", t - B["door"], SPLIT - B["door"], frame_no)
+        return shot("broke", t - SPLIT, B["plat"] - SPLIT, frame_no)
     if t < B["susp"]:
         return shot("plat", t - B["plat"], B["susp"] - B["plat"], frame_no)
     if t < B["deny"]:
