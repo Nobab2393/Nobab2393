@@ -213,12 +213,18 @@ def gate_on_silence(narration, cuts, floor=0.006, min_gap=0.45):
     return moved
 
 
-def build_audio(path, lines=(), narration_gain=1.0, seed=11, cuts=CUTS):
-    """`lines` is [(t0, wav_path)] — already time-stretched, already levelled."""
+def build_audio(path, lines=(), narration_gain=1.0, seed=11, cuts=CUTS, total=None):
+    """`lines` is [(t0, wav_path)] — already time-stretched, already levelled.
+
+    `total` lets a later instalment use the same machinery with its own length; the
+    beds are generated at that length, not at the module default.
+    """
     import imageio_ffmpeg
     ff = imageio_ffmpeg.get_ffmpeg_exe()
 
-    beds = train_bed() + drone() + heartbeat() + whistle()
+    dur = TOTAL if total is None else float(total)
+    beds = (train_bed(dur) + drone(dur) + heartbeat(dur, start=min(110.0, dur - 14.0))
+            + whistle(dur, at=(0.6, dur - 0.8)))
 
     def read(p):
         r = subprocess.run([ff, "-v", "error", "-i", p, "-f", "s16le",
@@ -256,7 +262,7 @@ def build_audio(path, lines=(), narration_gain=1.0, seed=11, cuts=CUTS):
 
     pcm = (np.clip(beds, -1, 1) * 32767).astype(np.int16).tobytes()
     subprocess.run([ff, "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2",
-                    "-i", "-", "-t", f"{TOTAL:.3f}", "-c:a", "pcm_s16le", path],
+                    "-i", "-", "-t", f"{dur:.3f}", "-c:a", "pcm_s16le", path],
                    input=pcm, check=True)
     return path
 

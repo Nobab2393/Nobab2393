@@ -93,8 +93,12 @@ def _seated(d, cx, base, scale, lean=0.0, arms="lap"):
     return hx, hy - 2 * s, s
 
 
-def _standing(d, cx, base, scale, hands="sides", flip=False):
-    """A standing passenger in the aisle. `hands` = sides | pockets | clasp."""
+def _standing(d, cx, base, scale, hands="sides", flip=False, reach=0.0):
+    """A standing passenger in the aisle. `hands` = sides | pockets | clasp | up.
+
+    `reach` (0..1) swings the arms forward — used for the gesture of patting a
+    pocket and for the final point down the carriage.
+    """
     s = scale * (-1 if flip else 1)
     ax = abs(s)
     hip = base - 300 * ax
@@ -126,6 +130,12 @@ def _standing(d, cx, base, scale, hands="sides", flip=False):
                        (cx + sgn * 72 * ax, hip - 232 * ax),
                        (cx + sgn * 44 * ax, hip - 120 * ax),
                        (cx + sgn * 30 * ax, hip - 128 * ax)], fill=255)
+    elif hands == "up":
+        for sgn in (-1, 1):
+            d.polygon([(cx + sgn * 54 * ax, hip - 240 * ax),
+                       (cx + sgn * 80 * ax, hip - 232 * ax),
+                       (cx + sgn * (66 + 40 * reach) * ax, hip - 150 * ax + reach * 26 * ax),
+                       (cx + sgn * 44 * ax, hip - 158 * ax)], fill=255)
     elif hands == "clasp":
         d.polygon([(cx - 62 * ax, hip - 236 * ax), (cx - 30 * ax, hip - 210 * ax),
                    (cx + 26 * ax, hip - 196 * ax), (cx + 20 * ax, hip - 172 * ax),
@@ -153,13 +163,28 @@ def _walking(d, cx, base, scale, phase=0.0):
     return hx, hy, s
 
 
+def echo_mask(cx, base, scale, offset=34.0, hands="sides"):
+    """A second copy of the standing body, displaced — a shape that is *almost* you.
+
+    Part 2 ends on a man at the end of the aisle who has the narrator's face. The
+    effect only works if the audience recognises the outline, so the far figure is
+    drawn with the same routine and then split in two: one solid, one displaced and
+    dimmer. Two bodies, one silhouette.
+    """
+    mask = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(mask)
+    _standing(d, cx + offset, base, scale, hands=hands)
+    _standing(d, cx - offset * 0.55, base, scale, hands=hands)
+    return mask
+
+
 # --------------------------------------------------------------------------
 # public: draw a character into a frame
 # --------------------------------------------------------------------------
 
 def figure(bg, kind="standing", cx=540, base=1500, scale=1.0, rim=(150, 224, 220),
            look=(0.0, 0.0), blink=0.0, phase=0.0, hands="sides", lean=0.0,
-           rim_offset=(7, -6)):
+           rim_offset=(7, -6), reach=0.0, ghost=0.0, body=(6, 18, 26)):
     """Composite one silhouette + rim + eyes onto `bg` (RGB). Returns a new RGB image."""
     base_img = bg.convert("RGBA")
     mask = Image.new("L", base_img.size, 0)
@@ -169,13 +194,15 @@ def figure(bg, kind="standing", cx=540, base=1500, scale=1.0, rim=(150, 224, 220
         hx, hy, s = _seated(d, cx, base, scale, lean=lean, arms=hands)
     elif kind == "walking":
         hx, hy, s = _walking(d, cx, base, scale, phase)
-    else:
+    elif kind == "ghost":
         hx, hy, s = _standing(d, cx, base, scale, hands=hands)
+    else:
+        hx, hy, s = _standing(d, cx, base, scale, hands=hands, reach=reach)
 
     # the body itself
-    body = Image.new("RGBA", base_img.size, (0, 0, 0, 0))
-    body.paste((6, 18, 26, 255), (0, 0), mask)
-    out = Image.alpha_composite(base_img, body)
+    body_layer = Image.new("RGBA", base_img.size, (0, 0, 0, 0))
+    body_layer.paste(tuple(body) + (255,), (0, 0), mask)
+    out = Image.alpha_composite(base_img, body_layer)
 
     # rim light on the upper-left edge
     out = _rim(out, mask, rim, width=9, offset=rim_offset)

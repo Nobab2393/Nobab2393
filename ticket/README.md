@@ -64,3 +64,58 @@ sits with her eyes down, Harun checks his watch, Faria stands loose, Jalil clasp
 | 14 | 120.4 | Rabea: "আপনি তো পুরো রাত…" |
 
 All cut boundaries are derived from `LINES`, never typed in twice.
+
+
+---
+
+# ভাগ ২ / ৩ — "আলিবাই"
+
+`output/saptam_ticket_part2.mp4` · 124.00 s · 1080×1920 · 30 fps · 22.4 MB
+
+## What changed structurally
+
+Part 1 typed its timeline by hand and paid for it: the gates landed on speech three
+times. Part 2 computes it. `film2.py` holds only **durations**; every start time and
+every shot boundary is derived from them at import:
+
+```python
+GAPS = [...]          # the only numbers a human chooses
+_starts, _t = [], COLD
+for _i, _d in enumerate(VO_DUR):
+    _starts.append(round(_t, 2))
+    _t += _d + GAPS[_i]
+B = {"contra": LINES[1]["t0"], "scan": LINES[2]["t0"], ...}
+```
+
+Run `python -c "import film2"` and the whole film's schedule prints. A retime cannot
+desync the picture, because the picture *is* the retime.
+
+## Measured
+
+| check | result |
+|---|---|
+| duration | 124.00 s (2:04) |
+| all 10 narration lines present | 10/10 |
+| line level spread | 0.0778 – 0.1006 (1.29×) |
+| peak | 0.362 (no clipping) |
+| signature silences | 44.30–44.90, 58.10–58.60, 69.00–69.50 s |
+| palette audit | 5–12 colours per background, 0 % warm |
+
+## New rooms (all in `tkt_bg.py`)
+
+`vestibule` (sealed cabin-4 door) · `night` (the aisle after hours) · `latch` (vent +
+wire + bolt, macro) · `gate` (Bhairab turnstile) · `far` (the end of the aisle)
+
+`far` is built as **five variants** (`far0`…`far4`) that differ only in how many wall
+lamps are lit. The climax hard-cuts between them, so a lamp going out is a new
+background, never a painted-over patch. That was the fix after three failed attempts
+to erase a lamp in-frame — every one of them left a visible blob, because a patch
+cannot reproduce the grain, vignette and perspective of the plate it sits on.
+
+## Known limits (stated, not hidden)
+
+- Still not Blender. `bpy` needs an X/OpenGL context; this box has none. The film is
+  drawn with PIL per frame. Saying "Blender" would be a lie.
+- Gesture is pose animation on a silhouette, not skeletal rigging. There is no
+  in-betweening library here; every pose is a function of `t`.
+- No lip sync anywhere, by design — the brief says eyes and bodies only.
