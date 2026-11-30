@@ -191,13 +191,23 @@ def face(im, anchors, blink=0.0):
 
 
 # --------------------------------------------------------------------------- the grade
-def grade(im, expo=1.0, tint=(1.0, 1.0, 1.0), lift=0.0, rim=None, rim_amt=0.0):
-    """Exposure, colour cast, lifted blacks — and light wrapping round the silhouette."""
+def grade(im, expo=1.0, tint=(1.0, 1.0, 1.0), lift=0.0, rim=None, rim_amt=0.0,
+          haze=None, haze_amt=0.0):
+    """Exposure, colour cast, lifted blacks, a little air in front — and the rim.
+
+    `lift` is the room's ambient sitting in the sprite's shadows; `haze` is the room's own colour
+    mixed back over the figure, which is what puts a body *inside* a fog of lamp light instead of
+    on top of it.
+    """
     a = np.asarray(im).astype(np.float32)
     rgb, al = a[..., :3], a[..., 3:]
     rgb = rgb * expo
     rgb = rgb * np.array(tint, np.float32)
     rgb = rgb + lift * 255.0 * (1.0 - rgb / 255.0)
+    if haze is not None and haze_amt > 0:
+        hz = np.array(haze, np.float32) * 255.0
+        keep = al[..., :1] / 255.0
+        rgb = rgb * (1 - haze_amt * keep) + hz[None, None, :] * (haze_amt * keep)
     if rim is not None and rim_amt > 0:
         alu = al[..., 0].astype(np.uint8)
         # the rim is a soft edge a few pixels wide: work it at half size and bring it back
@@ -219,20 +229,24 @@ def grade(im, expo=1.0, tint=(1.0, 1.0, 1.0), lift=0.0, rim=None, rim_amt=0.0):
 
 # --------------------------------------------------------------------------- into the frame
 def prepare(sp, h_px, expo=1.0, tint=(1, 1, 1), lift=0.0, rim=None, rim_amt=0.0,
-            shadow=0.55, shadow_dir=(-1.0, 0.35)):
+            shadow=0.55, shadow_dir=(-1.0, 0.35), soft=0.0, haze=None, haze_amt=0.0):
     """Scale, grade and build the two shadow layers once — the frame loop only composites them.
 
     Keyed on everything that changes the pixels, so a shot with three blinks and six mouth shapes
     pays for nine renders, not for every frame.
     """
     key = (id(sp), int(h_px), round(expo, 3), tint, round(lift, 3), rim, round(rim_amt, 3),
-           round(shadow, 3), shadow_dir)
+           round(shadow, 3), shadow_dir, round(soft, 2), haze, round(haze_amt, 3))
     if key in _prepared:
         return _prepared[key]
     th = int(h_px)
     tw = max(1, int(sp.width * th / sp.height))
     small = sp.resize((tw, th), Image.LANCZOS)
-    small = grade(small, expo=expo, tint=tint, lift=lift, rim=rim, rim_amt=rim_amt)
+    small = grade(small, expo=expo, tint=tint, lift=lift, rim=rim, rim_amt=rim_amt,
+                  haze=haze, haze_amt=haze_amt)
+    if soft > 0.05:
+        # a figure further from the lens is a little softer than the wall behind it
+        small = small.filter(ImageFilter.GaussianBlur(soft))
 
     sh = None
     if shadow > 0:

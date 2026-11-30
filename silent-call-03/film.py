@@ -371,9 +371,81 @@ def anim(sp, blink=0.0, mouth=0.0, anchors=None):
     return cast.face(sp, anchors, blink=blink, mouth=mouth)
 
 
+_LIGHTS = {}
+_SHOTLIGHT = {}
+
+
+def plate_light(shot):
+    """The room's light, measured off the plate itself: eight by eight cells of colour."""
+    key = (shot["plate"], round(shot.get("dark", 1.0), 3), bool(shot.get("flip")))
+    lt = _LIGHTS.get(key)
+    if lt is None:
+        src = plate(*key).convert("RGB").resize((8, 8), Image.LANCZOS)
+        cells = list(src.getdata())
+        lums = [0.299 * r + 0.587 * g + 0.114 * b for r, g, b in cells]
+        lt = dict(cells=cells, lums=lums, mean=max(1.0, sum(lums) / 64.0),
+                  top=max(range(64), key=lambda i: lums[i]))
+        _LIGHTS[key] = lt
+    return lt
+
+
+def _cell(lt, fx, fy):
+    return min(7, max(0, int(fy * 8))) * 8 + min(7, max(0, int(fx * 8)))
+
+
+def light_for(shot, fx, fy, tone=1.0):
+    """What the plate says a figure should look like standing right there.
+
+    Exposure from how bright the room is at that spot, colour from what colour the room is there,
+    the rim from the brightest cell of the whole plate (the lamp), the shadow's direction and
+    hardness from which side of the figure the plate is lighter. None of it is a number chosen per
+    shot — all of it is read off the background, which is the whole point of the exercise.
+    """
+    lt = plate_light(shot)
+    i = _cell(lt, fx, fy)
+    r, g, b = lt["cells"][i]
+    lum = max(1.0, lt["lums"][i])
+    expo = min(0.98, max(0.68, (lum / lt["mean"]) ** 0.34)) * tone
+    tint = tuple(min(1.13, max(0.87, 1.0 + 0.45 * (c / lum - 1.0))) for c in (r, g, b))
+    tr, tg, tb = lt["cells"][lt["top"]]
+    tl = max(1.0, lt["lums"][lt["top"]])
+    # the rim is the lamp's colour, but half of it is just white light: an edge that is too
+    # saturated reads as a sticker, not as light wrapping round a shoulder
+    rim = tuple(min(1.0, 0.5 * (c / tl) + 0.5) for c in (tr, tg, tb))
+    rim_amt = min(0.26, 0.05 + 0.0010 * max(0.0, tl - lum))
+    dl = lt["lums"][_cell(lt, max(0.0, fx - 0.13), fy)] - lt["lums"][_cell(lt, min(1.0, fx + 0.13), fy)]
+    shadow_dir = (0.9 if dl < 0 else -0.9, 0.35)
+    lift = min(0.12, max(0.0, (lt["mean"] - 30.0) / 1200.0))
+    haze = tuple(min(1.0, c / 255.0) for c in lt["cells"][i])
+    # a body standing in a pool of light throws a harder shadow than one standing in the dark
+    shadow = min(0.78, max(0.34, 0.26 + lum / 220.0))
+    return dict(expo=expo, tint=tint, rim=rim, rim_amt=rim_amt, shadow_dir=shadow_dir,
+                lift=lift, haze=haze, shadow=shadow)
+
+
+def shot_lights(sid, spec):
+    """Every figure's light in a shot, read once at the middle of the camera move.
+
+    Sampled per frame it would jump a cell as the camera drifts, and an exposure that pops is
+    worse than one that is a little off.
+    """
+    if sid in _SHOTLIGHT:
+        return _SHOTLIGHT[sid]
+    x0, y0, cw, ch = cam_state(spec, 0.5)
+    pw, ph = plate(spec["plate"], spec.get("dark", 1.0), spec.get("flip", False)).size
+    out = []
+    for p in spec.get("people", []):
+        fy = ((p["feet"] - 0.34 * p["h"]) if p.get("feet")
+              else (p.get("head", 0.2) + 0.10 * p["h"]))
+        out.append(light_for(spec, (x0 + p["x"] * cw) / pw, (y0 + fy * ch) / ph,
+                             p.get("tone", 1.0)))
+    _SHOTLIGHT[sid] = out
+    return out
+
+
 def put(im, name, x, feet=None, head=None, h=0.6, expo=1.0, tint=(1, 1, 1), lift=0.0,
         rim=None, rim_amt=0.0, shadow=0.55, flip=False, blink=0.0, mouth=None, anchors=None,
-        shadow_dir=(-1.0, 0.35)):
+        shadow_dir=(-1.0, 0.35), soft=0.0, haze=None, haze_amt=0.0):
     if not os.path.exists(os.path.join(HERE, "char", name + ".png")):
         return None                      # the sprite is still being painted
     sp = cast.sprite(name)
@@ -385,7 +457,8 @@ def put(im, name, x, feet=None, head=None, h=0.6, expo=1.0, tint=(1, 1, 1), lift
         # curve so a blink is three caches, not thirty
         sp = _face_cached(name, sp, anchors, round(blink * 2) / 2.0)
     prep = cast.prepare(sp, int(h * H), expo=expo, tint=tint, lift=lift, rim=rim,
-                        rim_amt=rim_amt, shadow=shadow, shadow_dir=shadow_dir)
+                        rim_amt=rim_amt, shadow=shadow, shadow_dir=shadow_dir,
+                        soft=soft, haze=haze, haze_amt=haze_amt)
     if flip:
         prep = _flipped(prep)
     top = int(feet_px - prep["h"]) if feet_px is not None else int(head * H)
@@ -838,9 +911,11 @@ def frame_at(t, tl):
         waveform(im, t, spikes=spikes, live=live)
         screen_ui(im, ["LINE 02 · RECORDING · 02:47:12"], t)
 
-    for p in spec.get("people", []):
+    lights = shot_lights(sid, spec)
+    for pi, p in enumerate(spec.get("people", [])):
         sp = p["sp"]
         heads = HEAD_ANCHORS.get(sp)
+        lt = lights[pi]
         bl = 0.0
         mo = (0, 0.0)
         if p.get("blink") == "head" and heads:
@@ -850,10 +925,14 @@ def frame_at(t, tl):
             owner = "habib" if sp.startswith("habib") else "rakib"
             mo = mouth_at(beat, t, soft) if beat.get("who") == owner else (0, 0.0)
         put(im, sp, p["x"], feet=p.get("feet"), head=p.get("head"), h=p["h"],
-            expo=p.get("expo", 1.0), tint=p.get("tint", (1, 1, 1)), lift=p.get("lift", 0.0),
-            rim=p.get("rim"), rim_amt=p.get("rim_amt", 0.0), shadow=p.get("shadow", 0.5),
+            expo=p.get("expo", lt["expo"]), tint=p.get("tint", lt["tint"]),
+            lift=p.get("lift", lt["lift"]), rim=p.get("rim", lt["rim"]),
+            rim_amt=p.get("rim_amt", lt["rim_amt"]), shadow=p.get("shadow", lt["shadow"]),
             flip=p.get("flip", False), blink=bl, mouth=mo, anchors=heads,
-            shadow_dir=p.get("shadow_dir", (-1.0, 0.35)))
+            shadow_dir=p.get("shadow_dir", lt["shadow_dir"]),
+            soft=p.get("soft", max(0.0, (0.66 - p["h"]) * 2.0)),
+            haze=p.get("haze", lt["haze"]),
+            haze_amt=p.get("haze_amt", max(0.0, min(0.16, (0.90 - p["h"]) * 0.22))))
 
     if fg is not None:
         mask = Image.new("L", fg.size, 255)
