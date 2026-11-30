@@ -22,6 +22,37 @@ Wm = cel.WARM
 W, H = 1080, 1920
 
 
+def _sink(rgb, factor=0.45):
+    """The shadow tone: the base colour stepped *down* in value.
+
+    Not a lerp toward `void` — measured, that lands on (3, 22, 34), whose channel
+    sum is HIGHER than the base, so the "shadow" was lighter than the body. A cel
+    shadow is a value step, so scale the channels down and let the hue ride along.
+    """
+    return tuple(int(round(c * factor)) for c in rgb)
+
+
+def _terminator(mask, light=(6, -5)):
+    """The hard edge between a figure's lit and shadowed tone.
+
+    Take the silhouette, subtract a copy of it displaced *towards the light*: what
+    is left is the band that the light does not reach. That is exactly how a cel
+    painter blocks a shadow — one hard shape, one step of value, no falloff.
+    """
+    from PIL import ImageChops
+    dx, dy = light
+    # displace proportionally to the figure, so small background figures get a
+    # proportionally small shadow instead of a stripe wider than their body
+    bbox = mask.getbbox()
+    if bbox is None:
+        return mask
+    height = bbox[3] - bbox[1]
+    k = max(1.0, height * 0.055)
+    shifted = mask.transform(mask.size, Image.AFFINE,
+                             (1, 0, -k, 0, 1, -k * 0.55), resample=Image.NEAREST)
+    return ImageChops.subtract(mask, shifted)
+
+
 def _rim(img, mask, colour, width=9, offset=(6, -5)):
     """A crescent of light on one edge only.
 
@@ -198,7 +229,8 @@ def echo_mask(cx, base, scale, offset=34.0, hands="sides"):
 
 def figure(bg, kind="standing", cx=540, base=1500, scale=1.0, rim=(150, 224, 220),
            look=(0.0, 0.0), blink=0.0, phase=0.0, hands="sides", lean=0.0,
-           rim_offset=(7, -6), reach=0.0, ghost=0.0, body=(6, 18, 26), grin=0.0):
+           rim_offset=(7, -6), reach=0.0, ghost=0.0, body=(6, 18, 26), grin=0.0,
+           cel_shade=True):
     """Composite one silhouette + rim + eyes onto `bg` (RGB). Returns a new RGB image."""
     base_img = bg.convert("RGBA")
     mask = Image.new("L", base_img.size, 0)
@@ -213,10 +245,53 @@ def figure(bg, kind="standing", cx=540, base=1500, scale=1.0, rim=(150, 224, 220
     else:
         hx, hy, s = _standing(d, cx, base, scale, hands=hands, reach=reach)
 
-    # the body itself
+    # ---- cel shading -----------------------------------------------------
+    # STYLE.md §2: every surface gets at most two tones. The silhouette had one,
+    # so it read as a cut-out, not a drawing. The second tone is not a gradient —
+    # it is the base colour stepped once, behind a hard terminator shape that sits
+    # on the shadow side of the same light that draws the rim.
+    # Two tones, but the *figure* stays the darkest thing in frame: STYLE.md §4 asks
+    # for value separation by plane, and a silhouette is the near plane. So the shadow
+    # tone is pushed below the base (toward the void colour) and the lit tone is the
+    # base itself. Lifting the body instead turned it green and killed the silhouette.
+    lit = tuple(body)
+    dark = _sink(lit) if cel_shade else lit
+
     body_layer = Image.new("RGBA", base_img.size, (0, 0, 0, 0))
-    body_layer.paste(tuple(body) + (255,), (0, 0), mask)
+    body_layer.paste(lit + (255,), (0, 0), mask)
+
+    if cel_shade:
+        shade_mask = _terminator(mask, light=rim_offset)
+        shadow_layer = Image.new("RGBA", base_img.size, (0, 0, 0, 0))
+        shadow_layer.paste(tuple(dark) + (255,), (0, 0), shade_mask)
+        body_layer = Image.alpha_composite(body_layer, shadow_layer)
+
+    # ---- the shadow the figure actually throws ------------------------------
+    # STYLE.md §2: shadows are hard-edged shapes, offset consistently by one light.
+    # Drawn under the figure, on the floor it stands on, in the scene's shadow tone.
+    if cel_shade:
+        bbox = mask.getbbox()
+        if bbox is not None:
+            ground = bbox[3]
+            # short and tight: a long reach reads as a blurred drop shadow, which is
+            # the one thing STYLE.md forbids. A cel shadow is a compact hard shape.
+            sh = cel.cast_shadow(mask, ground=ground, light=(1.0, -0.55),
+                                 reach=0.15)
+            floor = Image.new("RGBA", base_img.size, (0, 0, 0, 0))
+            floor.paste(cel.COOL["void"] + (255,), (0, 0), sh)
+            base_img = Image.alpha_composite(base_img, floor)
+
     out = Image.alpha_composite(base_img, body_layer)
+
+    # ---- outline: thin on the lit edge, gone on the rim side ----------------
+    # A full ring would flatten the figure back into a sticker. `stroke` is applied
+    # first and the rim light is painted after it, so the light eats the line on the
+    # side the light comes from — which is how a cel painter draws it.
+    if cel_shade:
+        bbox = mask.getbbox()
+        if bbox is not None:
+            near = (bbox[3] - bbox[1]) / 900.0      # big figure -> heavier line
+            out = cel.stroke(out, mask, depth=max(0.0, min(1.0, 1.0 - near)))
 
     # rim light on the upper-left edge
     out = _rim(out, mask, rim, width=9, offset=rim_offset)

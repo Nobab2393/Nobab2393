@@ -32,6 +32,19 @@ def _canvas(top, bottom):
     return img
 
 
+def _under_shadow(img, y0=0.62, y1=0.86, strength=0.55, seed_band=None):
+    """The room's own cast shadow: one hard band under every piece of furniture.
+
+    Flat backgrounds read as wallpaper because nothing in them receives light.
+    A cel background has a shadow tone on the floor plane — a single hard-edged
+    band, darker than the floor, no falloff. This is that band.
+    """
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rectangle([0, int(H * y0), W, int(H * y1)], fill=C["void"] + (int(255 * strength),))
+    return Image.alpha_composite(img.convert("RGBA"), lay).convert("RGB")
+
+
 def _grain(img, amount=4, seed=1):
     rng = np.random.default_rng(seed)
     a = np.asarray(img).astype(np.int16)
@@ -87,6 +100,7 @@ def cabin(seed=1):
     d.rectangle([0, int(H * 0.30), W * 0.42, int(H * 0.325)], fill=C["fg"])
     d.line([0, int(H * 0.325), W * 0.42, int(H * 0.325)], fill=C["mid"], width=4)
 
+    img = _under_shadow(img, 0.695, 0.775, 0.5)
     img = _grain(img, 4, seed)
     return _vignette(img, 0.6)
 
@@ -113,6 +127,7 @@ def corridor(seed=2):
         d.rectangle([cx - hw, y0, cx - hw + 16, H - (H * 0.22 - y0)],
                     fill=C["fg"] if i % 2 else C["shadow"])
         d.rectangle([cx + hw - 16, y0, cx + hw, H - (H * 0.22 - y0)], fill=C["shadow"])
+    img = _under_shadow(img, 0.8, 0.9, 0.45)
     img = _grain(img, 5, seed)
     return _vignette(img, 0.7)
 
@@ -137,6 +152,7 @@ def platform(seed=3):
     # rails
     d.line([(0, H * 0.94), (W, H * 0.88)], fill=C["mid"], width=7)
     d.line([(0, H * 0.97), (W, H * 0.91)], fill=C["mid"], width=7)
+    img = _under_shadow(img, 0.87, 0.955, 0.38)
     img = _grain(img, 4, seed)
     return _vignette(img, 0.62)
 
@@ -187,6 +203,7 @@ def rabea_berth(seed=5):
     d.rectangle([0, int(H * 0.84), W, H], fill=(2, 10, 16))
     # a sliver of corridor light at the left edge — the only directional cue
     d.rectangle([0, int(H * 0.40), W * 0.045, H * 0.80], fill=C["understory"])
+    img = _under_shadow(img, 0.845, 0.93, 0.45)
     img = _grain(img, 4, seed)
     return _vignette(img, 0.74)
 
@@ -285,6 +302,7 @@ def corridor_night(seed=7):
         hw = 170 + f * 380
         d.rectangle([cx - hw, H * 0.20, cx - hw + 14, H * 0.80], fill=C["fg"])
         d.rectangle([cx + hw - 14, H * 0.20, cx + hw, H * 0.80], fill=C["shadow"])
+    img = _under_shadow(img, 0.8, 0.895, 0.48)
     img = _grain(img, 5, seed)
     return _vignette(img, 0.80)
 
@@ -426,6 +444,7 @@ def corridor_end(seed=10, lit=4):
     # a hard lit floor patch under the figure
     d.polygon([(cx - 250, H * 0.86), (cx + 250, H * 0.86),
                (cx + 330, H), (cx - 330, H)], fill=(13, 62, 74))
+    img = _under_shadow(img, 0.84, 0.93, 0.42)
     img = _grain(img, 5, seed)
     return _vignette(img, 0.72)
 
@@ -528,15 +547,15 @@ def mirror_cabin(seed=13):
     off, and the wardrobe door on the right carries a full-height mirror. Because the
     audience already knows this room, every difference reads without a line of text.
     """
-    img = _canvas((16, 46, 58), (7, 26, 35))
+    img = _canvas(C["mid"], (7, 26, 35))
     d = ImageDraw.Draw(img)
     # window with first light — the only time the film allows a lighter sky
     win = [W * 0.14, H * 0.09, W * 0.62, H * 0.30]
     d.rectangle(win, fill=(28, 76, 88), outline=C["shadow"], width=7)
-    d.rectangle([win[0] + 14, win[1] + 14, win[2] - 14, win[3] - 14], fill=(38, 94, 104))
+    d.rectangle([win[0] + 14, win[1] + 14, win[2] - 14, win[3] - 14], fill=C["deep"])
     for i in range(4):
         y = win[1] + 44 + i * 52
-        d.line([win[0] + 20, y, win[2] - 20, y - 70], fill=(52, 120, 128), width=8)
+        d.line([win[0] + 20, y, win[2] - 20, y - 70], fill=C["mid"], width=8)
     # ceiling
     d.pieslice([-W * 0.3, -H * 0.34, W * 1.3, H * 0.16], 0, 180, fill=C["shadow"])
     # bunk, stripped — the mattress bare, no sheet
@@ -547,14 +566,15 @@ def mirror_cabin(seed=13):
     # the wardrobe with its mirror, right of frame, full height
     wx0, wx1 = W * 0.62, W * 0.98
     d.rectangle([wx0, H * 0.36, wx1, H * 0.90], fill=C["fg"])
-    d.rectangle([wx0 + 12, H * 0.38, wx1 - 12, H * 0.88], fill=(17, 54, 66))
+    d.rectangle([wx0 + 12, H * 0.38, wx1 - 12, H * 0.88], fill=C["fg"])
     # the mirror itself: a cooler, flatter panel — it reflects, so it is lighter
-    d.rectangle([wx0 + 26, H * 0.40, wx1 - 26, H * 0.86], fill=(46, 104, 114))
+    d.rectangle([wx0 + 26, H * 0.40, wx1 - 26, H * 0.86], fill=C["deep"])
     d.polygon([(wx0 + 26, H * 0.40), (wx1 - 26, H * 0.40),
-               (wx1 - 26, H * 0.46), (wx0 + 26, H * 0.44)], fill=(62, 124, 132))
+               (wx1 - 26, H * 0.46), (wx0 + 26, H * 0.44)], fill=C["mid"])
     d.line([(wx0 + 26, H * 0.86), (wx1 - 26, H * 0.86)], fill=C["haze"], width=4)
     # floor
     d.rectangle([0, int(H * 0.90), W, H], fill=(5, 20, 28))
+    img = _under_shadow(img, 0.905, 0.97, 0.4)
     img = _grain(img, 4, seed)
     return _vignette(img, 0.66)
 

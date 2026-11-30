@@ -162,3 +162,44 @@ caption, use an em dash and draw any mark you actually need.
 | `output/saptam_ticket_part2.mp4` | 124.00 s | 10 | 3 |
 | `output/saptam_ticket_part3.mp4` | 124.00 s | 10 | 3 |
 | **total** | **372.00 s** | **34** | **9** |
+
+
+---
+
+# Cel shading: made real, not claimed
+
+The trilogy was built from STYLE.md's palette, and `cel.py` was full of the right
+helpers — `cast_shadow`, `shade`, `stroke`, `outline_width`. **No film called any of
+them.** Only the unit tests did. So every frame was one flat tone with a rim light:
+on-palette, but a cut-out, not a cel drawing. The palette audit could not catch it,
+because a one-tone figure is *inside* the colour budget by definition.
+
+Three things were added, and each is now guarded by a test in `tests/test_tkt_style.py`:
+
+1. **A second body tone** (`tkt_char._terminator`). The shadow side is the silhouette
+   minus a copy displaced toward the light — one hard shape, one step of value.
+2. **A cast shadow** on the floor plane, short and hard (`reach=0.15`). The first
+   attempt used `reach=0.30` and read as a blurred drop shadow, which STYLE.md
+   explicitly forbids.
+3. **An outline of varying weight** (`cel.stroke`), painted *before* the rim, so the
+   light eats the line on its own side — the way a cel painter draws it.
+4. **Background floor bands** (`tkt_bg._under_shadow`) so rooms receive light instead
+   of reading as wallpaper.
+
+## The bug the test caught
+
+`_sink()` first lerped the body colour toward `COOL["void"]`. Measured: base
+`(6,18,26)` sums to 50, the "shadow" `(3,22,34)` sums to **59** — the shadow was
+*lighter* than the body, because `#011929` carries more green and blue. A cel shadow
+is a value step, so it now scales the channels down. Without `test_shadow_tone_is_darker_than_body`
+this would have shipped as invisible shading.
+
+## The other lesson
+
+`test_figure_has_two_tones` initially asserted both tones were visible across the whole
+1080×1920 frame. That can never pass: a figure is a few percent of a 9:16 frame. The
+test was wrong, not the code — it now measures the band against the figure's own
+silhouette.
+
+All three films were re-rendered after the style change; the old files were deleted
+by the renderer, not kept alongside.
