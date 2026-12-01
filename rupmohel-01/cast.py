@@ -11,7 +11,7 @@ inherited from the camera.
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHAR = os.path.join(HERE, "char")
@@ -140,8 +140,8 @@ def mouth_on(canvas, box, viseme, amt=1.0):
     return canvas
 
 
-def face(im, anchors, blink=0.0):
-    """Close the lids on an already sized sprite.
+def face(im, anchors, blink=0.0, mouth=0.0):
+    """Close the lids: the skin comes down over the eye, and a lash line draws itself.
 
     `anchors` are fractions of the sprite: eye boxes as (x0, y0, x1, y1) per eye. Blink is 0..1,
     quantised by the caller so the drawing does not shimmer. The mouth is drawn later, on the
@@ -151,26 +151,85 @@ def face(im, anchors, blink=0.0):
         return im
     w, h = im.size
     out = im.copy()
-    d = ImageDraw.Draw(out)
-    if blink > 0.02:
-        for (x0, y0, x1, y1) in anchors["eyes"]:
-            ex0, ey0 = int(x0 * w), int(y0 * h)
-            ex1, ey1 = int(x1 * w), int(y1 * h)
-            eh = max(2, ey1 - ey0)
-            # squash the eye itself rather than pasting skin over it: the lid is already
-            # drawn in the sprite, and a squeeze keeps it
-            pad = int(eh * 0.35)
-            top = max(0, ey0 - pad)
-            box = (ex0, top, ex1, min(h, ey1 + pad))
-            seg = im.crop(box)
-            if seg.height <= 2:
-                continue
-            keep = max(2, int(seg.height * (1.0 - 0.72 * blink)))
-            sq = seg.resize((seg.width, keep), Image.LANCZOS)
-            oy = top + (seg.height - keep) // 2
-            mask = Image.new("L", (seg.width, keep), 255).filter(ImageFilter.GaussianBlur(1.0))
-            out.paste(sq, (box[0], oy), mask)
+    for (x0, y0, x1, y1) in anchors["eyes"]:
+        _lid(out, x0 * w, y0 * h, x1 * w, y1 * h, min(1.0, blink))
     return out
+
+
+def _lid(im, ex0, ey0, ex1, ey1, blink, S=4):
+    """One eyelid, drawn over the sprite's own eye.
+
+    Cartoons do not squash: the eye has painted lashes and a highlight, and squeezing them into a
+    slit turns the whole face to mush. So the lid is drawn the way an animator would draw it —
+    skin comes down over the eye, and a thick lash line is laid across, sagging in the middle.
+    The ellipse is inset inside the anchor box so the sprite's own outline, lashes and glasses
+    survive the fill.
+    """
+    ew, eh = ex1 - ex0, ey1 - ey0
+    if ew < 4 or eh < 4:
+        return
+    cx0, cy0 = int(max(0, ex0 - ew * 0.35)), int(max(0, ey0 - eh * 0.60))
+    cx1, cy1 = int(min(im.width, ex1 + ew * 0.35)), int(min(im.height, ey1 + eh * 0.60))
+    if cx1 - cx0 < 8 or cy1 - cy0 < 8:
+        return
+    box = (cx0, cy0, cx1, cy1)
+    crop = im.crop(box)
+    a = np.asarray(crop.convert("RGB")).astype(np.float32)
+    ring = np.concatenate([a[:2].reshape(-1, 3), a[-2:].reshape(-1, 3),
+                           a[:, :2].reshape(-1, 3), a[:, -2:].reshape(-1, 3)])
+    # only warm pixels: a crop that catches the edge of the figure must never teach the lid that
+    # skin is green
+    warm = ((ring[:, 0] > ring[:, 1] + 16) & (ring[:, 0] > ring[:, 2] + 26)
+            & (ring[:, 0] > 70) & (ring[:, 0] < 253))
+    skin = np.median(ring[warm] if warm.sum() > 24 else ring, axis=0)
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    dark = a[lum <= np.percentile(lum, 10)]
+    dark = dark[(dark[:, 1] < dark[:, 0] + 40) & (dark[:, 2] < dark[:, 1] + 40)]
+    ink = np.median(dark, axis=0) if len(dark) > 8 else skin * 0.22
+
+    # the eye's own ellipse: inset at the top so the lashes survive, and reaching a little below
+    # the box so a big iris is covered when the lid is fully down
+    ix0, iy0 = ex0 - cx0 + ew * 0.04, ey0 - cy0 + eh * 0.04
+    ix1, iy1 = ex1 - cx0 - ew * 0.04, ey1 - cy0 + eh * 0.30
+    icx = (ix0 + ix1) * 0.5
+    lid = (ey0 - cy0) + eh * (0.06 + 0.76 * blink)
+    sag = eh * 0.22
+    lw = max(1.6, eh * 0.19)
+
+    cw, ch = crop.size
+    layer = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    # 1. the skin that has come down over the eye
+    ell = Image.new("L", (cw * S, ch * S), 0)
+    ImageDraw.Draw(ell).ellipse([ix0 * S, iy0 * S, ix1 * S, iy1 * S], fill=255)
+    cut = Image.new("L", layer.size, 255)
+    ImageDraw.Draw(cut).rectangle([0, int((lid + lw * 0.55) * S), layer.size[0], layer.size[1]],
+                                  fill=0)
+    ell = ImageChops.multiply(ell, cut).filter(ImageFilter.GaussianBlur(0.9 * S))
+    layer.paste(Image.new("RGBA", layer.size, tuple(int(v) for v in skin) + (255,)), (0, 0), ell)
+
+    # 2. the lash line, corner to corner, sagging through the middle
+    t = np.linspace(-1.0, 1.0, 56)
+    xs = icx + t * (ix1 - ix0) * 0.5
+    ys = lid + sag * (1.0 - t * t)
+    top = [(float(x) * S, (float(y) - lw * 0.5) * S) for x, y in zip(xs, ys)]
+    bot = [(float(x) * S, (float(y) + lw * 0.5) * S) for x, y in zip(xs[::-1], ys[::-1])]
+    d.polygon(top + bot, fill=tuple(int(v) for v in ink) + (255,))
+
+    # 3. a breath of shadow just under it, so the lid sits on something round
+    shade = tuple(int(v * 0.90) for v in skin) + (150,)
+    top2 = [(float(x) * S, (float(y) + lw * 0.5) * S) for x, y in zip(xs, ys)]
+    bot2 = [(float(x) * S, (float(y) + lw * 1.5) * S) for x, y in zip(xs[::-1], ys[::-1])]
+    d.polygon(top2 + bot2, fill=shade)
+
+    layer = layer.resize((cw, ch), Image.LANCZOS)
+    base = crop.convert("RGBA")
+    alpha = base.split()[3]
+    base.alpha_composite(layer)
+    im.paste(base.convert("RGB") if im.mode == "RGB" else base, (cx0, cy0),
+             alpha if im.mode != "RGB" else None)
+    return
 
 
     if mouth > 0.02:
