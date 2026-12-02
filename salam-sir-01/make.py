@@ -42,6 +42,107 @@ def ffmpeg():
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
+
+# ---- কে কোথায়: এক নজরে পুরো স্টেজিং
+STAGE = {
+    "K1": [dict(sp="sikdar_full", x=0.72, feet=1.02, h=0.86, tint=(0.80, 0.88, 1.04), expo=0.92)],
+    "K2": [],
+    "K3": [dict(sp="baba_stand", x=0.58, feet=0.97, h=0.70, tint=(0.74, 0.88, 1.10), expo=0.95)],
+    "K4": [dict(sp="baba_stand", x=0.57, feet=1.02, h=0.84, tint=(0.76, 0.89, 1.09), expo=0.97)],
+    "K5": [dict(sp="arif_full", x=0.50, feet=0.99, h=0.74)],
+    "K6": [dict(sp="arif_full", x=0.31, feet=1.00, h=0.70),
+           dict(sp="sikdar_full", x=0.79, feet=1.02, h=0.76, tint=(1.02, 0.98, 0.94))],
+    "K7": [dict(sp="arif_road", x=0.47, feet=0.99, h=0.64)],
+    "K8": [],
+    "K9": [dict(sp="sikdar_full", x=0.52, feet=1.04, h=0.94, tint=(0.88, 0.93, 1.04), expo=0.95)],
+    "K10": [dict(sp="sikdar_full", x=0.53, feet=1.08, h=1.02, tint=(0.84, 0.90, 1.05), expo=0.92)],
+}
+
+ANCHORS = {}
+
+
+def _anchors():
+    """স্প্রাইটের পিক্সেলে চোখ ও মুখ — জুম করা গ্রিড থেকে মাপা।"""
+    F = {
+        "sikdar_full": dict(eyes=[(0.320, 0.080, 0.412, 0.104), (0.455, 0.080, 0.548, 0.104)],
+                            jaw=(0.360, 0.126, 0.560, 0.166)),
+        "arif_full":   dict(eyes=[(0.370, 0.092, 0.466, 0.116), (0.515, 0.092, 0.611, 0.116)],
+                            jaw=(0.408, 0.148, 0.602, 0.190)),
+        "baba_stand":  dict(eyes=[(0.300, 0.126, 0.420, 0.156), (0.570, 0.126, 0.690, 0.156)],
+                            jaw=(0.330, 0.188, 0.660, 0.240)),
+        "arif_road":   dict(eyes=[(0.430, 0.096, 0.492, 0.118), (0.530, 0.096, 0.592, 0.118)],
+                            jaw=(0.440, 0.142, 0.585, 0.184)),
+    }
+    for name, f in F.items():
+        p = os.path.join(HERE, "char", name + ".png")
+        if not os.path.exists(p):
+            continue
+        im = keyed(name)
+        W0, H0 = im.size
+        sc = lambda b: (b[0] * W0, b[1] * H0, b[2] * W0, b[3] * H0)
+        ANCHORS[name] = dict(eyes=[sc(e) for e in f["eyes"]], jaw=sc(f["jaw"]))
+
+
+# ------------------------------------------------------------------ mouth
+def mouth_open(im, box, amount):
+    """নরম অন্ধকার ডিম্বাকৃতি + সামান্য চোয়াল-নামা — কথা বলার ছাপ।"""
+    if amount <= 0.04:
+        return im
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) / 2, y0 + (y1 - y0) * 0.42
+    w = (x1 - x0) * (0.62 + 0.22 * min(1.0, amount))
+    h = (y1 - y0) * 0.62 * min(1.0, amount * 1.35)
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.ellipse([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2],
+              fill=(24, 12, 12, int(205 * min(1.0, amount * 1.5))))
+    if amount > 0.55:
+        d.ellipse([cx - w / 2.3, cy - h / 2, cx + w / 2.3, cy - h / 2 + h * 0.22],
+                  fill=(212, 202, 190, int(150 * min(1.0, amount))))
+    layer = layer.filter(ImageFilter.GaussianBlur(1.6))
+    out = Image.alpha_composite(im, layer)
+    # চোয়াল একটু নিচে — খুব সামান্য, যেন মুখ খোলার ওজন
+    shift = int(round(min(1.0, amount) * (y1 - y0) * 0.16))
+    if shift:
+        a = np.asarray(out).copy()
+        xi0, xi1 = max(0, int(x0)), min(a.shape[1], int(x1))
+        yi0 = min(a.shape[0] - 1, int(cy + (y1 - y0) * 0.10))
+        yi1 = min(a.shape[0], int(y1) + shift)
+        hb = yi1 - yi0
+        if hb > shift + 1:
+            band = a[yi0:yi1, xi0:xi1].copy()
+            a[yi0 + shift:yi1, xi0:xi1] = band[:hb - shift]
+            a[yi0:yi0 + shift, xi0:xi1] = band[:1]
+        out = Image.fromarray(a, "RGBA")
+    return out
+
+
+def mirror(im, b, u, t):
+    """রিয়ার-ভিউ মিরর: কাচের ভেতরে আরিফের চোখ, উল্টো।"""
+    close = b["id"] == "K2"
+    ew = int(W * (0.40 if close else 0.30))
+    eh = int(ew * 0.52)
+    x0 = int(W * (0.30 if close else 0.06))
+    y0 = int(H * (0.30 if close else 0.10))
+    eyes = Image.open(os.path.join(HERE, "char", "arif_eyes.png")).convert("RGB")
+    eyes = eyes.transpose(Image.FLIP_LEFT_RIGHT)
+    eyes = cover(eyes, ew, eh)
+    a = np.asarray(eyes).astype(np.float32) * (0.95 if not close else 1.05)
+    eyes = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    frame = Image.new("RGBA", (ew, eh), (0, 0, 0, 0))
+    frame.alpha_composite(eyes)
+    d = ImageDraw.Draw(frame)
+    d.rounded_rectangle([0, 0, ew - 1, eh - 1], radius=int(eh * 0.12),
+                        outline=(22, 26, 32, 255), width=int(eh * 0.06))
+    d.line([(int(ew * 0.52), 0), (int(ew * 0.48), eh)], fill=(16, 18, 22, 90), width=2)
+    d.rectangle([0, 0, ew - 1, 2], fill=(180, 200, 220, 70))
+    im.alpha_composite(frame, (x0, y0))
+    if close:
+        glass = Image.new("RGBA", (W, H), (6, 9, 14, 96))
+        im.alpha_composite(glass)
+    return im
+
+
 # ------------------------------------------------------------------ sound helpers
 def pcm(path, speed=1.0):
     x = subprocess.run([ffmpeg(), "-v", "quiet", "-i", path, "-f", "f32le", "-ac", "2",
@@ -236,6 +337,49 @@ def timeline():
 
 
 # ------------------------------------------------------------------ sprites
+_CHARS = {}
+_PLATE = {}
+_SMALL = {}
+
+
+def plate_for(pid):
+    if pid not in _PLATE:
+        im = Image.open(os.path.join(HERE, "scene", pid + ".png")).convert("RGB")
+        _PLATE[pid] = cover(im, int(W * 1.18), int(H * 1.18))
+    return _PLATE[pid]
+
+
+def keyed(name):
+    """সবুজ কী, ডিস্পিল আর অর্ধ-স্বচ্ছ সবুজের সাফাই — একবারই, তারপর মেমোরিতে।
+
+    ব্যাকগ্রাউন্ডের রঙ অনুমান করা হয় ছবির চার ধার থেকে, তারপর সেই রঙের কাছাকাছি যা-ই আছে
+    তার আলফা শূন্য — তাই হালকা সবুজ, গাঢ় সবুজ, দাগযুক্ত সবুজ, সবই যায়।
+    """
+    if name in _CHARS:
+        return _CHARS[name]
+    im = Image.open(os.path.join(HERE, "char", name + ".png")).convert("RGBA")
+    a = np.asarray(im).astype(np.int16)
+    h, w = a.shape[:2]
+    border = np.concatenate([a[2, :, :3], a[h - 3, :, :3], a[:, 2, :3], a[:, w - 3, :3]])
+    bg = np.median(border, axis=0)
+    dist = np.sqrt(((a[..., :3] - bg) ** 2).sum(2))
+    # আলফা এখন শুধু রঙের দূরত্ব থেকে: পুরো শরীর অস্বচ্ছ, শুধু কিনারায় নরম
+    alpha = np.clip((dist - 30.0) / 26.0, 0.0, 1.0) * 255.0
+    # despill
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx = np.maximum(r, b)
+    spill = (g > mx + 6) & (alpha > 0)
+    a[..., 1] = np.where(spill, mx + (g - mx) // 4, g)
+    al = Image.fromarray(np.clip(alpha, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(1.2))
+    out = Image.fromarray(np.clip(a[..., :3], 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    out.putalpha(al)
+    bb = al.point(lambda v: 255 if v > 24 else 0).getbbox()
+    if bb:
+        out = out.crop(bb)
+    _CHARS[name] = out
+    return out
+
+
 def sprite(name):
     p = os.path.join(HERE, "char", name + ".png")
     return Image.open(p).convert("RGBA")
@@ -254,7 +398,7 @@ def blink_lid(im, box, amount):
         out[y0:y0 + hgt, x0:x1, :3] = skin
         out[y0:y0 + hgt, x0:x1, 3] = a[y0:y0 + hgt, x0:x1, 3]
         if hgt > 1:
-            out[y0 + hgt - 1, x0:x1, :3] *= 0.45
+            out[y0 + hgt - 1, x0:x1, :3] = (out[y0 + hgt - 1, x0:x1, :3] * 0.45).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
 
@@ -291,14 +435,14 @@ def cam_window(base, u, push=0.10, drift=6.0, seed=0.0):
     cy = base.height * 0.5 + np.cos(u * 2.3 + seed) * drift * 0.7
     cx = min(max(cx, ww / 2), base.width - ww / 2)
     cy = min(max(cy, hh / 2), base.height - hh / 2)
-    return base.resize((W, H), Image.LANCZOS,
+    return base.resize((W, H), Image.BILINEAR,
                        box=(cx - ww / 2, cy - hh / 2, cx + ww / 2, cy + hh / 2))
 
 
-def place(canvas, im, x=0.5, feet=0.92, h=0.7, alpha=1.0):
+def place_sprite(canvas, im, x=0.5, feet=0.92, h=0.7, alpha=1.0):
     hh = int(H * h)
     ww = max(1, int(im.width * hh / im.height))
-    sp = im.resize((ww, hh), Image.LANCZOS)
+    sp = im if abs(hh - im.height) <= 1 else im.resize((ww, hh), Image.BILINEAR)
     if alpha < 0.999:
         a = np.asarray(sp).astype(np.float32)
         a[..., 3] *= alpha
@@ -387,8 +531,8 @@ def note_overlay(im, a):
     """হাতে লেখা নোট — ফাইলটার সবচেয়ে নিচে।"""
     if a <= 0.01:
         return im
-    w, h = int(W * 0.56), int(H * 0.11)
-    x0, y0 = int(W * 0.22), int(H * 0.62)
+    w, h = int(W * 0.50), int(H * 0.09)
+    x0, y0 = int(W * 0.26), int(H * 0.655)
     box = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(box)
     d.rectangle([0, 0, w - 1, h - 1], fill=(226, 214, 190, int(235 * a)))
@@ -430,55 +574,53 @@ def frame_at(t, tl):
         return im.convert("RGB")
 
     b, u = bl["b"], (t - bl["start"]) / max(1e-6, bl["dur"])
-    plate = cover(Image.open(os.path.join(HERE, "scene", b["plate"] + ".png")).convert("RGB"),
-                  int(W * 1.18), int(H * 1.18))
+    plate = plate_for(b["plate"])
     push = dict(mirror=0.06, mirror_close=0.10, tv=0.05, push=0.12, two_shot=0.07,
                 wide=0.05, insert=0.14, looming=0.09, close=0.08).get(b["camera"], 0.07)
     im = cam_window(plate, u, push=push, drift=5.0, seed=float(sum(ord(c) for c in b["plate"]) % 97)).convert("RGBA")
 
-    idx = 0
-    for c in b["cast"]:
-        sname = "%s_%s" % (c, {"K1": "seat", "K5": "stand", "K6": "stand", "K7": "road",
-                               "K9": "stand", "K10": "stand", "K3": "stand", "K4": "stand"}.get(b["id"], "stand"))
-        path = os.path.join(HERE, "char", sname + ".png")
-        if not os.path.exists(path):
-            continue
-        sp = sprite(sname)
-        idx += 1
-        # কে কোথায় দাঁড়ায় — beat অনুযায়ী, একটাই জায়গা
-        spot = {"K1": (0.66, 0.90, 0.62), "K3": (0.60, 0.94, 0.70), "K4": (0.58, 0.94, 0.78),
-                "K5": (0.50, 0.95, 0.74), "K6": (0.34 if c == "arif" else 0.74, 0.95, 0.66 if c == "arif" else 0.70),
-                "K7": (0.46, 0.95, 0.62), "K9": (0.52, 0.98, 0.86), "K10": (0.52, 0.99, 0.96)}.get(b["id"], (0.5, 0.94, 0.7))
-        x, feet, hgt = spot
-        breathe = np.sin(t * 1.5 * np.pi)
-        sway = np.sin(t * 0.9 * np.pi + idx) * 0.004
-        hgt *= 1.0 + 0.006 * breathe
-        sp = lit(sp, tint=(0.94, 0.98, 1.06), expo=1.02)
+    for idx, it in enumerate(STAGE.get(b["id"], [])):
+        base = keyed(it["sp"])
+        breathe = np.sin(t * 1.5 * np.pi + idx * 1.3)
+        sway = np.sin(t * 0.9 * np.pi + idx * 2.1) * it.get("sway", 0.004)
+        hgt = it["h"] * (1.0 + 0.006 * breathe)
+        hp = max(8, int(H * hgt))
+        ck = (it["sp"], hp)
+        if ck not in _SMALL:
+            _SMALL[ck] = base.resize((max(1, int(base.width * hp / base.height)), hp), Image.BILINEAR)
+        sp = _SMALL[ck]
+        sp = lit(sp, tint=it.get("tint", (0.94, 0.98, 1.06)), expo=it.get("expo", 1.02))
 
-        # কথা বলা আর পলক
         k = int((t - bl["start"]) * FPS)
-        if 0 <= k < len(bl["vis"]):
+        anc = ANCHORS.get(it["sp"])
+        if anc and 0 <= k < len(bl["vis"]):
             v, amt = bl["vis"][k]
-            anc = ANCHORS.get(sname)
-            if anc:
-                if v in (2, 3, 4):
-                    sp = jaw(sp, anc["jaw"], float(amt))
-                else:
-                    sp = jaw(sp, anc["jaw"], 0.0)
-        if ANCHORS.get(sname):
+            sx, sy = sp.width / base.width, sp.height / base.height
+            sc = lambda bx: (bx[0] * sx, bx[1] * sy, bx[2] * sx, bx[3] * sy)
+            if v in (2, 3, 4):
+                sp = mouth_open(sp, sc(anc["jaw"]), float(amt))
+            elif v == 1:
+                sp = mouth_open(sp, sc(anc["jaw"]), float(amt) * 0.30)
+        if anc:
             ph = (t * 0.37 + idx * 1.7) % 3.1
-            blink = 1.0 if ph < 0.10 else 0.0
-            for eb in ANCHORS[sname]["eyes"]:
-                sp = blink_lid(sp, eb, blink)
+            if ph < 0.10:
+                sx, sy = sp.width / base.width, sp.height / base.height
+                for eb in anc["eyes"]:
+                    sp = blink_lid(sp, (eb[0] * sx, eb[1] * sy, eb[2] * sx, eb[3] * sy), 1.0)
+        place_sprite(im, sp, x=it["x"] + sway, feet=it["feet"], h=it["h"])
 
-        box = place(im, sp, x=x + sway, feet=feet, h=hgt)
-        # কাঁধে হাত — দ্বিতীয় চরিত্রের হাত প্রথমটার কাঁধে
-        if b["id"] == "K6" and c == "sikdar":
-            d = ImageDraw.Draw(im)
-            pass
+    if b["id"] in ("K1", "K2"):
+        im = mirror(im, b, u, t)
     if b["id"] == "K3":
         im = news_overlay(im, min(1.0, u * 2.2))
     if b["id"] == "K8":
+        ins = Image.open(os.path.join(HERE, "char", "hands_file.png")).convert("RGB")
+        z = 1.0 + 0.08 * u
+        ins = cover(ins, int(W * z), int(H * z))
+        ins = ins.crop(((ins.width - W) // 2, int((ins.height - H) * 0.45),
+                        (ins.width - W) // 2 + W, int((ins.height - H) * 0.45) + H))
+        a = np.asarray(ins).astype(np.float32) * (0.55 + 0.45 * min(1.0, u * 3.0))
+        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
         im = note_overlay(im, min(1.0, max(0.0, (u - 0.45) * 3.0)))
     if b["id"] in ("K9", "K10"):
         im = phone_overlay(im, 1.0 if b["id"] == "K10" else 0.0,
@@ -509,10 +651,6 @@ def frame_at(t, tl):
 
 
 # eye / jaw anchor per sprite, in sprite pixels — measured off the head grids
-ANCHORS = {}
-
-
-# ------------------------------------------------------------------ sound
 def build_sound(tl):
     n = int(tl["total"] * SR)
     buf = np.zeros((n, 2), np.float32)
@@ -619,6 +757,9 @@ def main():
     wav = os.path.join(BUILD, "mix.wav")
     write_wav(build_sound(tl), wav)
     mux(vid, wav, os.path.join(HERE, "salam-sir-01-1080x1920.mp4"))
+
+
+_anchors()
 
 
 if __name__ == "__main__":
