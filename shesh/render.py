@@ -99,52 +99,65 @@ def caption_for(t):
 
 
 def frame(t):
+    """One frame, as a pure function of `t`. Every beat is dispatched on an explicit
+    window, and the last branch is a deliberate catch-all so a badly-trimmed table can
+    never produce a black frame mid-film again — that failure already cost one render."""
     fr = int(round(t * FPS))
     cap = caption_for(t)
     lamp = 0.0
+    b = "b1"
+    for key in ("b1", "b2", "b3", "b4", "b5", "b6", "b7", "card"):
+        if t >= BEAT_AT[key]:
+            b = key
 
-    if t < BEAT_AT["b2"]:
-        # the plate itself carries the two bound heads from 9.6 s, then is camerad once
+    if b == "b1":
         plate = seated_studio(t) if t >= 9.6 else F.bg_plate("plate_studio.png")
         img = S.b1_hook(t, fr, plate=plate)
-        # the lamp stirs once at 8.8 s — the only flicker before the ending
         if 8.75 < t < 10.2:
             lamp = 0.55 * math.exp(-max(0.0, t - 8.75) * 3.4)
 
-    elif t < BEAT_AT["b3"]:
+    elif b == "b2":
         lt = t - BEAT_AT["b2"]
         img = S.b2_night(lt, fr)
         if 9.0 <= lt < 13.2:
             img = viral_wave(img, (lt - 9.0) / 4.2)
 
-    elif t < BEAT_AT["b4"]:
+    elif b == "b3":
         img = S.b3_hospital(t - BEAT_AT["b3"], fr)
 
-    elif t < BEAT_AT["b5"]:
+    elif b == "b4":
         img = S.b4_hold(t, fr)
-        # the two seconds of nothing: the room dims out from under the line
-        if t > 45.2:
-            k = 1.0 - min(1.0, (t - 45.2) / 2.4)
-            img = ImageEnhance.Brightness(img).enhance(0.35 + 0.65 * k)
-        if t >= 47.0:
-            img = S.b3_hospital(t - 47.0, fr)
-            img = ImageEnhance.Color(img).enhance(0.5)
+        if t > 49.3:                     # 2 s of monitor only, room dimming under it
+            k = 1.0 - min(1.0, (t - 49.3) / 2.2)
+            img = ImageEnhance.Brightness(img).enhance(0.38 + 0.62 * k)
+        if t >= 52.6:                    # the turn: back to the cold studio
+            img = S.b2_night(0.0, fr)
+            img = ImageEnhance.Brightness(img).enhance(0.78)
 
-    elif t < BEAT_AT["card"]:
-        # the three faces, each sliding up, each stamped
+    elif b == "b5":
         idx, local, plate = None, 0.0, None
         for ts, i, nm, role in STAMPS:
             if t >= ts:
                 idx, local, plate = i, t - ts, (nm, role)
         if idx is None:
-            img = S.b2_night(t, fr)
-            img = ImageEnhance.Brightness(img).enhance(0.6)
+            img = S.b2_night(0.0, fr)
+            img = ImageEnhance.Brightness(img).enhance(0.62)
         else:
             name = ("tanvir", "sohel", "nusrat")[idx]
             img = S.stage_frame(name, local, fr)
             cross = max(0.0, min(1.0, (local - 0.55) / 0.18))
             img = S.name_plate(img.convert("RGBA"), int(W * 0.5), int(H * 0.775),
                                plate[0], plate[1], cross).convert("RGB")
+
+    elif b == "b6":
+        img = S.b6_moves(t - BEAT_AT["b6"], fr)
+        # the invitation itself, on the last line of the beat
+        if t >= 134.0:
+            img = S.invitation(img, min(1.0, (t - 134.0) / 0.6))
+
+    elif b == "b7":
+        img = S.b7_1159(t - BEAT_AT["b7"], fr)
+
     else:
         show = min(1.0, (t - BEAT_AT["card"]) / 0.45)
         img = F.title_card(CARD, POSTER, t - BEAT_AT["card"])
@@ -222,8 +235,8 @@ def main():
     ap.add_argument("--video", action="store_true")
     a = ap.parse_args()
     if a.stills:
-        ts = [0.5, 5, 8.85, 9.9, 20, 24, 30, 36, 40, 44, 48, 52,
-              57.3, 58.2, 60.1, 61.0, 62.9, 65.0, 67.0, 68.4]
+        ts = [0.6, 6, 9.4, 13, 22, 33, 36, 41, 45, 50, 54, 58,
+              63, 68, 76, 88, 96, 104, 110, 117, 124, 133, 143, 150, 152, 156]
         tiles = [frame(t).resize((190, 338)) for t in ts]
         cols = 7
         rows = (len(tiles) + cols - 1) // cols

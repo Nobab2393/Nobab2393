@@ -294,3 +294,47 @@ def stage_frame(name, local, fr):
     canvas.alpha_composite(im, (cx - im.width // 2, gy - hgt))
     out = canvas.convert("RGB")
     return F.vignette(out, 0.60)
+
+
+def invitation(img, k):
+    """The card that traps three people, sliding into frame.
+
+    Set as a physical object with a hard shadow rather than as a caption: it is the one
+    prop the whole plan turns on, and the audience has to believe it arrived in the post.
+    The text is shaped onto the card's OWN canvas — F.stamp() renders at film scale, so
+    passing it a card-local y silently draws outside the frame and leaves a blank card.
+    """
+    cw, ch = int(W * 0.62), int(H * 0.20)
+    card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    d = ImageDraw.Draw(card)
+    d.rectangle([0, 0, cw - 1, ch - 1], fill=(226, 218, 202, 255),
+                outline=(44, 36, 32, 255), width=3)
+    d.rectangle([13, 13, cw - 14, ch - 14], outline=(150, 26, 32, 255), width=2)
+    for txt, size, cy, col in (("গোল্ডেন ভয়েস অ্যাওয়ার্ড", 33, int(ch * 0.34), (28, 22, 20)),
+                               ("রাত ১২টা · একা আসুন", 26, int(ch * 0.63), (124, 26, 30))):
+        card = _tint_local(card, txt, size, cy, col, cw, ch)
+
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    x = int(W * 0.5 - cw / 2)
+    y = int(H * 0.30 - (1 - ease(k)) * 220)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([x + 12, y + 18, x + cw + 12, y + ch + 18],
+                                 fill=(0, 0, 0, 150))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+    out.alpha_composite(card, (x, y))
+    canvas = img.convert("RGBA")
+    canvas.alpha_composite(out)
+    return canvas.convert("RGB")
+
+
+def _tint_local(card, txt, size, cy, colour, cw, ch):
+    """Shape one line onto the card, centred from its measured width."""
+    w = F.bn_text.shape(txt, size)[1]
+    # bn_text paints light glyphs on a transparent ground -> the RGB IS the text layer
+    glyphs = F.bn_text.draw(Image.new("RGB", (cw, ch), (0, 0, 0)), txt, size, cy,
+                            colour=(255, 255, 255), x=(cw - w) // 2)
+    m = glyphs.convert("L")
+    tint = Image.new("RGBA", (cw, ch), colour + (255,))
+    tint.putalpha(m)
+    card.alpha_composite(tint)
+    return card

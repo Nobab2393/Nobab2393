@@ -51,7 +51,9 @@ VO = os.path.join(HERE, "vo")
 # Speech lengths measured from the takes (seconds, trimmed of silence).
 SPEECH = {
     "n01": 5.94, "n02": 2.93, "n03": 7.60, "n04": 9.79, "n05": 3.30,
-    "n07": 3.32, "n08": 5.28, "n09": 2.81, "n10": 4.86,
+    "n06": 4.73, "n07": 3.32, "n08": 5.28, "n09": 2.81, "n10": 4.86,
+    "n11": 9.35, "n12": 9.70, "n13": 9.96, "n14": 8.44, "n15": 10.55,
+    "n16": 4.61, "n17": 10.93, "n18": 10.88, "n19": 12.21,
 }
 
 # (take, start_seconds). Hand-placed beats: the gaps ARE the performance.
