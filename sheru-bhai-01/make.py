@@ -30,7 +30,8 @@ FONT_R = os.path.join(HERE, "fonts", "DejaVuSans.ttf")
 W, H, FPS = 1080, 1920, 30
 SR = 48000
 
-LEAD_IN, TAIL, GAP = 0.55, 0.62, 0.30
+LEAD_IN, TAIL, GAP = 0.40, 0.50, 0.22
+SPEED = 1.05
 TITLE_HOLD, END_HOLD = 1.6, 3.2
 GOLD = (226, 178, 96)
 
@@ -41,9 +42,11 @@ def ffmpeg():
 
 
 # --------------------------------------------------------------------------- sound helpers
-def pcm(path, sr=SR):
-    raw = subprocess.run([ffmpeg(), "-v", "quiet", "-i", path, "-f", "s16le", "-ac", "2",
-                          "-ar", str(sr), "-"], capture_output=True).stdout
+def pcm(path, sr=SR, speed=1.0):
+    flt = [] if speed == 1.0 else ["-filter:a", "atempo=%.3f" % speed]
+    raw = subprocess.run([ffmpeg(), "-v", "quiet", "-i", path] + flt +
+                         ["-f", "s16le", "-ac", "2", "-ar", str(sr), "-"],
+                         capture_output=True).stdout
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32).reshape(-1, 2) / 32768.0
 
 
@@ -192,7 +195,7 @@ def grade(im, t=0.0):
     return Image.fromarray(np.clip(a * 255.0, 0, 255).astype(np.uint8), "RGB")
 
 
-def wrap(text, fnt, maxw):
+def wrap(text, fnt, maxw, maxlines=4):
     words, lines, cur = text.split(), [], ""
     for w in words:
         trial = (cur + " " + w).strip()
@@ -203,7 +206,7 @@ def wrap(text, fnt, maxw):
             cur = w
     if cur:
         lines.append(cur)
-    return lines[:3]
+    return lines[:maxlines]
 
 
 _subs = {}
@@ -213,21 +216,26 @@ def subtitle(who, text):
     key = (who, text)
     if key in _subs:
         return _subs[key]
-    f = font(46)
-    lines = wrap(text, f, 880)
-    lh = int(46 * 1.30)
+    # never drop a word of the punchline: shrink the type until the whole line fits
+    for size in (46, 42, 38, 34, 30):
+        f = font(size)
+        lines = wrap(text, f, 880, maxlines=99)
+        if len(lines) <= 4 and all(f.getlength(s) <= 880 for s in lines):
+            if len(lines) * size * 1.28 < 300:
+                break
+    lh = int(size * 1.30)
     name = L.CAST.get(who, {}).get("name", "")
     col = L.CAST.get(who, {}).get("colour", (255, 255, 255))
     bw = max(int(f.getlength(s)) for s in lines) + 56
-    bh = lh * len(lines) + 34 + (34 if name else 0)
+    bh = lh * len(lines) + 30 + (32 if name else 0)
     img = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=20, fill=(6, 8, 12, 150))
-    y = 16
+    d.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=20, fill=(6, 8, 12, 158))
+    y = 14
     if name:
         nf = font(24)
-        d.text((bw // 2, y + 6), name, font=nf, fill=col + (235,), anchor="ma")
-        y += 34
+        d.text((bw // 2, y), name, font=nf, fill=col + (235,), anchor="ma")
+        y += 32
     for s in lines:
         d.text((bw // 2, y), s, font=f, fill=(255, 255, 255, 255), anchor="ma")
         y += lh
@@ -282,7 +290,7 @@ def timeline():
         for k, (who, text) in enumerate(s["lines"]):
             path = os.path.join(AUDIO, "%s_%s.mp3" % (s["id"], "abcdefg"[k]))
             if os.path.exists(path):
-                sig = trim(pcm(path))
+                sig = trim(pcm(path, speed=SPEED))
                 dur = len(sig) / SR
             else:
                 sig, dur = None, 2.6
@@ -332,7 +340,7 @@ def frame_at(t, tl, cards):
     for it in sc["items"]:
         if it["at"] - 0.10 <= t < it["at"] + it["dur"] + 0.10:
             sub = subtitle(it["who"], it["text"])
-            im.alpha_composite(sub, ((W - sub.width) // 2, int(H * 0.815) - sub.height))
+            im.alpha_composite(sub, ((W - sub.width) // 2, int(H * 0.875) - sub.height))
     im.alpha_composite(hud(), ((W - hud().width) // 2, 52))
     return im.convert("RGB")
 
@@ -377,7 +385,7 @@ def mix(tl, out):
     # duck the bed under the voice
     win = int(0.02 * SR)
     k = len(voice) // win
-    e = np.abs(voice[:k * win]).reshape(k, win).max(1)
+    e = np.abs(voice[:k * win]).reshape(k, win, 2).max(axis=(1, 2))
     e = np.convolve(e, np.ones(9) / 9.0, mode="same")
     g = 1.0 - 0.55 * np.clip(e / max(1e-6, e.max() * 0.25), 0, 1)
     g = np.repeat(g, win)
@@ -405,6 +413,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--stills", default="")
     ap.add_argument("--silent", action="store_true")
+    ap.add_argument("--remix", action="store_true", help="keep build/video.mp4, redo sound only")
     ap.add_argument("--crf", type=int, default=20)
     a = ap.parse_args()
     os.makedirs(BUILD, exist_ok=True)
@@ -415,7 +424,8 @@ if __name__ == "__main__":
         render(tl, None, stills=[float(x) for x in a.stills.split(",")])
     else:
         vid = os.path.join(BUILD, "video.mp4")
-        render(tl, vid, crf=a.crf)
+        if not a.remix:
+            render(tl, vid, crf=a.crf)
         if a.silent:
             raise SystemExit
         wav = os.path.join(BUILD, "mix.wav")
