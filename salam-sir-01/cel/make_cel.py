@@ -68,7 +68,7 @@ def cam_window(base, u, push=0.06, drift=4.0, seed=0.0):
 
 
 _POSE = {}
-_KEYS = ("armL", "armR", "thighL", "shinL", "thighR", "shinR", "head", "lean")
+_KEYS = ("armL", "armR", "elbowL", "elbowR", "thighL", "thighR", "kneeL", "kneeR", "head", "lean")
 
 
 def posed(name, angles):
@@ -104,51 +104,63 @@ def figure(name, angles, h=0.70, x=0.5, feet=0.96, shadow=True, canvas=None):
 
 
 # ---------------------------------------------------------------- poses
+# কোণগুলো ডিগ্রিতে: কাঁধ ০ = T-পোজ, ৭৫ = পাশে নিচে; কনুই ০ = সোজা
 def idle(t, seed=0.0):
     b = np.sin(t * 1.6 + seed)
-    return dict(armL=74 + 2 * b, armR=72 - 2 * b, thighL=3, thighR=-3,
-                head=1.2 * b, lean=0.4 * b)
+    return dict(armL=75 + 2 * b, armR=73 - 2 * b, elbowL=8 + 2 * b, elbowR=7 - b,
+                thighL=2, thighR=-2, head=1.2 * b, lean=0.4 * b)
 
 
 def sit(t, seed=0.0):
     b = np.sin(t * 1.2 + seed)
-    return dict(armL=58 + 3 * b, armR=52 - 2 * b, thighL=76, shinL=74,
-                thighR=78, shinR=78, head=2 * b, lean=-2)
+    return dict(armL=62 + 3 * b, armR=56 - 2 * b, elbowL=20 + 3 * b, elbowR=16 - 2 * b,
+                thighL=34, kneeL=26, thighR=36, kneeR=28, head=2 * b, lean=-2)
 
 
-def walk(t, speed=1.9, amp=1.0):
+def walk(t, speed=1.7, amp=1.0):
+    """সামনের দিকের পাপেটে হাঁটা আসে থাই দোলা + Körper bob + কাঁধের পালা থেকে।"""
     p = (t * speed) % 1.0
     a = 2 * np.pi * p
     return dict(
-        thighL=22 * amp * np.sin(a), shinL=26 * amp * max(0.0, np.sin(a + 0.8)),
-        thighR=22 * amp * np.sin(a + np.pi), shinR=26 * amp * max(0.0, np.sin(a + np.pi + 0.8)),
-        armL=70 - 16 * amp * np.sin(a), armR=70 + 16 * amp * np.sin(a),
-        head=1.5 * np.sin(a * 2), lean=3.0)
+        thighL=13 * amp * np.sin(a), kneeL=10 * amp * max(0.0, np.sin(a + 0.7)),
+        thighR=13 * amp * np.sin(a + np.pi), kneeR=10 * amp * max(0.0, np.sin(a + np.pi + 0.7)),
+        armL=74 - 13 * amp * np.sin(a), armR=74 + 13 * amp * np.sin(a),
+        elbowL=12 + 6 * amp * max(0.0, np.sin(a)), elbowR=12 + 6 * amp * max(0.0, -np.sin(a)),
+        head=1.2 * np.sin(a * 2), lean=2.0)
 
 
-def talk(t, seed=0.0, base=(72, 72)):
+def talk(t, seed=0.0, base=(72, 72), elbow=(12, 12)):
     b = np.sin(t * 2.3 + seed)
     c = np.sin(t * 0.9 + seed * 2)
-    return dict(armL=base[0] + 4 * b, armR=base[1] - 4 * c, thighL=3, thighR=-3,
-                head=1.6 * b, lean=0.5 * c)
+    return dict(armL=base[0] + 4 * b, armR=base[1] - 4 * c,
+                elbowL=elbow[0] + 5 * b, elbowR=elbow[1] - 4 * c,
+                thighL=2, thighR=-2, head=1.6 * b, lean=0.5 * c)
+
+
+def reach(t, seed=0.0):
+    """কাঁধে হাত রাখার ভঙ্গি — বাহু পাশে তুলে, কনুই ভাঁজ।"""
+    b = np.sin(t * 1.7 + seed)
+    return dict(armL=30 + 3 * b, elbowL=34 + 4 * b, armR=70 - 2 * b, elbowR=10,
+                thighL=2, thighR=-2, head=-3, lean=1.2)
 
 
 STAGE = {
-    "K1": [("sikdar", lambda t, u: sit(t), dict(h=0.86, x=0.70, feet=1.14))],
+    "K1": [("sikdar", lambda t, u: sit(t), dict(h=0.80, x=0.70, feet=1.10))],
     "K2": [],
-    "K3": [("baba", lambda t, u: talk(t, 1.0, (66, 66)), dict(h=0.72, x=0.56, feet=0.98))],
-    "K4": [("baba", lambda t, u: talk(t, 2.0, (58, 60)), dict(h=0.86, x=0.55, feet=1.05))],
+    "K3": [("baba", lambda t, u: talk(t, 1.0, (64, 64), (22, 22)), dict(h=0.72, x=0.56, feet=0.98))],
+    "K4": [("baba", lambda t, u: talk(t, 2.0, (56, 58), (26, 24)), dict(h=0.86, x=0.55, feet=1.05))],
     "K5": [("arif", lambda t, u: idle(t), dict(h=0.76, x=0.50, feet=1.00))],
-    "K6": [("arif", lambda t, u: talk(t, 0.4, (70, 74)), dict(h=0.64, x=0.26, feet=1.00)),
-           ("sikdar", lambda t, u: dict(armL=26 + 3 * np.sin(t), armR=66, thighL=3, thighR=-3,
-                                        head=-3, lean=1.5), dict(h=0.66, x=0.80, feet=1.02))],
+    "K6": [("arif", lambda t, u: talk(t, 0.4, (70, 74), (14, 10)), dict(h=0.64, x=0.26, feet=1.00)),
+           ("sikdar", lambda t, u: reach(t), dict(h=0.66, x=0.80, feet=1.02))],
     "K7": [("arif", lambda t, u: walk(t, 1.9, 1.0 if u < 0.72 else 0.25),
             dict(h=0.66, x=0.44, feet=0.99))],
     "K8": [],
-    "K9": [("sikdar", lambda t, u: dict(armL=34 + 2 * np.sin(t * 1.6), armR=70, thighL=3, thighR=-3,
-                                        head=-5, lean=2), dict(h=0.94, x=0.52, feet=1.06))],
-    "K10": [("sikdar", lambda t, u: dict(armL=30 + 2 * np.sin(t * 1.6), armR=72, thighL=3, thighR=-3,
-                                         head=-7, lean=2.5), dict(h=1.02, x=0.53, feet=1.10))],
+    "K9": [("sikdar", lambda t, u: dict(armL=40 + 2 * np.sin(t * 1.6), elbowL=30, armR=70, elbowR=10,
+                                        thighL=2, thighR=-2, head=-5, lean=2),
+            dict(h=0.94, x=0.52, feet=1.06))],
+    "K10": [("sikdar", lambda t, u: dict(armL=34 + 2 * np.sin(t * 1.6), elbowL=36, armR=72, elbowR=10,
+                                         thighL=2, thighR=-2, head=-7, lean=2.5),
+             dict(h=1.02, x=0.53, feet=1.10))],
 }
 
 
@@ -234,7 +246,7 @@ def mirror(im, b, u, t):
     # আয়নার ভেতরে আরিফের মাথা — রিগ দিয়েই, তাই চোখ-মাথা নড়ে
     r = RIG.rig("arif")
     head_h = int(H * (0.92 if close else 0.66))
-    pf = posed("arif", dict(armL=74, armR=74, head=2.0 * np.sin(t * 0.8)))
+    pf = posed("arif", dict(armL=74, armR=74, elbowL=8, elbowR=8, head=2.0 * np.sin(t * 0.8)))
     ww = int(pf.width * head_h / pf.height)
     face = pf.resize((ww, head_h), Image.BILINEAR)
     face = face.crop((int(ww * 0.28), 0, int(ww * 0.72), int(head_h * 0.42)))

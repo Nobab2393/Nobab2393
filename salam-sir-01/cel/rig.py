@@ -1,9 +1,14 @@
-"""কাট-আউট রিগ — একটাই T-পোজ ছবি থেকে আট টুকরো শরীর, আর জয়েন্টে ঘোরানো।
+"""পাপেট রিগ — সত্যিকারের জয়েন্ট: কাঁধ, কনুই, কোমর, হাঁটু, গলা।
 
-    arif / sikdar / baba  →  মাথা, torso, দুই হাত, দুই থাই, দুই শিন
+একটা T-পোজ ছবি থেকে দশ টুকরো শরীর, আর ফরোয়ার্ড কিনেমেটিক্স: কনুই ঘোরালে হাত সরে যায়,
+কাঁধ ঘোরালে কনুইও সাথে যায়। প্রতি জয়েন্টে একটা গোল "বল" বসানো হয় — কাটা ঢাকে, আর পাপেটের
+মতো দেখায়।
 
-কোনো ভেক্টর ফাইল নেই; ছবিটাই ভাগ হয় ছুরি দিয়ে, আর কাটা জায়গায় জয়েন্টের রঙ দিয়ে গোল
-ভরাট করা হয় — ফ্ল্যাট সেলের সুবিধা এখানেই: রং একটাই, তাই সেলাই দেখা যায় না।
+    armL / armR    কাঁধের কোণ   ০ = T-পোজ, +৯০ = নিচে
+    elbowL/elbowR  কনুইয়ের ভাঁজ ০ = সোজা, + = ভেতরে ভাঁজ
+    thighL/thighR  কোমরের কোণ
+    kneeL/kneeR    হাঁটুর ভাঁজ
+    head, lean     গলা ও কোমর
 """
 
 import os
@@ -15,12 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHAR = os.path.join(HERE, "char")
 
 
-# ------------------------------------------------------------------ key
 def keyed(name):
     p = os.path.join(CHAR, name + ".png")
     im = Image.open(p).convert("RGBA")
-    if im.size[0] < 2:
-        return im
     a = np.asarray(im).astype(np.int16)
     h, w = a.shape[:2]
     border = np.concatenate([a[2, :, :3], a[h - 3, :, :3], a[:, 2, :3], a[:, w - 3, :3]])
@@ -40,10 +42,22 @@ def keyed(name):
     return out
 
 
-# ------------------------------------------------------------------ rig
-class Rig:
-    """একটা চরিত্রের টুকরো + জয়েন্টের অবস্থান, সবই স্ক্রিন-মাপে।"""
+def _rot(img, pivot, angle):
+    """পিভটকে স্থির রেখে ঘোরানো, যথেষ্ট বড় ক্যানভাসে — কিছুই কাটা পড়ে না।"""
+    px, py = pivot
+    far = max(np.hypot(px, py), np.hypot(img.width - px, py),
+              np.hypot(px, img.height - py), np.hypot(img.width - px, img.height - py))
+    S = int(np.ceil(2 * far)) + 4
+    canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ox, oy = int(round(S / 2 - px)), int(round(S / 2 - py))
+    canvas.paste(img, (ox, oy))
+    c = (S / 2, S / 2)
+    if abs(angle) > 0.05:
+        canvas = canvas.rotate(angle, resample=Image.BICUBIC, center=c)
+    return canvas, c
 
+
+class Rig:
     def __init__(self, name):
         self.name = name
         self.base = keyed(name)
@@ -56,26 +70,20 @@ class Rig:
             xs = np.where(row)[0]
             return (xs.min(), xs.max()) if len(xs) else (W, 0)
 
-        # ১) হাতের ফলক: যে সারিগুলোতে আকৃতি ছবির দু-কিনারা পর্যন্ত পৌঁছায়
-        lo, hi = int(Hh * 0.08), int(Hh * 0.55)
-        arm_rows = [y for y in range(lo, hi)
-                    if extents(a[y])[0] < W * 0.12 or extents(a[y])[1] > W * 0.88]
-        if arm_rows:
-            self.arm_top, self.arm_bot = min(arm_rows), max(arm_rows)
-        else:
-            self.arm_top, self.arm_bot = int(Hh * 0.20), int(Hh * 0.28)
+        # হাতের ফলক
+        rows = [y for y in range(int(Hh * 0.07), int(Hh * 0.55))
+                if extents(a[y])[0] < W * 0.12 or extents(a[y])[1] > W * 0.88]
+        self.arm_top, self.arm_bot = (min(rows), max(rows)) if rows else (int(Hh * 0.20), int(Hh * 0.28))
         self.sh_y = (self.arm_top + self.arm_bot) // 2
         self.arm_h = max(10, self.arm_bot - self.arm_top)
 
-        # ২) কুঁচকি: ৫০% উচ্চতার নিচে যেখানে প্রথমবার দুটো পা আলাদা
+        # torso + কুঁচকি
         self.crotch = int(Hh * 0.62)
         for y in range(int(Hh * 0.50), Hh):
             xs2 = np.where(a[y])[0]
             if len(xs2) > 10 and (np.diff(xs2) > 3).sum() >= 1:
                 self.crotch = y
                 break
-
-        # ৩) torso-র কিনারা: হাতের নিচ থেকে কুঁচকি পর্যন্ত
         spans = []
         for y in range(self.arm_bot + 10, max(self.arm_bot + 11, self.crotch - 6)):
             x0, x1 = extents(a[y])
@@ -87,101 +95,141 @@ class Rig:
         else:
             self.tl, self.tr = int(W * 0.35), int(W * 0.65)
         self.mid = (self.tl + self.tr) // 2
-        self.knee = self.crotch + int((Hh - self.crotch) * 0.46)
+        self.knee = self.crotch + int((Hh - self.crotch) * 0.47)
         self.legL_x = int(self.tl + (self.tr - self.tl) * 0.28)
         self.legR_x = int(self.tl + (self.tr - self.tl) * 0.72)
+        # কনুই: কাঁধ থেকে হাতের মাঝামাঝি
+        self.elbowL_x = int(self.tl - (self.tl - 0) * 0.46)
+        self.elbowR_x = int(self.tr + (W - self.tr) * 0.46)
 
         self.parts = self._cut()
+        self.col = self._colours()
 
+    # ------------------------------------------------------------ cutting
     def _piece(self, box, pivot):
         x0, y0, x1, y1 = [int(v) for v in box]
         x0, y0 = max(0, x0), max(0, y0)
         x1, y1 = min(self.W, x1), min(self.H, y1)
-        im = self.base.crop((x0, y0, x1, y1))
-        return dict(img=im, ox=x0, oy=y0, pivot=(pivot[0] - x0, pivot[1] - y0))
+        return dict(img=self.base.crop((x0, y0, x1, y1)), ox=x0, oy=y0,
+                    pivot=(pivot[0] - x0, pivot[1] - y0),
+                    world=pivot)
 
     def _cut(self):
         p = {}
-        # মাথা: হাতের ফলকের ঠিক উপরে
+        at, ab, sy = self.arm_top, self.arm_bot, self.sh_y
         hw = int(max(24, 0.30 * (self.tr - self.tl)))
-        p["head"] = self._piece((self.mid - hw, 0, self.mid + hw, self.arm_top + 2),
-                                (self.mid, self.arm_top))
-        # torso: শুধু torso-র স্ট্রিপ — হাত আর পা বাদ
-        p["torso"] = self._piece((self.tl, self.arm_top - 2, self.tr, self.crotch + 2),
-                                 (self.mid, self.arm_top))
-        # হাত: ফলকের বাইরের অংশ
-        p["armL"] = self._piece((0, self.arm_top - 6, self.tl + 4, self.arm_bot + 6),
-                                (self.tl, self.sh_y))
-        p["armR"] = self._piece((self.tr - 4, self.arm_top - 6, self.W, self.arm_bot + 6),
-                                (self.tr, self.sh_y))
-        # পা
-        p["thighL"] = self._piece((0, self.crotch - 2, self.mid, self.knee + 2),
-                                  (self.legL_x, self.crotch))
+        p["head"] = self._piece((self.mid - hw, 0, self.mid + hw, at + 2), (self.mid, at))
+        p["torso"] = self._piece((self.tl, at - 2, self.tr, self.crotch + 2), (self.mid, at))
+        # হাত দুই ভাগে: উপরের বাহু + হাত
+        p["armL"] = self._piece((self.elbowL_x - 6, at - 6, self.tl + 4, ab + 6), (self.tl, sy))
+        p["foreL"] = self._piece((0, at - 6, self.elbowL_x + 6, ab + 6), (self.elbowL_x, sy))
+        p["armR"] = self._piece((self.tr - 4, at - 6, self.elbowR_x + 6, ab + 6), (self.tr, sy))
+        p["foreR"] = self._piece((self.elbowR_x - 6, at - 6, self.W, ab + 6), (self.elbowR_x, sy))
+        # পা দুই ভাগে
+        p["thighL"] = self._piece((0, self.crotch - 2, self.mid, self.knee + 4), (self.legL_x, self.crotch))
         p["shinL"] = self._piece((0, self.knee - 4, self.mid, self.H), (self.legL_x, self.knee))
-        p["thighR"] = self._piece((self.mid, self.crotch - 2, self.W, self.knee + 2),
-                                  (self.legR_x, self.crotch))
+        p["thighR"] = self._piece((self.mid, self.crotch - 2, self.W, self.knee + 4), (self.legR_x, self.crotch))
         p["shinR"] = self._piece((self.mid, self.knee - 4, self.W, self.H), (self.legR_x, self.knee))
         return p
 
-    # -------------------------------------------------------- pose
-    def _rotate(self, part, angle, colour, radius_px=0):
-        """পিভটকে কেন্দ্রে রেখে যথেষ্ট বড় ক্যানভাসে ঘোরানো — কোনো অংশ কাটা পড়ে না।"""
-        im = part["img"]
-        px, py = part["pivot"]
-        far = max(np.hypot(px, py), np.hypot(im.width - px, py),
-                  np.hypot(px, im.height - py), np.hypot(im.width - px, im.height - py))
-        S = int(np.ceil(2 * far)) + 4
-        canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        ox, oy = int(round(S / 2 - px)), int(round(S / 2 - py))
-        canvas.paste(im, (ox, oy))
-        c = (S / 2, S / 2)
-        if colour is not None and radius_px:
-            d = ImageDraw.Draw(canvas)
-            d.ellipse([c[0] - radius_px, c[1] - radius_px, c[0] + radius_px, c[1] + radius_px],
-                      fill=colour)
-            canvas.alpha_composite(im, (ox, oy))
-        rot = canvas.rotate(angle, resample=Image.BICUBIC, center=c)
-        return rot, int(round(part["ox"] + px - S / 2)), int(round(part["oy"] + py - S / 2))
-
-    def pose(self, armL=0.0, armR=0.0, thighL=0.0, shinL=0.0, thighR=0.0, shinR=0.0,
-             head=0.0, lean=0.0):
-        """সব কোণ ডিগ্রিতে। হাত ০ = T-পোজ, +৯০ = শরীরের পাশে নিচে।"""
-        out = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
-        col = self.joint_colour()
-        order = [
-            ("thighR", -thighR, col["trouser"]), ("shinR", -shinR, col["trouser"]),
-            ("armR", -armR, col["arm"]),
-            ("torso", 0, None),
-            ("thighL", -thighL, col["trouser"]), ("shinL", -shinL, col["trouser"]),
-            ("armL", armL, col["arm"]),
-            ("head", head, col["neck"]),
-        ]
-        for key, ang, c in order:
+    def _colours(self):
+        def med(key, dark=1.0):
+            """জয়েন্টের রঙ — টুকরোর ঠিক জয়েন্টের আশপাশ থেকে নমুনা, যাতে বলটা মিশে যায়।"""
             part = self.parts[key]
-            rad = 0
-            if key.startswith("arm"):
-                c, rad = col["arm"], self.arm_h * 0.46
-            elif key.startswith(("thigh", "shin")):
-                c, rad = col["trouser"], (self.knee - self.crotch) * 0.28
-            elif key == "head":
-                c, rad = col["neck"], self.arm_h * 0.40
-            img, ox, oy = self._rotate(part, ang, c, rad)
+            a = np.asarray(part["img"])
+            px, py = part["pivot"]
+            r = int(max(6, 0.22 * min(part["img"].size)))
+            x0, x1 = max(0, int(px - r)), min(a.shape[1], int(px + r))
+            y0, y1 = max(0, int(py - r)), min(a.shape[0], int(py + r))
+            box = a[y0:y1, x0:x1]
+            m = box[..., 3] > 210
+            if not m.any():
+                m = a[..., 3] > 210
+                box = a
+                if not m.any():
+                    return (40, 40, 46, 255)
+            c = np.median(box[..., :3][m], axis=0) * dark
+            return tuple(int(v) for v in np.clip(c, 0, 255)) + (255,)
+        return dict(arm=med("armL", 0.88), fore=med("foreL", 0.88),
+                    trouser=med("thighL", 0.90), shin=med("shinL", 0.90),
+                    head=med("head", 0.94), torso=med("torso", 0.96))
+
+    def _limb_r(self, key):
+        return max(5, int(self.parts[key]["img"].height * 0.30))
+
+    # ------------------------------------------------------------ posing
+    def pose(self, armL=0.0, armR=0.0, elbowL=0.0, elbowR=0.0,
+             thighL=0.0, thighR=0.0, kneeL=0.0, kneeR=0.0, head=0.0, lean=0.0):
+        out = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
+        col = self.col
+        P = self.parts
+
+        def draw(key, angle, shift=(0, 0), joint=None, jr=0, jc=None, world=None):
+            part = P[key]
+            img, c = _rot(part["img"], part["pivot"], angle)
+            wx = part["ox"] + part["pivot"][0]
+            wy = part["oy"] + part["pivot"][1]
+            ox = int(round(wx - c[0] + shift[0]))
+            oy = int(round(wy - c[1] + shift[1]))
+            if joint and jr:
+                d = ImageDraw.Draw(img)
+                d.ellipse([c[0] - jr, c[1] - jr, c[0] + jr, c[1] + jr], fill=jc)
             out.alpha_composite(img, (ox, oy))
+
+        def swing(world, angle):
+            """PIL-এর rotate যেদিকে ঘোরায়, ঠিক সেদিকেই ভেক্টর ঘোরানো।"""
+            rad = np.radians(angle)
+            c, s_ = np.cos(rad), np.sin(rad)
+            return (world[0] * c + world[1] * s_, -world[0] * s_ + world[1] * c)
+
+        def rel(a, b):
+            return (a[0] - b[0], a[1] - b[1])
+
+        hip = (self.mid, self.crotch)
+        shL = (self.tl, self.sh_y)
+        shR = (self.tr, self.sh_y)
+        elL = (self.elbowL_x, self.sh_y)
+        elR = (self.elbowR_x, self.sh_y)
+        knL = (self.legL_x, self.knee)
+        knR = (self.legR_x, self.knee)
+
+        # দূরের পা → দূরের হাত → torso → কাছের পা → কাছের হাত → মাথা
+        def leg(side, thigh_a, knee_a, hipP):
+            t_key, s_key = "thigh" + side, "shin" + side
+            a = thigh_a if side == "L" else -thigh_a
+            k = knee_a if side == "L" else -knee_a
+            draw(t_key, a, joint=True, jr=self._limb_r(t_key), jc=col["trouser"])
+            dvec = rel(hipP, hip)
+            nd = swing(dvec, a)
+            shift = (nd[0] - dvec[0], nd[1] - dvec[1])
+            draw(s_key, a + k, shift=shift, joint=True,
+                 jr=self._limb_r(s_key) * 0.92, jc=col["shin"])
+
+        leg("R", thighR, kneeR, knR)
+
+        def arm(side, arm_a, elbow_a, shP, elP):
+            a = arm_a if side == "L" else -arm_a
+            e = elbow_a if side == "L" else -elbow_a
+            draw("arm" + side, a, joint=True,
+                 jr=self._limb_r("arm" + side), jc=col["arm"])
+            dvec = rel(elP, shP)
+            nd = swing(dvec, a)
+            shift = (nd[0] - dvec[0], nd[1] - dvec[1])
+            draw("fore" + side, a + e, shift=shift, joint=True,
+                 jr=self._limb_r("fore" + side) * 0.92, jc=col["fore"])
+
+        arm("R", armR, elbowR, shR, elR)
+
+        draw("torso", 0)
+
+        arm("L", armL, elbowL, shL, elL)
+        leg("L", thighL, kneeL, knL)
+
+        draw("head", head, joint=True, jr=int(self.arm_h * 0.34), jc=col["head"])
+
         if abs(lean) > 0.05:
             out = out.rotate(lean, resample=Image.BICUBIC, center=(self.mid, self.crotch))
         return out
-
-    def joint_colour(self):
-        """জয়েন্ট পূরণের রঙ — প্রতিটা টুকরোর ভেতরের সবচেয়ে সাধারণ রঙ।"""
-        def med(key):
-            im = self.parts[key]["img"]
-            a = np.asarray(im)
-            m = a[..., 3] > 200
-            if not m.any():
-                return (40, 40, 44, 255)
-            px = a[..., :3][m]
-            return tuple(int(v) for v in np.median(px, axis=0)) + (255,)
-        return dict(arm=med("armL"), neck=med("head"), trouser=med("thighL"))
 
 
 _CACHE = {}
@@ -198,23 +246,28 @@ if __name__ == "__main__":
     tiles = []
     for n in names:
         r = rig(n)
-        print("%-7s %dx%d  arms %d..%d  torso %d..%d  crotch %d  knee %d"
-              % (n, r.W, r.H, r.arm_top, r.arm_bot, r.tl, r.tr, r.crotch, r.knee))
-        for args in (dict(), dict(armL=72, armR=72, thighL=8, thighR=-8),
-                     dict(armL=60, armR=100, thighL=24, shinL=30, thighR=-18, shinR=8, head=-4),
-                     dict(armL=88, armR=88, thighL=78, shinL=76, thighR=78, shinR=76)):
-            p = r.pose(**args)
+        print("%-7s %dx%d arms %d..%d torso %d..%d crotch %d knee %d elbow %d/%d"
+              % (n, r.W, r.H, r.arm_top, r.arm_bot, r.tl, r.tr, r.crotch, r.knee,
+                 r.elbowL_x, r.elbowR_x))
+        tests = [dict(armL=70, armR=70, elbowL=8, elbowR=8),
+                 dict(armL=62, armR=96, elbowL=28, elbowR=10, thighL=16, kneeL=26,
+                      thighR=-14, kneeR=10, head=-3),
+                 dict(armL=88, armR=88, elbowL=14, elbowR=14, thighL=74, kneeL=72,
+                      thighR=74, kneeR=72),
+                 dict(armL=30, armR=40, elbowL=40, elbowR=36, head=-6)]
+        for t in tests:
+            p = r.pose(**t)
             h = 300
             w = int(p.width * h / p.height)
-            t = Image.new("RGB", (w, h), (44, 50, 58))
-            t.paste(p.convert("RGB").resize((w, h)), (0, 0), p.split()[3].resize((w, h)))
-            tiles.append(t)
+            tile = Image.new("RGB", (w, h), (44, 50, 58))
+            tile.paste(p.convert("RGB").resize((w, h)), (0, 0), p.split()[3].resize((w, h)))
+            tiles.append(tile)
     Wt = sum(t.width for t in tiles) + 6 * (len(tiles) - 1)
-    sh = Image.new("RGB", (Wt, 300), (14, 16, 20))
+    sheet = Image.new("RGB", (Wt, 300), (14, 16, 20))
     x = 0
     for t in tiles:
-        sh.paste(t, (x, 0))
+        sheet.paste(t, (x, 0))
         x += t.width + 6
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
-    sh.save(os.path.join(HERE, "build", "poses.png"))
-    print("poses.png", sh.size)
+    sheet.save(os.path.join(HERE, "build", "poses2.png"))
+    print("poses2.png", sheet.size)
