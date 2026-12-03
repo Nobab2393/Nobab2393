@@ -150,17 +150,18 @@ class Rig:
                     return (40, 40, 46, 255)
             c = np.median(box[..., :3][m], axis=0) * dark
             return tuple(int(v) for v in np.clip(c, 0, 255)) + (255,)
-        return dict(arm=med("armL", 0.88), fore=med("foreL", 0.88),
-                    trouser=med("thighL", 0.90), shin=med("shinL", 0.90),
-                    head=med("head", 0.94), torso=med("torso", 0.96))
+        return dict(arm=med("armL", 0.78), fore=med("foreL", 0.78),
+                    trouser=med("thighL", 0.82), shin=med("shinL", 0.82),
+                    head=med("head", 0.90), torso=med("torso", 0.96))
 
     def _limb_r(self, key):
         return max(5, int(self.parts[key]["img"].height * 0.30))
 
     # ------------------------------------------------------------ posing
-    def pose(self, armL=0.0, armR=0.0, elbowL=0.0, elbowR=0.0,
-             thighL=0.0, thighR=0.0, kneeL=0.0, kneeR=0.0, head=0.0, lean=0.0):
-        out = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
+    def ops(self, armL=0.0, armR=0.0, elbowL=0.0, elbowR=0.0,
+            thighL=0.0, thighR=0.0, kneeL=0.0, kneeR=0.0, head=0.0, lean=0.0):
+        """[(টুকরো, x, y)] — আঁকার ক্রমে। পেপার-কাট কম্পোজিটর এটাই ব্যবহার করে।"""
+        out = []
         col = self.col
         P = self.parts
 
@@ -174,7 +175,7 @@ class Rig:
             if joint and jr:
                 d = ImageDraw.Draw(img)
                 d.ellipse([c[0] - jr, c[1] - jr, c[0] + jr, c[1] + jr], fill=jc)
-            out.alpha_composite(img, (ox, oy))
+            out.append((img, ox, oy))
 
         def swing(world, angle):
             """PIL-এর rotate যেদিকে ঘোরায়, ঠিক সেদিকেই ভেক্টর ঘোরানো।"""
@@ -198,12 +199,11 @@ class Rig:
             t_key, s_key = "thigh" + side, "shin" + side
             a = thigh_a if side == "L" else -thigh_a
             k = knee_a if side == "L" else -knee_a
-            draw(t_key, a, joint=True, jr=self._limb_r(t_key), jc=col["trouser"])
+            draw(t_key, a)                      # কোমরের বল লাগে না — কোট ঢেকে দেয়
             dvec = rel(hipP, hip)
             nd = swing(dvec, a)
             shift = (nd[0] - dvec[0], nd[1] - dvec[1])
-            draw(s_key, a + k, shift=shift, joint=True,
-                 jr=self._limb_r(s_key) * 0.92, jc=col["shin"])
+            draw(s_key, a + k, shift=shift)
 
         leg("R", thighR, kneeR, knR)
 
@@ -227,6 +227,13 @@ class Rig:
 
         draw("head", head, joint=True, jr=int(self.arm_h * 0.34), jc=col["head"])
 
+        return out, lean
+
+    def pose(self, **kw):
+        ops, lean = self.ops(**kw)
+        out = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
+        for img, ox, oy in ops:
+            out.alpha_composite(img, (ox, oy))
         if abs(lean) > 0.05:
             out = out.rotate(lean, resample=Image.BICUBIC, center=(self.mid, self.crotch))
         return out
