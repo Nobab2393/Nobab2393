@@ -33,8 +33,14 @@ def keyed(name):
     mx = np.maximum(r, b)
     spill = (g > mx + 6) & (alpha > 0)
     a[..., 1] = np.where(spill, mx + (g - mx) // 4, g)
+    # সবুজ স্ক্রিনের আভা কিনারায় লেগে থাকে — যেখানে G বেশি, সেখানে R/B-এর সাথে মিলিয়ে দেওয়া
+    mx2 = np.maximum(a[..., 0], a[..., 2])
+    greenish = (a[..., 1] - mx2) > 10
+    a[..., 1] = np.where(greenish, mx2 + 2, a[..., 1])
     out = Image.fromarray(np.clip(a[..., :3], 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    al = Image.fromarray(alpha.astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.8))
+    # ১ পিক্সেল ক্ষয়: সবুজ স্ক্রিনের আভা কিনারায় থাকে না
+    al = (Image.fromarray(alpha.astype(np.uint8), "L").filter(ImageFilter.MinFilter(3))
+          .filter(ImageFilter.GaussianBlur(0.7)))
     out.putalpha(al)
     bb = al.point(lambda v: 255 if v > 40 else 0).getbbox()
     if bb:
