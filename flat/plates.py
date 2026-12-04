@@ -325,13 +325,13 @@ def sc_jail(c, u, mouth=0.0, blink=0.0, look=(0, 0), smile=0.0):
     p.poly([(0, 1.968), (1, 1.968), (0.82, 1.74), (0.18, 1.74)], (48, 52, 56), lw=False)
     p.poly([(0.18, 0.16), (0.82, 0.16), (0.82, 1.74), (0.18, 1.74)], (72, 76, 80), lw=False)
     # সেলের ভেতর
-    p.poly([(0.21, 0.20), (0.79, 0.20), (0.79, 1.70), (0.21, 1.70)], (40, 44, 48), lw=False)
+    p.poly([(0.21, 0.20), (0.79, 0.20), (0.79, 1.70), (0.21, 1.70)], (52, 56, 60), lw=False)
     p.poly([(0.21, 0.20), (0.79, 0.20), (0.79, 0.62), (0.21, 0.66)], (34, 38, 42), lw=False)
     # বাবা ভেতরে, মেঝেতে আলোর গোলায়
     lay = ST.Image.new("RGBA", im.size, (0, 0, 0, 0))
     x, y = c.px(0.50, 1.66)
     ST.ImageDraw.Draw(lay).ellipse([x - 0.30 * c.S, y - 0.18 * c.S, x + 0.30 * c.S, y + 0.06 * c.S],
-                                   fill=(236, 232, 208, 30))
+                                   fill=(236, 232, 208, 44))
     im.alpha_composite(lay)
     fig = figure("baba", int(1.12 * c.S), dict(armL=6, armR=6, elbowL=5, elbowR=5,
                                                legL=3, legR=3),
@@ -407,13 +407,13 @@ def sc_news_arrest(c, u, mouth=0.0, blink=0.0):
     c.put(fig, 0.50, 1.42)
     # হাতকড়া (কব্জিতে, সামনে জোড়া)
     d2 = c.d
-    r = 0.036 * c.S
-    hx0, hy = c.px(0.335, 1.245)
-    hx1, _ = c.px(0.665, 1.245)
-    d2.line([(hx0, hy), (hx1, hy)], fill=(176, 180, 186), width=int(0.009 * c.S))
-    for cxx in (hx0, hx1):
-        d2.ellipse([cxx - r * 0.95, hy - r * 0.72, cxx + r * 0.95, hy + r * 0.72],
-                   outline=(198, 202, 208), width=int(0.013 * c.S))
+    r = 0.034 * c.S
+    for hxp2, hyp2 in ((0.335, 1.245), (0.665, 1.245)):
+        cxx, cyy = c.px(hxp2, hyp2)
+        d2.ellipse([cxx - r * 0.95, cyy - r * 0.80, cxx + r * 0.95, cyy + r * 0.80],
+                   outline=(206, 210, 216), width=int(0.013 * c.S))
+        d2.arc([cxx - r * 0.95, cyy - r * 0.80, cxx + r * 0.95, cyy + r * 0.80],
+               200, 340, fill=(120, 124, 130), width=int(0.006 * c.S))
     # স্ক্যানলাইন (হালকা)
     lay = ST.Image.new("RGBA", im.size, (0, 0, 0, 0))
     d3 = ST.ImageDraw.Draw(lay)
@@ -451,17 +451,17 @@ def sc_shave(c, u, mouth=0.0, blink=0.0, look=(0, 0), smile=0.2, nod=0.0, foam=1
             rr = r * foam
             d2.ellipse([x - rr * c.S, y - rr * c.S * 0.8, x + rr * c.S, y + rr * c.S * 0.8],
                        fill=(252, 252, 250))
-    # ক্ষুর + হাত
-    x0, y0 = c.px(0.80, 0.86)
-    x1, y1 = c.px(0.60, 1.02)
+    # হাত আগে, ক্ষুর তার ওপরে
+    hx2, hy2 = c.px(0.775, 0.805)
+    c.d.ellipse([hx2 - 0.055 * c.S, hy2 - 0.044 * c.S, hx2 + 0.055 * c.S, hy2 + 0.044 * c.S],
+                fill=(206, 154, 110), outline=INK, width=int(LW * c.S * 2))
+    x0, y0 = c.px(0.725, 0.855)
+    x1, y1 = c.px(0.545, 1.015)
     d2.line([(x0, y0), (x1, y1)], fill=INK, width=int(0.040 * c.S))
     d2.line([(x0, y0), (x1, y1)], fill=(126, 134, 142), width=int(0.026 * c.S))
-    x2, y2 = c.px(0.88, 0.79)
+    x2, y2 = c.px(0.80, 0.785)
     d2.line([(x0, y0), (x2, y2)], fill=INK, width=int(0.026 * c.S))
     d2.line([(x0, y0), (x2, y2)], fill=(196, 168, 96), width=int(0.014 * c.S))
-    hx2, hy2 = c.px(0.90, 0.825)
-    d2.ellipse([hx2 - 0.052 * c.S, hy2 - 0.042 * c.S, hx2 + 0.052 * c.S, hy2 + 0.042 * c.S],
-               fill=(206, 154, 110), outline=INK, width=int(LW * c.S * 2))
     vignette(im, 55)
     return im
 
@@ -492,18 +492,8 @@ def sc_idcard(c, u, name="কবির হোসেন", role="ড্রাই�
     c.text(*rot(-0.30, -0.22), name, 40, INK, anchor="lm")
     c.text(*rot(-0.30, 0.16), role, 26, (110, 106, 102), anchor="lm")
     c.text(*rot(-0.30, 0.50), num, 21, (150, 146, 140), anchor="lm")
-    # হাত — নিচের ডান কোণে কার্ড ধরে
-    d2 = c.d
-    hxp, hyp = rot(0.52, 1.34)
-    hx3, hy3 = hxp * c.S + c.off[0], hyp * c.S + c.off[1]
-    d2.ellipse([hx3 - 0.13 * c.S, hy3 - 0.055 * c.S, hx3 + 0.13 * c.S, hy3 + 0.105 * c.S],
-               fill=(206, 154, 110), outline=INK, width=int(LW * c.S * 2))
-    for i in range(3):
-        fx, fy = rot(0.28 + i * 0.17, 0.98)
-        X2, Y2 = fx * c.S + c.off[0], fy * c.S + c.off[1]
-        d2.rounded_rectangle([X2 - 0.026 * c.S, Y2 - 0.055 * c.S,
-                              X2 + 0.026 * c.S, Y2 + 0.030 * c.S], radius=0.026 * c.S,
-                             fill=(206, 154, 110), outline=INK, width=int(LW * c.S * 1.6))
+    # কার্ডের কিনারায় সরু আভা
+    p.line([rot(-1, 1), rot(1, 1)], (206, 200, 190), w=c.S * 0.006)
     vignette(im, 70)
     return im
 
@@ -619,7 +609,14 @@ def sc_phone(c, u, glow=1.0):
     # নোটিফিকেশন কার্ড
     p.rrect(0.17, 0.40, 0.83, 0.66, 0.03, (44, 52, 74), lw=False)
     p.ell(0.26, 0.53, 0.045, 0.045, (86, 130, 96), lw=False)
-    c.text(0.32, 0.49, "মামা ❤️", 30, CREAM, anchor="lm")
+    c.text(0.32, 0.49, "মামা", 30, CREAM, anchor="lm")
+    hx4, hy4 = c.px(0.475, 0.487)
+    rr4 = 0.016 * c.S
+    d2h = c.d
+    d2h.ellipse([hx4 - rr4 * 1.5, hy4 - rr4, hx4 - rr4 * 0.1, hy4 + rr4 * 0.2], fill=(210, 60, 66))
+    d2h.ellipse([hx4 - rr4 * 0.9, hy4 - rr4, hx4 + rr4 * 0.5, hy4 + rr4 * 0.2], fill=(210, 60, 66))
+    d2h.polygon([(hx4 - rr4 * 1.5, hy4 + rr4 * 0.1), (hx4 + rr4 * 0.5, hy4 + rr4 * 0.1),
+                 (hx4 - rr4 * 0.5, hy4 + rr4 * 1.7)], fill=(210, 60, 66))
     c.text(0.32, 0.585, "কল করছে…", 22, (150, 160, 176), anchor="lm")
     # নাম্বার
     c.text(0.50, 0.86, "০১৭ xx xx xx ৪২", 34, (196, 202, 214), anchor="mm")

@@ -40,7 +40,7 @@ VO = {
     "n2": ["আমার বাবা ছিলেন সৎ হিসাবরক্ষক।",
            "এক রাতে তাঁর টেবিলে একটা ফাইল রাখা হলো।",
            "সকালে তিনি পুলিশের হাতে।"],
-    "n3": ["জেলের দরজা বন্ধ হওয়ার আগে তিনি শুধু বলেছিলেন —",
+    "n3": ["জেলের দরজা বন্ধ হওয়ার আগে তিনি শুধু বলেছিলেন,",
            "“ছেলে, সত্যিটা একদিন বের করে আনবি।”",
            "আট বছর হয়ে গেল, আমি আজও সেই দরজাটা দেখি।"],
     "n4": ["তাই আমি নতুন নাম নিলাম — কবির হোসেন।",
@@ -49,7 +49,7 @@ VO = {
            "কিন্তু আমি ওর ফাইলে ঢুকেছি — একটা একটা করে।"],
     "n6": ["“কবির, তুই খাঁটি লোক। এই সইটা করে দে।”"],
     "n7": ["সেই রাতেই ফাইলটা খুললাম। সইটা নকল করা।",
-           "আর নিচে একটা চিরকুট —",
+           "আর নিচে একটা চিরকুট,",
            "“কাজ শেষ। টাকা পাঠিয়ে দিও। — মামা।”"],
     "n8": ["“কবির না… আরিফ?”"],
     "n9": ["আমি ভেবেছিলাম, আমি ওকে ধরতে এসেছি।",
@@ -272,7 +272,7 @@ def build_timeline():
         S("wind", 4.0, d_wind, (1.04, 1.12, 0.5, 0.5, 0.98, 0.90), xf=0.0),
         S("mirror", 8.5, d_mirror, (1.16, 1.30, 0.5, 0.5, 0.86, 0.72), "n1", 0.6),
         S("boss", 4.0, d_boss, (1.10, 1.24, 0.34, 0.36, 0.88, 0.76)),
-        S("tv", 8.0, d_tv, (1.22, 1.36, 0.44, 0.44, 0.78, 0.70), "n2", 0.5),
+        S("tv", 8.3, d_tv, (1.22, 1.36, 0.44, 0.44, 0.78, 0.70), "n2", 0.5),
         S("arrest", 4.0, d_arrest, (1.06, 1.20, 0.5, 0.5, 0.98, 0.85)),
         S("jail", 10.5, d_jail, (1.02, 1.18, 0.5, 0.5, 0.98, 0.86), "n3", 0.5),
         S("crowd", 3.5, d_crowd, (1.00, 1.12, 0.5, 0.5, 0.98, 0.90)),
@@ -280,17 +280,17 @@ def build_timeline():
         S("idcard", 4.0, d_idcard, (1.28, 1.44, 0.5, 0.5, 1.00, 0.94)),
         S("office", 8.0, d_office, (1.02, 1.16, 0.5, 0.5, 0.98, 0.80), "n5", 0.5),
         S("sikdar1", 5.0, d_sikdar1, (1.10, 1.34, 0.5, 0.46, 0.90, 0.62), "n6", 0.4),
-        S("dash", 3.5, d_dash, (1.20, 1.42, 0.5, 0.5, 0.78, 0.66)),
+        S("dash", 3.5, d_dash, (1.18, 1.34, 0.5, 0.5, 1.18, 1.10)),
         S("file", 9.5, d_file, (1.00, 1.12, 0.5, 0.40, 0.98, 0.72), "n7", 0.5),
         S("note", 4.0, d_note, (1.24, 1.52, 0.5, 0.5, 0.74, 0.60)),
         S("phone", 4.0, d_phone, (1.10, 1.22, 0.5, 0.5, 0.80, 0.74)),
         S("back", 5.0, d_back, (1.04, 1.20, 0.5, 0.5, 0.98, 0.80), "n8", 1.0),
         S("silence", 2.5, d_silence, (1.06, 1.30, 0.5, 0.5, 0.92, 0.82), xf=0.25),
-        S("reveal", 7.5, d_reveal, (1.14, 1.40, 0.5, 0.5, 0.86, 0.74), "n9", 0.6),
-        S("black", 3.0, d_black, (1.0, 1.06, 0.5, 0.5, 0.98, 0.98), xf=0.5),
+        S("reveal", 8.7, d_reveal, (1.14, 1.40, 0.5, 0.5, 0.86, 0.74), "n9", 0.6),
+        S("black", 1.8, d_black, (1.0, 1.06, 0.5, 0.5, 0.98, 0.98), xf=0.5),
         S("title", 4.0, d_title, (1.0, 1.0, 0.5, 0.5, 0.98, 0.98), xf=0.6),
         S("next", 4.0, d_next, (1.0, 1.04, 0.5, 0.5, 0.98, 0.98), xf=0.4),
-        S("end", 6.0, d_end, (1.0, 1.0, 0.5, 0.5, 0.98, 0.98), xf=0.8),
+        S("end", 5.7, d_end, (1.0, 1.0, 0.5, 0.5, 0.98, 0.98), xf=0.8),
     ]
     return T
 
@@ -299,7 +299,7 @@ def build_timeline():
 _SUB_CACHE = {}
 
 
-def sub_img(text, size=44, maxw=940):
+def sub_img(text, size=42, maxw=980):
     key = (text, size)
     if key in _SUB_CACHE:
         return _SUB_CACHE[key]
@@ -326,20 +326,24 @@ def sub_img(text, size=44, maxw=940):
     return out
 
 
-def sub_times(scene, t_local):
-    """VO-র ভেতরে চাংকগুলো ছড়ানো — দৈর্ঘ্যের অনুপাতে।"""
+def sub_plan(scene):
+    """VO-র ভেতরে চাংকগুলোর সময় — দৈর্ঘ্যের অনুপাতে।"""
     if not scene.vo or not scene.subs:
-        return None
+        return []
     dur = vo_len(scene.vo)
-    t0 = scene.vo_at
-    chunks = scene.subs
-    total = sum(len(c) for c in chunks) or 1
-    t = t0
-    for c in chunks:
-        d = max(0.9, dur * len(c) / total)
-        if t0 - 0.05 <= t_local < t0 + dur + 0.25 and t_local < t + d + 0.1:
-            return c
+    total = sum(len(c) for c in scene.subs) or 1
+    plan, t = [], scene.vo_at
+    for c in scene.subs:
+        d = max(0.85, dur * len(c) / total)
+        plan.append((t, t + d, c))
         t += d
+    return plan
+
+
+def sub_times(scene, t_local):
+    for a, b, c in sub_plan(scene):
+        if a - 0.04 <= t_local < b + 0.10:
+            return c
     return None
 
 
@@ -491,6 +495,8 @@ def main():
     prev = None
     if "--preview" in sys.argv:
         secs = float(sys.argv[sys.argv.index("--preview") + 1])
+        seek = float(sys.argv[sys.argv.index("--seek") + 1]) if "--seek" in sys.argv else 0.0
+        i0 = int(seek * FPS)
         nfr = int(secs * FPS)
         prev = os.path.join(BUILD, "preview-1080x1920.mp4")
         cmd = [SM.ffmpeg(), "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -498,7 +504,7 @@ def main():
                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                "-pix_fmt", "yuv420p", prev]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-        for i in range(nfr):
+        for i in range(i0, i0 + nfr):
             proc.stdin.write(frame(i, T).tobytes())
             if i % 60 == 0:
                 print("  ", i, "/", nfr, flush=True)
@@ -506,8 +512,10 @@ def main():
         proc.wait()
         aud = build_audio(T, os.path.join(BUILD, "mix_preview.wav"))
         pv2 = prev.replace(".mp4", "-snd.mp4")
-        subprocess.run([SM.ffmpeg(), "-y", "-v", "error", "-i", prev, "-i", aud,
-                        "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", str(secs),
+        subprocess.run([SM.ffmpeg(), "-y", "-v", "error",
+                        "-i", prev,
+                        "-ss", str(seek), "-t", str(secs), "-i", aud,
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
                         "-movflags", "+faststart", pv2], check=True)
         print("→", pv2)
         return
