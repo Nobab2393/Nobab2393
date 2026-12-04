@@ -27,16 +27,16 @@ CREAM = (250, 247, 238)
 
 # ------------------------------------------------------------------ মাপ (একক = শরীরের উচ্চতা)
 B = dict(
-    headw=0.190,          # মাথার প্রস্থ (উচ্চতা ≈ ×1.07)
+    headw=0.196,          # মাথার প্রস্থ (উচ্চতা ≈ ×1.07)
     headh=0.200,
     neck=0.238,           # গলার পিন (কলার)
     chin=0.170,           # চিবুক
     sh=0.250,             # কাঁধের রেখা
     waist=0.385,
     hip=0.468,
-    hw=0.113,             # কাঁধের অর্ধ-প্রস্থ
-    waistw=0.104,
-    hipw=0.112,
+    hw=0.114,             # কাঁধের অর্ধ-প্রস্থ
+    waistw=0.099,
+    hipw=0.109,
     upper=0.170, fore=0.150, hand=0.056,
     thigh=0.232, shin=0.232, foot=0.052,
     armw=0.048, forw=0.042, handw=0.056,
@@ -101,10 +101,52 @@ def fk(pose):
 
 
 # ------------------------------------------------------------------ আঁকা
-def _pin(pen, xy, r=None, col=(168, 132, 100)):
-    r = r or B["pin"]
-    pen.ell(xy[0], xy[1], r, r, col)
-    pen.ell(xy[0], xy[1], r * 0.34, r * 0.34, (244, 236, 222), lw=False)
+def _pin(pen, xy, r=None, col=(150, 118, 92)):
+    """ছোট, নরম জয়েন্ট-বিন্দু — বড় বোল্ট নয়।"""
+    r = r or B["pin"] * 0.55
+    pen.ell(xy[0], xy[1], r, r, col, lw=False)
+    pen.ell(xy[0], xy[1], r * 0.46, r * 0.46, mix(col, (255, 250, 240), 0.45), lw=False)
+
+
+def taper(pen, a, b, wa, wb, col, lw=False):
+    """a→b সরু-চওড়া নল (wa at a, wb at b) — গোল মাথা, নরম কিনারা।"""
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    L = math.hypot(dx, dy) or 1e-6
+    th = math.atan2(dy, dx)
+    ra, rb = wa / 2.0, wb / 2.0
+    pts = []
+    for k in range(9):
+        ang = th + math.pi / 2 + math.pi * k / 8
+        pts.append((ax + ra * math.cos(ang), ay + ra * math.sin(ang)))
+    for k in range(9):
+        ang = th - math.pi / 2 + math.pi * k / 8
+        pts.append((bx + rb * math.cos(ang), by + rb * math.sin(ang)))
+    pen.poly(pts, col, lw=lw)
+
+
+def limb_chain(pen, segs, balls=(), ink=0.0034):
+    """একটা হাত/পা — আগে সব কালি, পরে সব রঙ, মাঝে জয়েন্টের গোল;
+    তাই জয়েন্টে রেখা কেটে যায় না, নলটা একটানা নরম লাগে।"""
+    for a, b, wa, wb, c in segs:
+        taper(pen, a, b, wa + 2 * ink, wb + 2 * ink, INK)
+    for p, r, c in balls:
+        pen.ell(p[0], p[1], r + ink, r + ink, INK, lw=False)
+    for a, b, wa, wb, c in segs:
+        taper(pen, a, b, wa, wb, c)
+    for p, r, c in balls:
+        pen.ell(p[0], p[1], r, r, c, lw=False)
+
+
+def crease(pen, p, a, b, w, col, k=0.42):
+    """জয়েন্টে খুব হালকা ভাঁজ-রেখা — বোঝা যায়, কিন্তু পিনের মতো লাগে না।"""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / L, dx / L
+    r = w * k
+    pen.line([(p[0] - nx * r, p[1] - ny * r), (p[0] + nx * r, p[1] + ny * r)],
+             mix(col, INK, 0.30), w=max(2, int(pen.s(0.0030))))
 
 
 def _torso(pen, J, sp, vw=1.0, view="front"):
@@ -135,8 +177,20 @@ def _torso(pen, J, sp, vw=1.0, view="front"):
     for i in range(7):
         a = math.pi * i / 6
         top.append((sh[0] - math.cos(a) * B["hw"] * vw, sh[1] - math.sin(a) * 0.020))
-    body = ptsL + ptsR[::-1] + top[::-1]
+    # নিচের কিনারা গোল — torso আর প্যান্টের মাঝে নরম
+    bot = []
+    for i in range(9):
+        u = -1.0 + 2.0 * i / 8
+        cx = hips[0] + math.sin(up) * 0.004
+        cy = hips[1] - 0.006 - (1 - u * u) * 0.014
+        bot.append((cx + u * B["hipw"] * vw * 0.995 * perp[0],
+                    cy + u * B["hipw"] * vw * 0.995 * perp[1] * 0.30))
+    body = ptsL + bot + ptsR[::-1] + top[::-1]
     pen.poly(body, sp["jacket"])
+    # হেমের হালকা ছায়া
+    pen.poly([(bot[0][0] + 0.004, bot[0][1] - 0.020),
+              (bot[-1][0] - 0.004, bot[-1][1] - 0.020),
+              bot[-1], bot[0]], mix(sp["jacket"], INK, 0.10), lw=False)
 
     # ---- sash (কাঁধ থেকে উল্টো কোমর)
     if view == "back":
@@ -144,10 +198,14 @@ def _torso(pen, J, sp, vw=1.0, view="front"):
                  mix(sp["jacket"], INK, 0.12), w=pen.s(0.004))
         return
     if sp.get("sash"):
-        w0 = B["hw"] * 0.92
-        a0 = (sh[0] - w0 * 0.42, sh[1] + 0.026)
-        a1 = (hips[0] + B["hipw"] * 0.42, B["hip"] - 0.048)
-        bw = 0.034
+        def frame(u, t):          # torso-র নিজের ফ্রেমে (u = বাঁ-ডান, t = ওপর-নিচ)
+            w = B["hw"] + (B["hipw"] - B["hw"]) * t ** 1.6
+            cx = sh[0] + math.sin(up) * t * (B["hip"] - B["sh"])
+            cy = sh[1] + math.cos(up) * t * (B["hip"] - B["sh"])
+            return (cx + u * w * perp[0], cy + u * w * perp[1] * 0.30)
+        a0 = frame(-0.40, 0.06)
+        a1 = frame(0.34, 0.80)
+        bw = 0.028
         dx, dy = a1[0] - a0[0], a1[1] - a0[1]
         L = math.hypot(dx, dy) or 1.0
         nx, ny = -dy / L * bw, dx / L * bw
@@ -246,37 +304,57 @@ def draw(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0, smile=0.35
         d.ellipse([gx - 0.20 * W, gy - 0.030 * W, gx + 0.20 * W, gy + 0.022 * W],
                   fill=(228, 216, 198, 255))
 
-    pen.rrect(J["hipC"][0] - B["hipw"] * 0.99, J["hipC"][1] - 0.040,
-              J["hipC"][0] + B["hipw"] * 0.99, J["hipC"][1] + 0.026, 0.016,
+    pen.rrect(J["hipC"][0] - B["hipw"] * 0.93, J["hipC"][1] - 0.034,
+              J["hipC"][0] + B["hipw"] * 0.93, J["hipC"][1] + 0.030, 0.018,
               sp["trouser"])
 
-    # ---- পেছনের পা ও হাত (একটু গাঢ় = গভীরতা)
-    _limb(pen, J["hipR"], J["kneeR"], B["legw"], sp["trouser"], 0.16)
-    _limb(pen, J["kneeR"], J["ankR"], B["shinw"], sp["trouser"], 0.16)
-    _limb(pen, J["ankR"], J["toeR"], B["footw"], sp["shoe"], 0.16)
-    _limb(pen, _off(J["shR"], J["elbR"], 0.012), J["elbR"], B["armw"],
-          sleeve_col(sp), 0.16)
-    _limb(pen, J["elbR"], J["wrR"], B["forw"], sleeve_col(sp), 0.16)
-    _limb(pen, J["wrR"], J["handR"], B["handw"] * 0.82, mix(sp["skin"], INK, 0.16))
+    # ---- পা ও হাত: একটানা নল + গোল জয়েন্ট
+    def leg(side, shade):
+        tr = mix(sp["trouser"], INK, shade) if shade else sp["trouser"]
+        sh_co = mix(sp["shoe"], INK, shade) if shade else sp["shoe"]
+        segs = [(J["hip" + side], J["knee" + side], B["legw"] * 1.04, B["legw"] * 0.92, tr),
+                (J["knee" + side], J["ank" + side], B["shinw"] * 1.06, B["shinw"] * 0.78, tr)]
+        balls = [(J["knee" + side], B["shinw"] * 0.62, tr)]
+        limb_chain(pen, segs, balls)
+        # জুতা
+        taper(pen, J["ank" + side], J["toe" + side], B["footw"] + 0.0068,
+              B["footw"] * 0.84 + 0.0068, INK)
+        taper(pen, J["ank" + side], J["toe" + side], B["footw"], B["footw"] * 0.84, sh_co)
+        crease(pen, J["knee" + side], J["hip" + side], J["ank" + side],
+               B["shinw"], tr, 0.50)
+
+    def arm(side, shade):
+        sl = sleeve_col(sp)
+        sk = sp["skin"]
+        if shade:
+            sl, sk = mix(sl, INK, shade), mix(sk, INK, shade)
+        cu = mix(sp["cuff"], INK, shade) if shade else sp["cuff"]
+        cuff_a = _off(J["wr" + side], J["elb" + side], 0.016)
+        segs = [(_off(J["sh" + side], J["elb" + side], 0.010), J["elb" + side],
+                 B["armw"] * 1.12, B["armw"] * 0.96, sl),
+                (J["elb" + side], J["wr" + side], B["forw"] * 1.06, B["forw"] * 0.86, sl)]
+        balls = [(J["elb" + side], B["forw"] * 0.60, sl)]
+        limb_chain(pen, segs, balls)
+        limb_chain(pen, [(cuff_a, J["wr" + side], B["forw"] * 0.92, B["forw"] * 0.90, cu)])
+        limb_chain(pen, [(J["wr" + side], J["hand" + side],
+                          B["handw"] * 0.86, B["handw"] * 0.66, sk)],
+                   [(J["wr" + side], B["handw"] * 0.40, sk)])
+        crease(pen, J["elb" + side], J["sh" + side], J["wr" + side], B["forw"], sl, 0.46)
+
+    leg("R", 0.16)
+    arm("R", 0.16)
 
     # ---- torso
     _torso(pen, J, sp, vw, view)
 
-    # ---- সামনের পা ও হাত
-    _limb(pen, J["hipL"], J["kneeL"], B["legw"], sp["trouser"])
-    _limb(pen, J["kneeL"], J["ankL"], B["shinw"], sp["trouser"])
-    _limb(pen, J["ankL"], J["toeL"], B["footw"], sp["shoe"])
-    _limb(pen, _off(J["shL"], J["elbL"], 0.012), J["elbL"], B["armw"], sleeve_col(sp))
-    _limb(pen, J["elbL"], J["wrL"], B["forw"], sleeve_col(sp))
-    _limb(pen, J["wrL"], J["handL"], B["handw"] * 0.82, sp["skin"])
+    leg("L", 0.0)
+    arm("L", 0.0)
 
-    for w_ in (J["wrL"], J["wrR"]):
-        pen.ell(w_[0], w_[1], B["forw"] * 0.52, B["forw"] * 0.52, sp["cuff"])
 
-    # ---- গলার নল (কলার থেকে চিবুক পর্যন্ত)
+    # ---- গলার নল (কলার থেকে চিবুক পর্যন্ত) — নিচে মোটা, ওপরে সরু
     nk = J["neck"]
-    _limb(pen, (nk[0], nk[1] + 0.010), (J["chin"][0], J["chin"][1] + 0.014),
-          0.052, sp["skin"])
+    limb_chain(pen, [((nk[0], nk[1] + 0.012), (J["chin"][0], J["chin"][1] + 0.016),
+                      0.060, 0.048, sp["skin"])])
 
     # ---- মাথা
     if view == "back":
@@ -287,14 +365,10 @@ def draw(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0, smile=0.35
     else:
         _head(im, pen, name, J, blink, look, mouth, smile, view)
 
-    # ---- জয়েন্টের পিন (সব কিছুর ওপরে)
-    for k in ("hipL", "hipR", "kneeL", "kneeR"):
-        _pin(pen, J[k], B["pin"] * 1.12)
-    for k in ("shL", "shR"):
-        _pin(pen, J[k], B["pin"] * 1.05)
-    for k in ("elbL", "elbR", "wrL", "wrR", "ankL", "ankR"):
-        _pin(pen, J[k], B["pin"] * 0.86)
-    _pin(pen, J["neck"], B["pin"] * 0.92)
+    # ---- জয়েন্টের ছোট বিন্দু (নরম, চোখে লাগে না)
+    for k in ("hipL", "hipR", "kneeL", "kneeR", "elbL", "elbR", "ankL", "ankR"):
+        _pin(pen, J[k])
+    _pin(pen, J["neck"], 0.0060)
 
     if skeleton:
         bones = [("neck", "hipC"), ("shL", "shR"), ("shL", "elbL"), ("elbL", "wrL"),
