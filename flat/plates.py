@@ -246,7 +246,7 @@ def sc_office(c, u, sikdar_mouth=0.0, arif_mouth=0.0, pat=0.0, blink_s=0.0,
     p.poly([(0.075, 1.29), (0.265, 1.265), (0.275, 1.31), (0.085, 1.335)],
            (210, 206, 194), lw=False)
     p.rrect(0.38, 1.235, 0.46, 1.30, 0.004, (60, 62, 74))          # ফাইল-স্ট্যান্ড
-    p.poly([(0.63, 1.20), (0.84, 1.175), (0.85, 1.30), (0.64, 1.325)], CREAM)
+    p.poly([(0.05, 1.235), (0.30, 1.205), (0.31, 1.30), (0.06, 1.33)], (236, 232, 222), lw=False)
     # আরিফ — ডেস্কের সামনে, পাশে
     fig_a = figure("arif", int(1.00 * c.S), dict(armL=10, armR=10, elbowL=8, elbowR=8,
                                                  legL=3, legR=3),
@@ -380,11 +380,16 @@ def sc_crowd(c, u, mouth=0.0, blink=0.0, look=(0, 0)):
         p.ell(x, 1.60 - hh, 0.075, 0.086, col, lw=False)
         p.poly([(x - 0.085, 1.60 - hh + 0.07), (x + 0.085, 1.60 - hh + 0.07),
                 (x + 0.115, 1.968), (x - 0.115, 1.968)], col, lw=False)
+    # সামনের ভিড় (ফ্রেমে কাটা)
+    for x, hh in ((0.02, 1.72), (0.97, 1.80)):
+        p.ell(x, 1.62 - hh, 0.085, 0.095, (20, 24, 36), lw=False)
+        p.poly([(x - 0.095, 1.62 - hh + 0.08), (x + 0.095, 1.62 - hh + 0.08),
+                (x + 0.13, 1.968), (x - 0.13, 1.968)], (20, 24, 36), lw=False)
     # কিশোর আরিফ
     fig = figure("young", int(1.50 * c.S), dict(armL=9, armR=9, elbowL=6, elbowR=6,
                                                 legL=3, legR=3),
                  blink=blink, look=look, mouth=mouth, smile=0.12)
-    c.put(fig, 0.50, 2.12)
+    c.put(fig, 0.47, 2.12)
     vignette(im, 80)
     return im
 
@@ -400,7 +405,7 @@ def sc_news_arrest(c, u, mouth=0.0, blink=0.0):
     # ফ্ল্যাশ/ক্যামেরার ঝলক
     p.poly([(0.08, 0.22), (0.55, 0.22), (0.30, 1.44), (0.08, 1.44)], (58, 86, 92), lw=False)
     # বাবা মাঝখানে
-    hb = 0.95
+    hb = 1.02
     fig = figure("baba", int(hb * c.S), dict(armL=18, armR=18, elbowL=26, elbowR=26,
                                              legL=3, legR=3),
                  blink=blink, look=(0, 0.1), mouth=mouth, smile=0.0)
@@ -500,13 +505,15 @@ def sc_idcard(c, u, name="কবির হোসেন", role="ড্রাই�
 
 def sc_dash_rec(c, u, led=0.0):
     """ড্যাশবোর্ডের নিচে লুকোনো রেকর্ডার — লাল আলো।"""
-    im = c.new((16, 18, 24))
+    im = c.new((22, 25, 33))
     p = ST.Pen(c.d, 1.0, c.S, c.off)
-    # ড্যাশবোর্ডের নিচের ছায়া
-    p.poly([(0, 0), (1, 0), (1, 0.30), (0, 0.38)], (30, 32, 42), lw=False)
-    p.poly([(0, 0.38), (1, 0.30), (1, 0.40), (0, 0.48)], (44, 46, 58), lw=False)
-    p.poly([(0, 0.90), (1.0, 0.84), (1.0, 1.968), (0, 1.968)], (40, 42, 54))
-    p.poly([(0, 0.90), (1.0, 0.84), (1.0, 0.96), (0, 1.02)], (56, 58, 72), lw=False)
+    # ড্যাশবোর্ড
+    p.poly([(0, 0), (1, 0), (1, 0.30), (0, 0.38)], (40, 43, 55), lw=False)
+    p.poly([(0, 0.38), (1, 0.30), (1, 0.40), (0, 0.48)], (58, 61, 76), lw=False)
+    p.poly([(0, 0.90), (1.0, 0.84), (1.0, 1.968), (0, 1.968)], (52, 55, 70))
+    p.poly([(0, 0.90), (1.0, 0.84), (1.0, 0.96), (0, 1.02)], (74, 77, 94), lw=False)
+    # স্টিয়ারিং কলামের ছায়া
+    p.poly([(0.06, 0.0), (0.24, 0.0), (0.34, 1.968), (0.10, 1.968)], (34, 37, 48), lw=False)
     # রেকর্ডার (বড়, কাছের)
     p.rrect(0.26, 1.14, 0.74, 1.56, 0.018, (50, 52, 64))
     p.rrect(0.285, 1.17, 0.715, 1.52, 0.012, (30, 32, 40), lw=False)
@@ -619,7 +626,7 @@ def sc_phone(c, u, glow=1.0):
                  (hx4 - rr4 * 0.5, hy4 + rr4 * 1.7)], fill=(210, 60, 66))
     c.text(0.32, 0.585, "কল করছে…", 22, (150, 160, 176), anchor="lm")
     # নাম্বার
-    c.text(0.50, 0.86, "০১৭ xx xx xx ৪২", 34, (196, 202, 214), anchor="mm")
+    c.text(0.50, 0.86, "০১৭ • •• ••• ৪২", 34, (196, 202, 214), anchor="mm")
     # কল/কাটা বোতাম
     d2 = ST.ImageDraw.Draw(im)
     gx, gy = c.px(0.50, 1.26)
@@ -650,12 +657,12 @@ def sc_car_back(c, u, sikdar_mouth=0.0, blink=0.0, look=(0, 0), smile=0.4,
     # সিটের পেছন
     p.poly([(0.0, 1.10), (1.0, 1.02), (1.0, 1.968), (0.0, 1.968)], (44, 38, 44), lw=False)
     # সিকদার (কোমর থেকে ওপরে, সিটে বসা)
-    fig = figure("sikdar", int(1.55 * c.S), dict(armL=16, armR=16, elbowL=24, elbowR=24,
+    fig = figure("sikdar", int(1.78 * c.S), dict(armL=16, armR=16, elbowL=24, elbowR=24,
                                                  legL=2, legR=2),
                  blink=blink, look=look, mouth=sikdar_mouth, smile=smile)
-    c.put(fig, 0.58, 2.30)
+    c.put(fig, 0.62, 2.45)
     # সামনে আরিফের কাঁধ ও মাথা (বাঁ দিকে, কাটা)
-    fig2 = figure("arif", int(2.60 * c.S), dict(armL=22, armR=22, elbowL=30, elbowR=30,
+    fig2 = figure("arif", int(2.25 * c.S), dict(armL=22, armR=22, elbowL=30, elbowR=30,
                                                 legL=2, legR=2),
                   blink=arif_blink, look=look_a, mouth=arif_mouth, smile=0.0)
     r_, g_, b_, a_ = fig2.split()
@@ -663,7 +670,7 @@ def sc_car_back(c, u, sikdar_mouth=0.0, blink=0.0, look=(0, 0), smile=0.4,
     fig2 = ST.Image.merge("RGBA", (r_.point(lambda v: int(v * k)),
                                    g_.point(lambda v: int(v * k)),
                                    b_.point(lambda v: int(v * k)), a_))
-    c.put(fig2, 0.04, 3.60)
+    c.put(fig2, 0.02, 3.30)
     # সামনের আলো (হেডল্যাম্প)
     if light > 0:
         lay = ST.Image.new("RGBA", im.size, (0, 0, 0, 0))

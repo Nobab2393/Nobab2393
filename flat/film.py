@@ -35,27 +35,27 @@ GREY = (196, 192, 186)
 
 # --------------------------------------------------------------- ভয়েস ওভার
 VO = {
-    "n1": ["প্রতিদিন সকাল আটটায় আমি আয়নার সামনে দাঁড়াই।",
+    "k1": ["প্রতিদিন সকাল আটটায় আমি আয়নার সামনে দাঁড়াই।",
            "আর প্রতিবার মনে হয় — এই মুখটা আমার নয়।"],
-    "n2": ["আমার বাবা ছিলেন সৎ হিসাবরক্ষক।",
+    "k2": ["আমার বাবা ছিলেন সৎ হিসাবরক্ষক।",
            "এক রাতে তাঁর টেবিলে একটা ফাইল রাখা হলো।",
            "সকালে তিনি পুলিশের হাতে।"],
-    "n3": ["জেলের দরজা বন্ধ হওয়ার আগে তিনি শুধু বলেছিলেন,",
+    "k3": ["জেলের দরজা বন্ধ হওয়ার আগে তিনি শুধু বলেছিলেন,",
            "“ছেলে, সত্যিটা একদিন বের করে আনবি।”",
            "আট বছর হয়ে গেল, আমি আজও সেই দরজাটা দেখি।"],
-    "n4": ["তাই আমি নতুন নাম নিলাম — কবির হোসেন।",
+    "k4": ["তাই আমি নতুন নাম নিলাম — কবির হোসেন।",
            "নতুন মুখ, নতুন কণ্ঠ, আর একটা ছোট্ট রেকর্ডার।"],
-    "n5": ["ও আমাকে শুধু ড্রাইভার ভাবে।",
+    "k5": ["ও আমাকে শুধু ড্রাইভার ভাবে।",
            "কিন্তু আমি ওর ফাইলে ঢুকেছি — একটা একটা করে।"],
-    "n6": ["“কবির, তুই খাঁটি লোক। এই সইটা করে দে।”"],
-    "n7": ["সেই রাতেই ফাইলটা খুললাম। সইটা নকল করা।",
+    "k6": ["“কবির, তুই খাঁটি লোক। এই সইটা করে দে।”"],
+    "k7": ["সেই রাতেই ফাইলটা খুললাম। সইটা নকল করা।",
            "আর নিচে একটা চিরকুট,",
            "“কাজ শেষ। টাকা পাঠিয়ে দিও। — মামা।”"],
-    "n8": ["“কবির না… আরিফ?”"],
-    "n9": ["আমি ভেবেছিলাম, আমি ওকে ধরতে এসেছি।",
+    "k8": ["“কবির না… আরিফ?”"],
+    "k9": ["আমি ভেবেছিলাম, আমি ওকে ধরতে এসেছি।",
            "কিন্তু ও আমার পেছনের সিটে বসে হাসছিল।"],
 }
-FALLBACK = dict(n1=5.8, n2=6.9, n3=8.6, n4=5.8, n5=6.0, n6=4.2, n7=8.2, n8=3.2, n9=6.5)
+FALLBACK = dict(k1=7.3, k2=8.8, k3=12.5, k4=7.6, k5=5.5, k6=4.0, k7=9.1, k8=1.5, k9=5.8)
 
 
 def voice_path(k):
@@ -150,7 +150,7 @@ def d_wind(c, u, st):
 
 
 def d_mirror(c, u, st):
-    m = mouth_at("n1", u * st["dur"] - st["vo_at"])
+    m = mouth_at("k1", u * st["dur"] - st["vo_at"])
     return PL.sc_mirror(c, u, mouth=m, blink=blink_at(st["t"], 0.7),
                         look=idle_look(st["t"], 1.3), smile=0.26,
                         nod=0.10 * math.sin(st["t"] * 1.4))
@@ -166,7 +166,7 @@ def d_boss(c, u, st):
 
 
 def d_tv(c, u, st):
-    m = mouth_at("n2", u * st["dur"] - st["vo_at"])
+    m = mouth_at("k2", u * st["dur"] - st["vo_at"])
     return PL.sc_tv(c, u, static=0.5, mouth=0.55 + 0.3 * math.sin(st["t"] * 7),
                     blink=blink_at(st["t"], 2.1, 4.0))
 
@@ -177,7 +177,7 @@ def d_arrest(c, u, st):
 
 
 def d_jail(c, u, st):
-    m = mouth_at("n3", u * st["dur"] - st["vo_at"])
+    m = mouth_at("k3", u * st["dur"] - st["vo_at"])
     return PL.sc_jail(c, u, mouth=m, blink=blink_at(st["t"], 0.4, 3.8),
                       look=(0.15, 0.05), smile=0.30)
 
@@ -188,7 +188,7 @@ def d_crowd(c, u, st):
 
 
 def d_shave(c, u, st):
-    m = mouth_at("n4", u * st["dur"] - st["vo_at"])
+    m = mouth_at("k4", u * st["dur"] - st["vo_at"])
     return PL.sc_shave(c, u, mouth=m, blink=blink_at(st["t"], 0.9),
                        look=(0.2, -0.1), smile=0.15,
                        nod=0.12 * math.sin(st["t"] * 1.2), foam=1.0)
@@ -199,7 +199,7 @@ def d_idcard(c, u, st):
 
 
 def d_office(c, u, st):
-    m = mouth_at("n5", u * st["dur"] - st["vo_at"])
+    m = mouth_at("k5", u * st["dur"] - st["vo_at"])
     return PL.sc_office(c, u, arif_mouth=m, blink_a=blink_at(st["t"], 0.5),
                         blink_s=blink_at(st["t"], 2.4, 4.2), pat=0.0,
                         look_a=(-0.35, 0.15), look_s=(0.25, 0.0), smile_s=0.45,
@@ -207,7 +207,7 @@ def d_office(c, u, st):
 
 
 def d_sikdar1(c, u, st):
-    m = mouth_at("n6", u * st["dur"] - st["vo_at"])
+    m = mouth_at("k6", u * st["dur"] - st["vo_at"])
     return PL.sc_office(c, u, sikdar_mouth=m, blink_s=blink_at(st["t"], 0.8),
                         smile_s=0.60, look_s=(-0.3, 0.1), pat=1.0,
                         arif_mouth=0.0, blink_a=blink_at(st["t"], 1.7, 4.0),
@@ -232,7 +232,7 @@ def d_phone(c, u, st):
 
 
 def d_back(c, u, st):
-    m = mouth_at("n8", u * st["dur"] - st["vo_at"])
+    m = mouth_at("k8", u * st["dur"] - st["vo_at"])
     return PL.sc_car_back(c, u, sikdar_mouth=m, blink=blink_at(st["t"], 0.3, 4.6),
                           smile=0.45, look=(0.0, 0.15),
                           arif_mouth=0.0, arif_blink=0.0, look_a=(-0.3, -0.5))
@@ -244,7 +244,7 @@ def d_silence(c, u, st):
 
 
 def d_reveal(c, u, st):
-    m = mouth_at("n9", u * st["dur"] - st["vo_at"])
+    m = mouth_at("k9", u * st["dur"] - st["vo_at"])
     smile = 0.55 + 0.35 * min(1.0, u * 3)
     return PL.sc_mirror_reveal(c, u, mouth=m * 0.5, blink=blink_at(st["t"], 1.4, 4.0),
                                smile=smile, look=(0.05, 0.1))
@@ -269,28 +269,28 @@ def d_end(c, u, st):
 # নাম, দৈর্ঘ্য, আঁকা, ক্যামেরা (z0,z1,fx0,fx1,fy0,fy1), VO
 def build_timeline():
     T = [
-        S("wind", 4.0, d_wind, (1.04, 1.12, 0.5, 0.5, 0.98, 0.90), xf=0.0),
-        S("mirror", 8.5, d_mirror, (1.16, 1.30, 0.5, 0.5, 0.86, 0.72), "n1", 0.6),
-        S("boss", 4.0, d_boss, (1.10, 1.24, 0.34, 0.36, 0.88, 0.76)),
-        S("tv", 8.3, d_tv, (1.22, 1.36, 0.44, 0.44, 0.78, 0.70), "n2", 0.5),
-        S("arrest", 4.0, d_arrest, (1.06, 1.20, 0.5, 0.5, 0.98, 0.85)),
-        S("jail", 10.5, d_jail, (1.02, 1.18, 0.5, 0.5, 0.98, 0.86), "n3", 0.5),
-        S("crowd", 3.5, d_crowd, (1.00, 1.12, 0.5, 0.5, 0.98, 0.90)),
-        S("shave", 7.5, d_shave, (1.06, 1.20, 0.5, 0.50, 0.80, 0.62), "n4", 0.5),
-        S("idcard", 4.0, d_idcard, (1.28, 1.44, 0.5, 0.5, 1.00, 0.94)),
-        S("office", 8.0, d_office, (1.02, 1.16, 0.5, 0.5, 0.98, 0.80), "n5", 0.5),
-        S("sikdar1", 5.0, d_sikdar1, (1.10, 1.34, 0.5, 0.46, 0.90, 0.62), "n6", 0.4),
-        S("dash", 3.5, d_dash, (1.18, 1.34, 0.5, 0.5, 1.18, 1.10)),
-        S("file", 9.5, d_file, (1.00, 1.12, 0.5, 0.40, 0.98, 0.72), "n7", 0.5),
-        S("note", 4.0, d_note, (1.24, 1.52, 0.5, 0.5, 0.74, 0.60)),
-        S("phone", 4.0, d_phone, (1.10, 1.22, 0.5, 0.5, 0.80, 0.74)),
-        S("back", 5.0, d_back, (1.04, 1.20, 0.5, 0.5, 0.98, 0.80), "n8", 1.0),
+        S("wind", 3.2, d_wind, (1.04, 1.12, 0.5, 0.5, 0.98, 0.90), xf=0.0),
+        S("mirror", 8.3, d_mirror, (1.22, 1.34, 0.5, 0.5, 0.82, 0.74), "k1", 0.55),
+        S("boss", 3.2, d_boss, (1.12, 1.26, 0.34, 0.36, 0.86, 0.76), xf=0.3),
+        S("tv", 9.8, d_tv, (1.20, 1.34, 0.44, 0.44, 0.78, 0.70), "k2", 0.55),
+        S("arrest", 3.2, d_arrest, (1.16, 1.30, 0.5, 0.5, 0.96, 0.84)),
+        S("jail", 13.6, d_jail, (1.00, 1.45, 0.5, 0.5, 0.98, 0.72), "k3", 0.55),
+        S("crowd", 3.2, d_crowd, (1.02, 1.14, 0.5, 0.5, 0.98, 0.90)),
+        S("shave", 8.6, d_shave, (1.06, 1.22, 0.5, 0.50, 0.80, 0.62), "k4", 0.55),
+        S("idcard", 3.4, d_idcard, (1.28, 1.44, 0.5, 0.5, 1.00, 0.94)),
+        S("office", 7.2, d_office, (1.04, 1.20, 0.5, 0.5, 0.98, 0.80), "k5", 0.55),
+        S("sikdar1", 4.9, d_sikdar1, (1.12, 1.36, 0.5, 0.46, 0.90, 0.62), "k6", 0.45),
+        S("dash", 3.2, d_dash, (1.18, 1.34, 0.5, 0.5, 1.18, 1.10)),
+        S("file", 10.2, d_file, (1.00, 1.14, 0.5, 0.40, 0.98, 0.78), "k7", 0.55),
+        S("note", 3.4, d_note, (1.24, 1.52, 0.5, 0.5, 0.74, 0.60)),
+        S("phone", 3.4, d_phone, (1.10, 1.22, 0.5, 0.5, 0.80, 0.74)),
+        S("back", 5.0, d_back, (1.06, 1.24, 0.5, 0.5, 0.98, 0.80), "k8", 1.1),
         S("silence", 2.5, d_silence, (1.06, 1.30, 0.5, 0.5, 0.92, 0.82), xf=0.25),
-        S("reveal", 8.7, d_reveal, (1.14, 1.40, 0.5, 0.5, 0.86, 0.74), "n9", 0.6),
+        S("reveal", 8.7, d_reveal, (1.16, 1.45, 0.5, 0.5, 0.86, 0.74), "k9", 0.7),
         S("black", 1.8, d_black, (1.0, 1.06, 0.5, 0.5, 0.98, 0.98), xf=0.5),
         S("title", 4.0, d_title, (1.0, 1.0, 0.5, 0.5, 0.98, 0.98), xf=0.6),
-        S("next", 4.0, d_next, (1.0, 1.04, 0.5, 0.5, 0.98, 0.98), xf=0.4),
-        S("end", 5.7, d_end, (1.0, 1.0, 0.5, 0.5, 0.98, 0.98), xf=0.8),
+        S("next", 4.2, d_next, (1.0, 1.04, 0.5, 0.5, 0.98, 0.98), xf=0.4),
+        S("end", 5.0, d_end, (1.0, 1.0, 0.5, 0.5, 0.98, 0.98), xf=0.8),
     ]
     return T
 
@@ -415,9 +415,8 @@ def build_audio(T, path):
     import random
     total = sum(s.dur for s in T)
     sr = 44100
-    n = int(total * sr) + sr
+    n = int(round(total * sr))
     buf = np.zeros(n, np.float32)
-
 
     # ---- নিচের স্তর: ড্রোন + হৃদস্পন্দন + ঝড়
     tt = np.arange(n) / sr
@@ -448,21 +447,57 @@ def build_audio(T, path):
     sw = 0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * tt)
     buf += (noise * sw * 0.35).astype(np.float32)
 
-    # ---- স্তরটা আলাদা করে নরম ক্লিপ, তারপর ভয়েস
-    dry, buf = buf, np.zeros(n, np.float32)
+    # ---- ভয়েস আলাদা বাফারে, স্তর আলাদা — ভয়েস এলে স্তর নেমে যায়
+    dry = buf.copy()
+    vo = np.zeros(n, np.float32)
     acc = 0.0
     for sc in T:
         if sc.vo:
-            p = voice_path(sc.vo)
-            if p:
-                a, vsr = pcm(p, sr)
+            pv_ = voice_path(sc.vo)
+            if pv_:
+                a, _vsr = pcm(pv_, sr)
                 i0 = int((acc + sc.vo_at) * sr)
                 seg = a[:max(0, n - i0)]
-                buf[i0:i0 + len(seg)] += seg * 0.92
+                vo[i0:i0 + len(seg)] += seg * 0.95
         acc += sc.dur
-    buf += np.tanh(dry * 1.6) * 0.95
+
+    env = np.abs(vo)
+    kk = max(1, int(sr * 0.22))
+    env = np.convolve(env, np.ones(kk, np.float32) / kk, mode="same")
+    ref = float(np.percentile(env[env > 1e-4], 92)) if np.any(env > 1e-4) else 1.0
+    duck = np.clip(env / max(ref, 1e-4), 0, 1)
+    bed = np.tanh(dry * 2.2) * 1.05 * (1.0 - 0.55 * duck)
+
+    # ---- রাইজার (শেষ লাইনের আগে) + বুম (কালোতে কাট ও টাইটেল)
+    acc = 0.0
+    starts = {}
+    for sc in T:
+        starts[sc.name] = acc
+        acc += sc.dur
+    def riser(t0, t1, amp=0.055):
+        i0, i1 = int(t0 * sr), int(t1 * sr)
+        seg_t = tt[i0:i1] - t0
+        L = max(1, i1 - i0)
+        f = 120 + 320 * np.clip(seg_t / max(seg_t[-1], 1e-6), 0, 1) ** 2
+        ph = 2 * np.pi * np.cumsum(f) / sr
+        sw = np.clip(seg_t / max(seg_t[-1], 1e-6), 0, 1) ** 2.2
+        bed[i0:i1] += (amp * sw * (0.6 * np.sin(ph) + 0.4 * np.sin(ph * 1.5))).astype(np.float32)
+    def boom(t0, amp=0.45, dur=1.6):
+        i0 = int(t0 * sr)
+        m = min(n - i0, int(dur * sr))
+        if m <= 0:
+            return
+        seg_t = tt[i0:i0 + m] - t0
+        bed[i0:i0 + m] += (amp * np.exp(-seg_t * 2.6) * np.sin(2 * np.pi * 46 * seg_t)).astype(np.float32)
+    riser(starts.get("silence", 90.0) - 4.4, starts.get("silence", 90.0) + 1.6)
+    boom(starts.get("black", 100.0), 0.40)
+    boom(starts.get("title", 102.0), 0.26, 2.2)
+
+    buf = vo + bed
     peak = float(np.max(np.abs(buf))) or 1.0
-    buf = buf / peak * 0.94
+    if peak > 0.98:
+        buf = buf * (0.96 / peak)
+    buf = np.clip(buf, -1.0, 1.0)
     st = np.stack([buf, buf], axis=1)
     pcm16 = (st * 32767).astype(np.int16)
     with wave.open(path, "wb") as f:
