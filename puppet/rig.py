@@ -28,6 +28,7 @@ CREAM = (250, 247, 238)
 # ------------------------------------------------------------------ মাপ (একক = শরীরের উচ্চতা)
 B = dict(
     headw=0.190,          # মাথার প্রস্থ (উচ্চতা ≈ ×1.07)
+    headh=0.200,
     neck=0.238,           # গলার পিন (কলার)
     chin=0.170,           # চিবুক
     sh=0.250,             # কাঁধের রেখা
@@ -106,7 +107,7 @@ def _pin(pen, xy, r=None, col=(168, 132, 100)):
     pen.ell(xy[0], xy[1], r * 0.34, r * 0.34, (244, 236, 222), lw=False)
 
 
-def _torso(pen, J, sp):
+def _torso(pen, J, sp, vw=1.0, view="front"):
     lx = J["lean"]
     up = math.radians(lx)
     perp = J["perp"]
@@ -119,22 +120,29 @@ def _torso(pen, J, sp):
     for i in range(9):
         t = i / 8.0
         y = B["sh"] + t * (B["hip"] - B["sh"])
-        w = (B["hw"] + (B["hipw"] - B["hw"]) * t ** 1.6)
+        w = (B["hw"] + (B["hipw"] - B["hw"]) * t ** 1.6) * vw
         if t < 0.35:                                  # কোমরে সরু
             w -= (B["hw"] - B["waistw"]) * math.sin(t / 0.35 * math.pi) * 0.55
         cx = sh[0] + math.sin(up) * (y - B["sh"])
         cy = sh[1] + math.cos(up) * (y - B["sh"])
-        ptsL.append((cx - w * perp[0], cy - w * perp[1] * 0.30))
-        ptsR.append((cx + w * perp[0], cy + w * perp[1] * 0.30))
+        wl_, wr_ = w, w
+        if view == "34":                 # ৩∕৪ মোড় — এক পাশ সরু, এক পাশ চওড়া
+            wl_, wr_ = w * 0.86, w * 1.10
+        ptsL.append((cx - wl_ * perp[0], cy - wl_ * perp[1] * 0.30))
+        ptsR.append((cx + wr_ * perp[0], cy + wr_ * perp[1] * 0.30))
     # কাঁধের গোল অংশ
     top = []
     for i in range(7):
         a = math.pi * i / 6
-        top.append((sh[0] - math.cos(a) * B["hw"], sh[1] - math.sin(a) * 0.020))
+        top.append((sh[0] - math.cos(a) * B["hw"] * vw, sh[1] - math.sin(a) * 0.020))
     body = ptsL + ptsR[::-1] + top[::-1]
     pen.poly(body, sp["jacket"])
 
     # ---- sash (কাঁধ থেকে উল্টো কোমর)
+    if view == "back":
+        pen.line([(sh[0], sh[1] + 0.05), (hips[0], hips[1] - 0.02)],
+                 mix(sp["jacket"], INK, 0.12), w=pen.s(0.004))
+        return
     if sp.get("sash"):
         w0 = B["hw"] * 0.92
         a0 = (sh[0] - w0 * 0.42, sh[1] + 0.026)
@@ -169,9 +177,11 @@ def _limb(pen, a, b, w, col, shade=0.0):
     FC._cap(pen, a, b, w, c)
 
 
-def _head(im, pen, name, J, blink, look, mouth, smile):
+def _head(im, pen, name, J, blink, look, mouth, smile, view="front"):
     hw_px = int(B["headw"] * pen.W)
     W = pen.W
+    if view in ("34", "side"):
+        look = (0.95 if view == "side" else 0.62, look[1])
     head = FC.head_png(name, hw_px, blink=blink, look=look, mouth=mouth, smile=smile)
     # চিবুক = ছবির নিচের কিনারা; গলার পিনে বসাই
     hx = J["chin"][0] * W + pen.off[0] - head.width / 2
@@ -185,8 +195,39 @@ def _head(im, pen, name, J, blink, look, mouth, smile):
     im.alpha_composite(head, (int(hx), int(hy)))
 
 
+def head_back(name, hpix):
+    """পেছন থেকে মাথা — চুলে ঢাকা, মুখ নেই।"""
+    sp = dict(FC.CAST[name])
+    W = hpix / (2 * ST.HEAD_RX)
+    S = 3
+    cw, chh = int(W * 1.4 * S), int(W * 1.9 * S)
+    im = Image.new("RGBA", (cw, chh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pen = ST.Pen(d, W, S, off=(cw / 2 - 0.5 * W * S, chh * 0.52 - ST.HEAD_CY * W * S))
+    cx, cy = 0.5, ST.HEAD_CY
+    rx, ry = ST.HEAD_RX, ST.HEAD_RY
+    for sx in (-1, 1):          # কান
+        pen.ell(cx + sx * (rx - 0.020), cy + 0.048, 0.056, 0.072, sp["skin"])
+    pen.poly(ST.head_pts(cx, cy), sp["skin"])
+    if sp.get("hair_style") != "bald":
+        hair = sp["hair"]
+        lim = cy + 0.108
+        sil = ST.head_pts(cx, cy - 0.004, rx + 0.006, ry + 0.006, pts=200)
+        arc = [(x, y) for (x, y) in sil if y <= lim + 0.030 * math.cos(
+            math.pi * (x - cx) / (rx * 1.8))]
+        arc.sort(key=lambda q: q[0])
+        if len(arc) > 4:
+            cap = arc + [(cx + (x - cx) * 1.0, lim + 0.030 * math.cos(
+                math.pi * (x - cx) / (rx * 1.8))) for (x, _y) in reversed(arc)]
+            pen.poly(cap, hair)
+    bb = im.split()[3].getbbox()
+    out = im.crop(bb) if bb else im
+    return out.resize((max(2, out.width // S), max(2, out.height // S)), Image.LANCZOS)
+
+
 def draw(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0, smile=0.35,
-         ground=True, skeleton=False, shadow=True, want_map=False):
+         ground=True, skeleton=False, shadow=True, want_map=False,
+         view="front"):
     """একটা পুতুল — RGBA ছবি ফেরত।"""
     sp = dict(FC.CAST[name])
     J = fk(pose or {})
@@ -198,6 +239,7 @@ def draw(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0, smile=0.35
     d = ImageDraw.Draw(im)
     oy = 0.05 * W + (1.0 - low) * W if ground else 0.06 * W
     pen = ST.Pen(d, W, 1, off=(im.width / 2 - 0.5 * W, oy))
+    vw = {"front": 1.0, "34": 0.80, "side": 0.62, "back": 0.95}.get(view, 1.0)
     if shadow:
         gx = J["hipC"][0] * W + pen.off[0]
         gy = 1.0 * W + oy
@@ -218,7 +260,7 @@ def draw(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0, smile=0.35
     _limb(pen, J["wrR"], J["handR"], B["handw"] * 0.82, mix(sp["skin"], INK, 0.16))
 
     # ---- torso
-    _torso(pen, J, sp)
+    _torso(pen, J, sp, vw, view)
 
     # ---- সামনের পা ও হাত
     _limb(pen, J["hipL"], J["kneeL"], B["legw"], sp["trouser"])
@@ -237,7 +279,13 @@ def draw(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0, smile=0.35
           0.052, sp["skin"])
 
     # ---- মাথা
-    _head(im, pen, name, J, blink, look, mouth, smile)
+    if view == "back":
+        hw_px = int(B["headh"] * W)
+        hb = head_back(name, hw_px)
+        im.alpha_composite(hb, (int(J["chin"][0] * W + pen.off[0] - hb.width / 2),
+                                int(J["chin"][1] * W + pen.off[1] - hb.height)))
+    else:
+        _head(im, pen, name, J, blink, look, mouth, smile, view)
 
     # ---- জয়েন্টের পিন (সব কিছুর ওপরে)
     for k in ("hipL", "hipR", "kneeL", "kneeR"):
