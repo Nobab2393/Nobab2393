@@ -255,11 +255,12 @@ def d_black(c, u, st):
 
 
 def d_title(c, u, st):
-    return PL.sc_card(c, u, title="সালাম, স্যার", sub="পার্ট ১ / ৩")
+    return PL.sc_card(c, u, title="সালাম, স্যার", sub="পার্ট ১ / ৩", col=(247, 241, 230), sky=True)
 
 
 def d_next(c, u, st):
-    return PL.sc_card(c, u, title="পার্ট ২", sub="মামা কেন?", note="আগামীকাল")
+    return PL.sc_card(c, u, title="পার্ট ২", sub="মামা কেন?", note="আগামীকাল",
+                      col=(247, 241, 230), sky=True)
 
 
 def d_end(c, u, st):

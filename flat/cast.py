@@ -22,24 +22,26 @@ SKIN = ST.PAL
 
 CAST = {
     "arif": dict(
-        skin=(206, 154, 110), hair=(30, 26, 24), hair_style="cap",
-        jacket=(46, 50, 64), shirt=(247, 245, 240), tie=(28, 32, 44),
-        trouser=(40, 44, 56), shoe=(24, 24, 28), cuff=(247, 245, 240)),
+        skin=(174, 118, 80), hair=(52, 40, 32), hair_style="cap",
+        jacket=(250, 247, 238), shirt=(250, 247, 238), tie=None,
+        sash=(176, 52, 44), trouser=(154, 140, 126), shoe=(74, 62, 56),
+        cuff=(250, 247, 238)),
     "sikdar": dict(
-        skin=(198, 146, 102), hair=(48, 44, 42), hair_style="cap", grey=True,
-        jacket=(92, 48, 62), shirt=(250, 248, 242), tie=(198, 150, 46),
-        trouser=(60, 34, 44), shoe=(24, 20, 22), cuff=(250, 248, 242),
-        moustache=True, heavier=1.10),
+        skin=(160, 106, 70), hair=(70, 58, 50), hair_style="cap", grey=True,
+        jacket=(150, 72, 74), shirt=(252, 248, 240), tie=None,
+        sash=(222, 176, 72), trouser=(96, 86, 90), shoe=(64, 54, 50),
+        cuff=(252, 248, 240), moustache=True, heavier=1.10),
     "baba": dict(
-        skin=(176, 124, 86), hair=(150, 146, 140), hair_style="bald",
-        jacket=(232, 226, 212), shirt=(232, 226, 212), tie=None,
-        trouser=(104, 92, 74), shoe=(60, 50, 40), cuff=(232, 226, 212),
-        glasses=True, moustache=True, thin=0.94, cuffs=True),
+        skin=(150, 100, 66), hair=(246, 244, 238), hair_style="bald",
+        jacket=(250, 247, 238), shirt=(250, 247, 238), tie=None,
+        sash=(198, 84, 62), trouser=(150, 136, 116), shoe=(96, 84, 70),
+        cuff=(250, 247, 238), glasses=True, moustache=True, beard=True,
+        beard_colour=(249, 247, 242), moustache_colour=(226, 219, 206), thin=0.94),
     "young": dict(
-        skin=(206, 154, 110), hair=(30, 26, 24), hair_style="cap",
-        jacket=(240, 240, 236), shirt=(240, 240, 236), tie=(42, 78, 150),
-        trouser=(58, 62, 78), shoe=(30, 30, 34), cuff=(240, 240, 236),
-        teen=0.90),
+        skin=(174, 118, 80), hair=(52, 40, 32), hair_style="cap",
+        jacket=(250, 247, 238), shirt=(250, 247, 238), tie=None,
+        sash=(178, 149, 121), trouser=(140, 123, 107), shoe=(70, 60, 54),
+        cuff=(250, 247, 238), teen=0.90),
 }
 
 
@@ -95,6 +97,9 @@ def head_png(name, hpix, blink=0.0, look=(0.0, 0.0), mouth=0.0, smile=0.35,
     pen.poly(ST.head_pts(cx, cy), sp["skin"])
     ST.draw_hair(pen, sp, cx, cy, ST.HEAD_RX, ST.HEAD_RY)
     ST.draw_face(pen, sp, cx, cy, blink=blink, smile=smile, look=look, mouth=mouth)
+    # কান সবার ওপরে
+    for sx in (-1, 1):
+        pen.ell(cx + sx * (ST.HEAD_RX - 0.020), cy + 0.048, 0.046, 0.060, sp["skin"])
     bb = im.split()[3].getbbox()
     out = im.crop(bb)
     return out.resize((max(2, out.width // S), max(2, out.height // S)), Image.LANCZOS)
@@ -120,7 +125,7 @@ def figure(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0,
     hipY = 0.575
     shY = 0.315
     headTop = 0.015
-    headH = 0.216
+    headH = 0.228
     hw = 0.126 * heavy               # কাঁধের অর্ধ-প্রস্থ
     waist = 0.106 * heavy
     hipw = 0.112 * heavy
@@ -148,7 +153,7 @@ def figure(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0,
 
     def arm_segs(side, a_ang, e_ang, out):
         sx = 1 if side == "L" else -1
-        sh = (0.5 + sx * hw * 0.78, shY + 0.052)
+        sh = (0.5 + sx * hw * 0.74, shY + 0.074)
         el = _joint(sh, sx * a_ang, upper)
         wr = _joint(el, sx * (a_ang + e_ang), fore_)
         out.append((sh, el, armW, jack))
@@ -159,7 +164,7 @@ def figure(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0,
     wristL = arm_segs("L", pose["armL"], pose["elbowL"], arms)
     _caps(pen, arms)
     for wr in (wristL, wristR):
-        pen.ell(wr[0], wr[1] + 0.014, 0.028, 0.032, skin)      # হাত
+        pen.ell(wr[0], wr[1] + 0.004, 0.034, 0.037, skin)      # হাত
 
     # ---- কোমর-প্যান্ট (হিপের জোড় ঢেকে দেয়, মাঝে কুঁচকির খাঁজ)
     pl, pr = 0.5 - hipw, 0.5 + hipw
@@ -172,24 +177,34 @@ def figure(name, Hpx, pose=None, blink=0.0, look=(0.0, 0.0), mouth=0.0,
     wl, wr_ = 0.5 - waist, 0.5 + waist
     nb = 0.5 - 0.042, shY - 0.010
     nb2 = 0.5 + 0.042, shY - 0.010
-    body = [nb]
-    body += ST.qbez(nb, (0.5 - 0.100, shY - 0.012), (tl, shY + 0.062), 16)[1:]
-    body += [(tl - 0.002, shY + 0.150), (wl, hipY - 0.055), (wl, hipY + 0.008),
-             (wr_, hipY + 0.008), (wr_, hipY - 0.055), (tr + 0.002, shY + 0.150)]
-    body += ST.qbez((tr, shY + 0.062), (0.5 + 0.100, shY - 0.012), nb2, 16)[::-1][:-1]
+    def shoulder(sx):                     # গ neck থেকে কাঁধের ডগা — গোল বাঁক
+        ax = 0.5 + sx * 0.048
+        ay = shY + 0.086
+        rx0, ry0 = hw - 0.048, 0.098
+        out = []
+        for i in range(13):
+            t = (math.pi / 2) * i / 12
+            out.append((ax + sx * rx0 * math.sin(t), ay - ry0 * math.cos(t)))
+        return out
+
+    body = shoulder(-1)
+    body += [(tl - 0.002, shY + 0.140), (wl, hipY - 0.055), (wl, hipY + 0.008),
+             (wr_, hipY + 0.008), (wr_, hipY - 0.055), (tr + 0.002, shY + 0.140)]
+    body += shoulder(1)[::-1]
     pen.poly(body, jack)
 
-    # ---- শার্টের V + টাই + কলার
-    pen.poly([(0.5 - 0.050, shY - 0.004), (0.5 + 0.050, shY - 0.004),
-              (0.5, shY + 0.098)], sp["shirt"], lw=False)
-    if sp.get("tie"):
-        pen.poly([(0.5 - 0.021, shY + 0.004), (0.5 + 0.021, shY + 0.004),
-                  (0.5 + 0.026, shY + 0.105), (0.5, shY + 0.140),
-                  (0.5 - 0.026, shY + 0.105)], sp["tie"], lw=False)
-    pen.poly([(0.5 - 0.070, shY - 0.018), (0.5 - 0.012, shY - 0.016),
-              (0.5 - 0.044, shY + 0.060)], sp["jacket"], lw=False)
-    pen.poly([(0.5 + 0.070, shY - 0.018), (0.5 + 0.012, shY - 0.016),
-              (0.5 + 0.044, shY + 0.060)], sp["jacket"], lw=False)
+    # ---- খোলা গলা (V) + আড়াআড়ি sash
+    pen.poly([(0.5 - 0.048, shY - 0.016), (0.5 + 0.048, shY - 0.016),
+              (0.5, shY + 0.084)], sp["skin"], lw=False)
+    if sp.get("sash"):
+        sw = 0.030
+        pen.poly([(0.5 - 0.098, shY + 0.010), (0.5 - 0.098 + sw, shY - 0.002),
+                  (0.5 + 0.104, hipY - 0.042), (0.5 + 0.104 - sw, hipY - 0.030)],
+                 sp["sash"], lw=False)
+        for k in (-1, 1):
+            pen.line([(0.5 - 0.098 + 0.009 + k * 0.006, shY + 0.020),
+                      (0.5 + 0.104 - 0.009 + k * 0.006, hipY - 0.052)],
+                     (250, 247, 238), w=pen.s(0.0022))
 
     # ---- গলা + মাথা
     pen.rrect(0.5 - 0.031, shY - 0.060, 0.5 + 0.031, shY + 0.010, 0.012, skin)

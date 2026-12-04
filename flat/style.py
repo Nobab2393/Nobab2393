@@ -17,20 +17,20 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
 
-INK = (43, 33, 26)
+INK = (54, 41, 33)
 CARD = (25, 25, 25)
-LW = 0.0165                      # রেখার মোটা, কার্ডের প্রস্থের অনুপাতে
+LW = 0.0062                      # রেখার মোটা, কার্ডের প্রস্থের অনুপাতে (নতুন স্টাইল: সরু)
 AR = 488 / 248.0                 # কার্ডের উচ্চতা = প্রস্থ × এইটা
 
 PAL = dict(
     dadu=dict(bg=(243, 227, 195), skin=(206, 154, 110), hair=(238, 236, 232)),
     rahim=dict(bg=(215, 235, 208), skin=(165, 106, 68), hair=(28, 24, 22)),
     meena=dict(bg=(246, 217, 227), skin=(198, 138, 94), hair=(28, 24, 22)),
-    tuhin=dict(bg=(216, 238, 242), skin=(208, 154, 110), hair=(28, 24, 22)),
-    mithu=dict(bg=(230, 224, 243), skin=(198, 138, 94), hair=(28, 24, 22)),
+    tuhin=dict(bg=(242, 229, 218), skin=(208, 154, 110), hair=(28, 24, 22)),
+    mithu=dict(bg=(243, 235, 226), skin=(198, 138, 94), hair=(28, 24, 22)),
     green=(35, 122, 84), red=(200, 44, 42), gold=(226, 160, 36),
-    cream=(247, 245, 240), blue=(38, 72, 148), yellow=(239, 191, 44),
-    blush=(238, 148, 156), grey=(120, 120, 124), lilac=(150, 120, 200),
+    cream=(247, 245, 240), blue=(148, 97, 47), yellow=(239, 191, 44),
+    blush=(238, 148, 156), grey=(120, 120, 124), lilac=(200, 165, 126),
 )
 
 
@@ -195,15 +195,18 @@ def draw_hair(pen, sp, cx, cy, rx, ry):
     bot = cy - (0.205 if hs in ("bun", "side_buns") else 0.262)   # চুলের নিচের কিনারা
 
     if hs == "bald":
-        for sx in (-1, 1):
-            pen.ell(cx + sx * (rx - 0.040), cy - 0.135, 0.058, 0.115, hair)
         return
 
     def line_at(x):
         return bot - 0.034 * math.cos(math.pi * (x - cx) / (rx * 1.7))
 
-    cap = cap_pts(cx, cy - 0.010, rx + 0.008, ry + 0.006, line_at)
-    pen.poly(cap, hair)
+    # মাথার রূপরেখা ধরে টুপি — নিচের কিনারায় মাথার বাইরে বেরোয় না
+    sil = head_pts(cx, cy - 0.006, rx + 0.006, ry + 0.006, pts=180)
+    arc = [(x, y) for (x, y) in sil if y <= line_at(x)]
+    arc.sort(key=lambda q: q[0])
+    if len(arc) > 4:
+        cap = arc + [(x, line_at(x)) for (x, _y) in reversed(arc)]
+        pen.poly(cap, hair)
 
     if hs == "cap_and_band":
         y0, y1 = bot - 0.060, bot + 0.004
@@ -222,9 +225,7 @@ def draw_hair(pen, sp, cx, cy, rx, ry):
                  hair, w=pen.s(0.040))
         return
 
-    for sx in (-1, 1):                                   # সাইডবার্ন
-        pen.poly([(cx + sx * (rx - 0.020), bot), (cx + sx * (rx + 0.022), cy + 0.020),
-                  (cx + sx * (rx - 0.030), cy + 0.090)], hair, lw=False)
+
     if hs == "cap_spikes":
         for sx in (-1, 1):
             x0 = cx + sx * 0.026
@@ -242,7 +243,7 @@ def draw_face(pen, sp, cx, cy, blink=0.0, smile=0.0, look=(0.0, 0.0), mouth=0.0)
     for sx in (-1, 1):                                   # ভুরু
         x = cx + sx * ex
         pen.line([(x - sx * 0.058, by + 0.012), (x + sx * 0.056, by - 0.006)],
-                 ink, w=pen.s(0.028))
+                 ink, w=pen.s(0.016))
 
     open_ = max(0.0, 1.0 - blink)
     for sx in (-1, 1):
@@ -264,23 +265,23 @@ def draw_face(pen, sp, cx, cy, blink=0.0, smile=0.0, look=(0.0, 0.0), mouth=0.0)
             d = pen.d
             x0, y0 = pen.p((x - gl_r, ey - gl_r))
             x1, y1 = pen.p((x + gl_r, ey + gl_r))
-            d.ellipse([x0, y0, x1, y1], outline=ink, width=max(2, int(pen.s(0.015))))
+            d.ellipse([x0, y0, x1, y1], outline=ink, width=max(1, int(pen.s(0.009))))
         pen.line([(cx - ex + gl_r - 0.010, ey - 0.006), (cx + ex - gl_r + 0.010, ey - 0.006)],
-                 ink, w=pen.s(0.014))
+                 ink, w=pen.s(0.009))
         pen.line([(cx + 0.010, ey - 0.030), (cx + 0.004, ey + 0.030),
                   (cx + 0.052, ey + 0.052), (cx + 0.060, ey + 0.092)],
-                 ink, w=pen.s(0.018))
+                 ink, w=pen.s(0.011))
     else:
         pen.line([(cx + 0.008, ey - 0.010), (cx - 0.010, ey + 0.045),
                   (cx + 0.026, ey + 0.058), (cx + 0.036, ey + 0.030)],
-                 ink, w=pen.s(0.018))
+                 ink, w=pen.s(0.011))
 
     if sp.get("beard"):
         # দাড়ি: চোয়ালের বাঁক ধরে, মাঝখানে মুখের চারপাশে নেমে আসে, থুতনির নিচে একটু ঝোলে
-        ytop_c, ytop_s = my - 0.004, cy + 0.030
+        ytop_c, ytop_s = my - 0.040, cy + 0.212
         bot, top = [], []
         for i in range(41):
-            u = -1.0 + 2.0 * i / 40.0
+            u = -0.90 + 1.80 * i / 40.0
             x = cx + u * rx * 0.99
             y = cy + ry * 0.98 * (1 - min(0.999, abs(u)) ** 2.3) ** (1 / 2.3)
             drop = 0.022 * (1 - u * u)
@@ -289,17 +290,24 @@ def draw_face(pen, sp, cx, cy, blink=0.0, smile=0.0, look=(0.0, 0.0), mouth=0.0)
             top.append((x, ytop_c + (ytop_s - ytop_c) * min(1.0, k) ** 0.7))
         pen.poly(bot + top[::-1], sp["beard_colour"])
     if sp.get("moustache"):
-        pen.line([(cx - 0.100, my - 0.020), (cx - 0.028, my - 0.038),
-                  (cx + 0.028, my - 0.038), (cx + 0.100, my - 0.020)],
-                 sp.get("moustache_colour", sp["hair"]), w=pen.s(0.040))
+        mc = sp.get("moustache_colour", sp["hair"])
+        if sp.get("beard"):
+            pen.poly([(cx - 0.086, my - 0.030), (cx - 0.038, my - 0.050),
+                      (cx, my - 0.040), (cx + 0.038, my - 0.050),
+                      (cx + 0.086, my - 0.030), (cx + 0.040, my + 0.012),
+                      (cx, my - 0.004), (cx - 0.040, my + 0.012)], mc)
+        else:
+            pen.line([(cx - 0.100, my - 0.020), (cx - 0.028, my - 0.038),
+                      (cx + 0.028, my - 0.038), (cx + 0.100, my - 0.020)],
+                     mc, w=pen.s(0.040))
 
     if mouth > 0.06:
         pen.ell(cx, my + 0.010, 0.046 + 0.010 * mouth, 0.010 + 0.038 * mouth,
                 (96, 44, 40), lw=False)
-    else:
+    elif not sp.get("beard"):
         up = 0.026 * smile
         arc = qbez((cx - 0.084, my - up), (cx, my + 0.085 + up * 0.5), (cx + 0.084, my - up), 18)
-        pen.line(arc, ink, w=pen.s(0.021))
+        pen.line(arc, ink, w=pen.s(0.013))
 
     if sp.get("bindi"):
         pen.ell(cx, cy - 0.222, 0.019, 0.019, PAL["red"], lw=False)
