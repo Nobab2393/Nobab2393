@@ -167,7 +167,8 @@ def im_size(c):
     return (c.im.width, c.im.height)
 
 
-def sc_mirror(c, u, who="arif", mouth=0.0, blink=0.0, look=(0, 0), smile=0.30, nod=0.0):
+def sc_mirror(c, u, who="arif", mouth=0.0, blink=0.0, look=(0, 0), smile=0.30, nod=0.0,
+              gest=(0.0, 0.0)):
     """বাথরুমের আয়না — কাচের ভেতরে ঠিক পুরো শরীর।"""
     im = c.new((222, 224, 218))
     p = ST.Pen(c.d, 1.0, c.S, c.off)
@@ -184,7 +185,9 @@ def sc_mirror(c, u, who="arif", mouth=0.0, blink=0.0, look=(0, 0), smile=0.30, n
            (210, 224, 224), lw=False)
     # ---- আয়নায় আরিফ (মাস্ক করা)
     h = 0.92
-    fig = figure(who, int(h * c.S), dict(armL=7, armR=7, elbowL=5, elbowR=5, legL=3, legR=3),
+    fig = figure(who, int(h * c.S), dict(armL=7 + gest[0], armR=7 + gest[1],
+                                         elbowL=5 + abs(gest[0]) * 0.6,
+                                         elbowR=5 + abs(gest[1]) * 0.6, legL=3, legR=3),
                  blink=blink, look=look, mouth=mouth, smile=smile, nod=nod)
     lay = ST.Image.new("RGBA", c.W * 3 // 3 and im.size, (0, 0, 0, 0))
     X = int((fx0 + 0.5 * (fx1 - fx0)) * c.S + c.off[0] - fig.width / 2)
@@ -238,10 +241,12 @@ def sc_office(c, u, sikdar_mouth=0.0, arif_mouth=0.0, pat=0.0, blink_s=0.0,
     p.poly([(0.0, 1.18), (1.0, 1.12), (1.0, 1.40), (0.0, 1.46)], (132, 94, 62))
     p.poly([(0.0, 1.46), (1.0, 1.40), (1.0, 1.72), (0.0, 1.78)], (104, 72, 46), lw=False)
     p.poly([(0.0, 1.78), (1.0, 1.72), (1.0, 1.968), (0.0, 1.968)], (58, 40, 28), lw=False)
-    # ডেস্কে ফাইল
-    p.poly([(0.06, 1.26), (0.30, 1.23), (0.32, 1.38), (0.08, 1.41)], CREAM)
-    p.poly([(0.08, 1.28), (0.28, 1.255), (0.29, 1.30), (0.09, 1.325)], (214, 210, 198), lw=False)
-    p.poly([(0.74, 1.15), (0.96, 1.12), (0.97, 1.26), (0.75, 1.29)], CREAM)
+    # ডেস্কে ফাইল-কাগজ
+    p.poly([(0.05, 1.27), (0.29, 1.24), (0.31, 1.36), (0.07, 1.39)], CREAM)
+    p.poly([(0.075, 1.29), (0.265, 1.265), (0.275, 1.31), (0.085, 1.335)],
+           (210, 206, 194), lw=False)
+    p.rrect(0.38, 1.235, 0.46, 1.30, 0.004, (60, 62, 74))          # ফাইল-স্ট্যান্ড
+    p.poly([(0.63, 1.20), (0.84, 1.175), (0.85, 1.30), (0.64, 1.325)], CREAM)
     # আরিফ — ডেস্কের সামনে, পাশে
     fig_a = figure("arif", int(1.00 * c.S), dict(armL=10, armR=10, elbowL=8, elbowR=8,
                                                  legL=3, legR=3),
@@ -359,8 +364,7 @@ def sc_crowd(c, u, mouth=0.0, blink=0.0, look=(0, 0)):
         p.poly([(x, 0.30), (x + w, 0.26), (x + w, 1.30), (x, 1.34)], col, lw=False)
         p.poly([(x + 0.02, 0.24), (x + w - 0.02, 0.215), (x + w - 0.02, 0.30),
                 (x + 0.02, 0.325)], (96, 84, 62), lw=False)
-        for k in range(2):
-            p.ell(x + 0.09 + k * 0.16, 0.36, 0.030, 0.030, (232, 200, 128), lw=False)
+
         p.poly([(x + 0.02, 1.02), (x + w - 0.02, 1.00), (x + w - 0.02, 1.08),
                 (x + 0.02, 1.10)], (186, 156, 104), lw=False)
         for k in range(3):
@@ -401,18 +405,23 @@ def sc_news_arrest(c, u, mouth=0.0, blink=0.0):
                                              legL=3, legR=3),
                  blink=blink, look=(0, 0.1), mouth=mouth, smile=0.0)
     c.put(fig, 0.50, 1.42)
-    # হাতকড়া
-    hx, hy = c.px(0.50, 1.02)
-    r = 0.042 * c.S
-    for s in (-1, 1):
-        d2 = ST.ImageDraw.Draw(im)
-        d2.ellipse([hx + s * r * 1.1 - r, hy - r * 0.8, hx + s * r * 1.1 + r, hy + r * 0.8],
-                   outline=(196, 200, 204), width=int(LW * c.S * 2.2))
-    # স্ক্যানলাইন
+    # হাতকড়া (কব্জিতে, সামনে জোড়া)
+    d2 = c.d
+    r = 0.036 * c.S
+    hx0, hy = c.px(0.335, 1.245)
+    hx1, _ = c.px(0.665, 1.245)
+    d2.line([(hx0, hy), (hx1, hy)], fill=(176, 180, 186), width=int(0.009 * c.S))
+    for cxx in (hx0, hx1):
+        d2.ellipse([cxx - r * 0.95, hy - r * 0.72, cxx + r * 0.95, hy + r * 0.72],
+                   outline=(198, 202, 208), width=int(0.013 * c.S))
+    # স্ক্যানলাইন (হালকা)
+    lay = ST.Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d3 = ST.ImageDraw.Draw(lay)
     for i in range(24):
-        y = 0.24 + i * 0.05
-        p.poly([(0.09, y), (0.91, y), (0.91, y + 0.010), (0.09, y + 0.010)],
-               (120, 160, 160), lw=False)
+        y0 = c.px(0.08, 0.24 + i * 0.05)[1]
+        y1 = y0 + max(1, int(0.008 * c.S))
+        d3.rectangle([c.px(0.08, 0)[0], y0, c.px(0.92, 0)[0], y1], fill=(200, 240, 236, 26))
+    im.alpha_composite(lay)
     # নিচে টিকার
     p.poly([(0.06, 1.46), (0.94, 1.46), (0.94, 1.60), (0.06, 1.60)], (168, 30, 30))
     c.text(0.50, 1.53, "অভিযোগ: আত্মসাৎ", 30, CREAM)
@@ -450,7 +459,7 @@ def sc_shave(c, u, mouth=0.0, blink=0.0, look=(0, 0), smile=0.2, nod=0.0, foam=1
     x2, y2 = c.px(0.88, 0.79)
     d2.line([(x0, y0), (x2, y2)], fill=INK, width=int(0.026 * c.S))
     d2.line([(x0, y0), (x2, y2)], fill=(196, 168, 96), width=int(0.014 * c.S))
-    hx2, hy2 = c.px(0.92, 0.74)
+    hx2, hy2 = c.px(0.90, 0.825)
     d2.ellipse([hx2 - 0.052 * c.S, hy2 - 0.042 * c.S, hx2 + 0.052 * c.S, hy2 + 0.042 * c.S],
                fill=(206, 154, 110), outline=INK, width=int(LW * c.S * 2))
     vignette(im, 55)
@@ -463,38 +472,38 @@ def sc_idcard(c, u, name="কবির হোসেন", role="ড্রাই�
     im = c.new((38, 34, 32))
     p = ST.Pen(c.d, 1.0, c.S, c.off)
     p.poly([(0, 1.34), (1.0, 1.30), (1.0, 1.968), (0, 1.968)], (74, 54, 38), lw=False)
-    ang = -4.0 + 2.2 * math.sin(u * 5.0)
-    cx, cy, hw, hh = 0.50, 1.02, 0.34, 0.155
+    ang = -3.0 + 1.8 * math.sin(u * 5.0)
+    cx, cy, hw, hh = 0.50, 1.05, 0.345, 0.165
     def rot(px, py):
         a = math.radians(ang)
         return (cx + px * math.cos(a) * hw - py * math.sin(a) * hh,
                 cy + px * math.sin(a) * hw + py * math.cos(a) * hh)
-    # ছায়া
-    p.poly([rot(-1, -1.04), rot(1, -1.04), rot(1, 1.10), rot(-1, 1.10)], (52, 38, 26), lw=False)
+    p.poly([rot(-1, -1.05), rot(1, -1.05), rot(1, 1.12), rot(-1, 1.12)], (52, 38, 26), lw=False)
     p.poly([rot(-1, -1), rot(1, -1), rot(1, 1), rot(-1, 1)], (252, 251, 246))
-    # হেডার
-    p.poly([rot(-1, -1), rot(1, -1), rot(1, -0.55), rot(-1, -0.55)], (34, 78, 112), lw=False)
-    c.text(*rot(-0.90, -0.78), "পরিচয়পত্র", 26, CREAM, anchor="lm")
-    # ছবি
-    hh2 = int(0.128 * c.S)
+    p.poly([rot(-1, -1), rot(1, -1), rot(1, -0.58), rot(-1, -0.58)], (34, 78, 112), lw=False)
+    c.text(*rot(-0.92, -0.79), "পরিচয়পত্র", 24, CREAM, anchor="lm")
+    # ছবি (কার্ডের বাঁ পাশে)
+    hh2 = int(0.112 * c.S)
     head = head_png("arif", hh2, blink=photo_blink, mouth=photo_mouth, smile=0.45)
-    hx, hy = rot(-0.60, 0.52)
-    c.im.alpha_composite(head, (int(hx * c.S + c.off[0] - head.width / 2),
-                                int(hy * c.S + c.off[1])))
-    # তথ্য
-    c.text(*rot(-0.28, -0.20), name, 42, INK, anchor="lm")
-    c.text(*rot(-0.28, 0.20), role, 28, (110, 106, 102), anchor="lm")
-    c.text(*rot(-0.28, 0.55), num, 22, (150, 146, 140), anchor="lm")
-    # হাত (কার্ডের নিচে ধরে)
+    hx, hy = rot(-0.64, 0.34)
+    X = hx * c.S + c.off[0]
+    Y = hy * c.S + c.off[1]
+    c.im.alpha_composite(head, (int(X - head.width / 2), int(Y - head.height / 2)))
+    c.text(*rot(-0.30, -0.22), name, 40, INK, anchor="lm")
+    c.text(*rot(-0.30, 0.16), role, 26, (110, 106, 102), anchor="lm")
+    c.text(*rot(-0.30, 0.50), num, 21, (150, 146, 140), anchor="lm")
+    # হাত — নিচের ডান কোণে কার্ড ধরে
     d2 = c.d
-    hx3, hy3 = c.px(0.42, 1.44)
-    d2.ellipse([hx3 - 0.20 * c.S, hy3 - 0.10 * c.S, hx3 + 0.20 * c.S, hy3 + 0.14 * c.S],
+    hxp, hyp = rot(0.52, 1.34)
+    hx3, hy3 = hxp * c.S + c.off[0], hyp * c.S + c.off[1]
+    d2.ellipse([hx3 - 0.13 * c.S, hy3 - 0.055 * c.S, hx3 + 0.13 * c.S, hy3 + 0.105 * c.S],
                fill=(206, 154, 110), outline=INK, width=int(LW * c.S * 2))
-    for i in range(4):
-        fx = 0.26 + i * 0.10
-        x, y = c.px(fx, 1.24)
-        d2.ellipse([x - 0.030 * c.S, y - 0.052 * c.S, x + 0.030 * c.S, y + 0.052 * c.S],
-                   fill=(206, 154, 110), outline=INK, width=int(LW * c.S * 1.8))
+    for i in range(3):
+        fx, fy = rot(0.28 + i * 0.17, 0.98)
+        X2, Y2 = fx * c.S + c.off[0], fy * c.S + c.off[1]
+        d2.rounded_rectangle([X2 - 0.026 * c.S, Y2 - 0.055 * c.S,
+                              X2 + 0.026 * c.S, Y2 + 0.030 * c.S], radius=0.026 * c.S,
+                             fill=(206, 154, 110), outline=INK, width=int(LW * c.S * 1.6))
     vignette(im, 70)
     return im
 
