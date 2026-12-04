@@ -1,0 +1,549 @@
+"""'সালাম, স্যার' — পার্ট ১ : ফ্ল্যাট ভেক্টর অ্যানিমেশন ফিল্ম।
+
+    python3 film.py                 # পুরো ফিল্ম রেন্ডার (১০৮০×১৯২০, ৩০ fps)
+    python3 film.py --sheet         # প্রতি দৃশ্যের একটা করে ফ্রেম → build/film-sheet.png
+    python3 film.py --preview 12    # প্রথম ১২ সেকেন্ড কম রেজোলিউশনে
+
+ক্যামেরা: প্রতি দৃশ্যে zoom/pan ভেক্টর-স্কেলে, তাই কোনো ফ্রেমে ঝাপসা হয় না।
+লিপ-সিঙ্ক: VO ক্লিপের RMS এনভেলোপ → মুখের খোলা-বন্ধ।
+সাবটাইটেল: btext.py (HarfBuzz শেপিং) — বাংলা যুক্তাক্ষর ঠিক বসে।
+"""
+
+import json
+import math
+import os
+import subprocess
+import sys
+import wave
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "salam-sir-01"))
+
+import make as SM              # noqa: E402
+import plates as PL            # noqa: E402
+import style as ST             # noqa: E402
+from btext import B            # noqa: E402
+
+W, H, FPS = 1080, 1920, 30
+AUD = os.path.join(HERE, "audio")
+BUILD = os.path.join(HERE, "build")
+GREY = (196, 192, 186)
+
+# --------------------------------------------------------------- ভয়েস ওভার
+VO = {
+    "n1": ["প্রতিদিন সকাল আটটায় আমি আয়নার সামনে দাঁড়াই।",
+           "আর প্রতিবার মনে হয় — এই মুখটা আমার নয়।"],
+    "n2": ["আমার বাবা ছিলেন সৎ হিসাবরক্ষক।",
+           "এক রাতে তাঁর টেবিলে একটা ফাইল রাখা হলো।",
+           "সকালে তিনি পুলিশের হাতে।"],
+    "n3": ["জেলের দরজা বন্ধ হওয়ার আগে তিনি শুধু বলেছিলেন —",
+           "“ছেলে, সত্যিটা একদিন বের করে আনবি।”",
+           "আট বছর হয়ে গেল, আমি আজও সেই দরজাটা দেখি।"],
+    "n4": ["তাই আমি নতুন নাম নিলাম — কবির হোসেন।",
+           "নতুন মুখ, নতুন কণ্ঠ, আর একটা ছোট্ট রেকর্ডার।"],
+    "n5": ["ও আমাকে শুধু ড্রাইভার ভাবে।",
+           "কিন্তু আমি ওর ফাইলে ঢুকেছি — একটা একটা করে।"],
+    "n6": ["“কবির, তুই খাঁটি লোক। এই সইটা করে দে।”"],
+    "n7": ["সেই রাতেই ফাইলটা খুললাম। সইটা নকল করা।",
+           "আর নিচে একটা চিরকুট —",
+           "“কাজ শেষ। টাকা পাঠিয়ে দিও। — মামা।”"],
+    "n8": ["“কবির না… আরিফ?”"],
+    "n9": ["আমি ভেবেছিলাম, আমি ওকে ধরতে এসেছি।",
+           "কিন্তু ও আমার পেছনের সিটে বসে হাসছিল।"],
+}
+FALLBACK = dict(n1=5.8, n2=6.9, n3=8.6, n4=5.8, n5=6.0, n6=4.2, n7=8.2, n8=3.2, n9=6.5)
+
+
+def voice_path(k):
+    for ext in (".mp3", ".wav"):
+        p = os.path.join(AUD, k + ext)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def pcm(path, sr=16000):
+    raw = subprocess.run([SM.ffmpeg(), "-v", "quiet", "-i", path, "-f", "s16le",
+                          "-ac", "1", "-ar", str(sr), "-"], capture_output=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0, sr
+
+
+_ENV = {}
+
+
+def vo_len(k):
+    if k in _ENV:
+        return _ENV[k]["dur"]
+    p = voice_path(k)
+    if not p:
+        _ENV[k] = dict(dur=FALLBACK[k], env=None, speech=None)
+        return FALLBACK[k]
+    a, sr = pcm(p)
+    dur = len(a) / sr
+    truth = np.abs(a) > 0.012
+    idx = np.nonzero(truth)[0]
+    if len(idx):
+        t0, t1 = idx[0] / sr, idx[-1] / sr
+    else:
+        t0, t1 = 0.0, dur
+    hop = sr // FPS
+    env, speech = [], []
+    n = int(dur * FPS) + 1
+    for i in range(n):
+        seg = a[i * hop:(i + 1) * hop]
+        r = float(np.sqrt((seg ** 2).mean())) if len(seg) else 0.0
+        env.append(min(1.0, r / 0.075))
+        speech.append(1.0 if (i / FPS) >= t0 + 0.02 else 0.0)
+    _ENV[k] = dict(dur=dur, env=env, speech=speech, t0=t0, t1=t1)
+    return dur
+
+
+def mouth_at(k, t_local):
+    """VO-র কোন মুহূর্তে মুখ কত খোলা (0..1)।"""
+    if not k:
+        return 0.0
+    e = _ENV.get(k) or (vo_len(k) and _ENV[k])
+    if not e or not e.get("env"):
+        return 0.0
+    i = int(round(t_local * FPS))
+    if i < 0 or i >= len(e["env"]):
+        return 0.0
+    a = e["env"]
+    v = (a[max(0, i - 1)] + a[i] * 2 + a[min(len(a) - 1, i + 1)]) / 4.0
+    return max(0.0, min(1.0, (v - 0.06) / 0.75))
+
+
+# ------------------------------------------------------------------ টাইমলাইন
+class S:
+    def __init__(self, name, dur, draw, cam, vo=None, vo_at=0.5, who=None,
+                 xf=0.4, subs=None):
+        self.name, self.dur, self.draw, self.cam = name, dur, draw, cam
+        self.vo, self.vo_at, self.who, self.xf = vo, vo_at, who, xf
+        self.subs = subs if subs is not None else (VO.get(vo) or [])
+
+
+def cam_lerp(z0, z1, fx0, fx1, fy0, fy1, u):
+    return (z0 + (z1 - z0) * u, fx0 + (fx1 - fx0) * u, fy0 + (fy1 - fy0) * u)
+
+
+def blink_at(t, off=0.0, period=3.4):
+    ph = (t + off) % period
+    if ph < 0.10:
+        return math.sin(math.pi * ph / 0.10)
+    if ph > period - 0.14:
+        return math.sin(math.pi * (period - ph) / 0.14) * 0.85
+    return 0.0
+
+
+def idle_look(t, off=0.0):
+    return (0.18 * math.sin(t * 0.55 + off) + 0.10 * math.sin(t * 1.7 + off * 2),
+            0.06 * math.sin(t * 0.9 + off))
+
+
+# ---------------------------------------------------------------- দৃশ্য-আঁকা
+def d_wind(c, u, st):
+    return PL.sc_windshield(c, u, rain_seed=1)
+
+
+def d_mirror(c, u, st):
+    m = mouth_at("n1", u * st["dur"] - st["vo_at"])
+    return PL.sc_mirror(c, u, mouth=m, blink=blink_at(st["t"], 0.7),
+                        look=idle_look(st["t"], 1.3), smile=0.26,
+                        nod=0.10 * math.sin(st["t"] * 1.4))
+
+
+def d_boss(c, u, st):
+    """সিকদার ফোনে হাসছে — সিনেমার প্রথম 'খল' বিট।"""
+    laugh = 0.5 + 0.5 * math.sin(st["t"] * 9.0)
+    return PL.sc_office(c, u, sikdar_mouth=0.35 + 0.45 * laugh,
+                        blink_s=blink_at(st["t"], 0.2, 2.6), smile_s=0.85,
+                        look_s=(0.3, 0.1), pat=0.0, blink_a=1.0,
+                        arif_mouth=0.0, smile_a=0.0, look_a=(-0.2, 0.1))
+
+
+def d_tv(c, u, st):
+    m = mouth_at("n2", u * st["dur"] - st["vo_at"])
+    return PL.sc_tv(c, u, static=0.5, mouth=0.55 + 0.3 * math.sin(st["t"] * 7),
+                    blink=blink_at(st["t"], 2.1, 4.0))
+
+
+def d_arrest(c, u, st):
+    return PL.sc_news_arrest(c, u, mouth=0.15 * math.sin(st["t"] * 3),
+                             blink=blink_at(st["t"], 1.1, 3.0))
+
+
+def d_jail(c, u, st):
+    m = mouth_at("n3", u * st["dur"] - st["vo_at"])
+    return PL.sc_jail(c, u, mouth=m, blink=blink_at(st["t"], 0.4, 3.8),
+                      look=(0.15, 0.05), smile=0.30)
+
+
+def d_crowd(c, u, st):
+    return PL.sc_crowd(c, u, blink=blink_at(st["t"], 1.9, 3.2),
+                       look=(0.5, 0.15), mouth=0.0)
+
+
+def d_shave(c, u, st):
+    m = mouth_at("n4", u * st["dur"] - st["vo_at"])
+    return PL.sc_shave(c, u, mouth=m, blink=blink_at(st["t"], 0.9),
+                       look=(0.2, -0.1), smile=0.15,
+                       nod=0.12 * math.sin(st["t"] * 1.2), foam=1.0)
+
+
+def d_idcard(c, u, st):
+    return PL.sc_idcard(c, u, photo_mouth=0.0, photo_blink=blink_at(st["t"], 2.6, 4.4))
+
+
+def d_office(c, u, st):
+    m = mouth_at("n5", u * st["dur"] - st["vo_at"])
+    return PL.sc_office(c, u, arif_mouth=m, blink_a=blink_at(st["t"], 0.5),
+                        blink_s=blink_at(st["t"], 2.4, 4.2), pat=0.0,
+                        look_a=(-0.35, 0.15), look_s=(0.25, 0.0), smile_s=0.45,
+                        smile_a=0.15)
+
+
+def d_sikdar1(c, u, st):
+    m = mouth_at("n6", u * st["dur"] - st["vo_at"])
+    return PL.sc_office(c, u, sikdar_mouth=m, blink_s=blink_at(st["t"], 0.8),
+                        smile_s=0.60, look_s=(-0.3, 0.1), pat=1.0,
+                        arif_mouth=0.0, blink_a=blink_at(st["t"], 1.7, 4.0),
+                        look_a=(-0.1, 0.2), smile_a=0.10)
+
+
+def d_dash(c, u, st):
+    led = 1.0 if (st["t"] % 1.1) < 0.55 else 0.0
+    return PL.sc_dash_rec(c, u, led=led)
+
+
+def d_file(c, u, st):
+    return PL.sc_filedesk(c, u, show_note=min(1.0, max(0.0, u * 2.2 - 0.5)))
+
+
+def d_note(c, u, st):
+    return PL.sc_note_close(c, u)
+
+
+def d_phone(c, u, st):
+    return PL.sc_phone(c, u)
+
+
+def d_back(c, u, st):
+    m = mouth_at("n8", u * st["dur"] - st["vo_at"])
+    return PL.sc_car_back(c, u, sikdar_mouth=m, blink=blink_at(st["t"], 0.3, 4.6),
+                          smile=0.45, look=(0.0, 0.15),
+                          arif_mouth=0.0, arif_blink=0.0, look_a=(-0.3, -0.5))
+
+
+def d_silence(c, u, st):
+    return PL.sc_mirror_reveal(c, u, mouth=0.0, blink=blink_at(st["t"], 3.0, 5.0),
+                               smile=0.55, look=(0.0, 0.1))
+
+
+def d_reveal(c, u, st):
+    m = mouth_at("n9", u * st["dur"] - st["vo_at"])
+    smile = 0.55 + 0.35 * min(1.0, u * 3)
+    return PL.sc_mirror_reveal(c, u, mouth=m * 0.5, blink=blink_at(st["t"], 1.4, 4.0),
+                               smile=smile, look=(0.05, 0.1))
+
+
+def d_black(c, u, st):
+    return PL.sc_black(c, u)
+
+
+def d_title(c, u, st):
+    return PL.sc_card(c, u, title="সালাম, স্যার", sub="পার্ট ১ / ৩")
+
+
+def d_next(c, u, st):
+    return PL.sc_card(c, u, title="পার্ট ২", sub="মামা কেন?", note="আগামীকাল")
+
+
+def d_end(c, u, st):
+    return PL.sc_card(c, u, note=None, col=(8, 8, 10))
+
+
+# নাম, দৈর্ঘ্য, আঁকা, ক্যামেরা (z0,z1,fx0,fx1,fy0,fy1), VO
+def build_timeline():
+    T = [
+        S("wind", 4.0, d_wind, (1.04, 1.12, 0.5, 0.5, 0.98, 0.90), xf=0.0),
+        S("mirror", 8.5, d_mirror, (1.16, 1.30, 0.5, 0.5, 0.86, 0.72), "n1", 0.6),
+        S("boss", 4.0, d_boss, (1.10, 1.24, 0.34, 0.36, 0.88, 0.76)),
+        S("tv", 8.0, d_tv, (1.22, 1.36, 0.44, 0.44, 0.78, 0.70), "n2", 0.5),
+        S("arrest", 4.0, d_arrest, (1.06, 1.20, 0.5, 0.5, 0.98, 0.85)),
+        S("jail", 10.5, d_jail, (1.02, 1.18, 0.5, 0.5, 0.98, 0.86), "n3", 0.5),
+        S("crowd", 3.5, d_crowd, (1.00, 1.12, 0.5, 0.5, 0.98, 0.90)),
+        S("shave", 7.5, d_shave, (1.06, 1.20, 0.5, 0.50, 0.80, 0.62), "n4", 0.5),
+        S("idcard", 4.0, d_idcard, (1.30, 1.52, 0.5, 0.5, 0.62, 0.56)),
+        S("office", 8.0, d_office, (1.02, 1.16, 0.5, 0.5, 0.98, 0.80), "n5", 0.5),
+        S("sikdar1", 5.0, d_sikdar1, (1.10, 1.34, 0.5, 0.46, 0.90, 0.62), "n6", 0.4),
+        S("dash", 3.5, d_dash, (1.20, 1.42, 0.5, 0.5, 0.78, 0.66)),
+        S("file", 9.5, d_file, (1.00, 1.12, 0.5, 0.40, 0.98, 0.72), "n7", 0.5),
+        S("note", 4.0, d_note, (1.24, 1.52, 0.5, 0.5, 0.74, 0.60)),
+        S("phone", 4.0, d_phone, (1.10, 1.22, 0.5, 0.5, 0.80, 0.74)),
+        S("back", 5.0, d_back, (1.04, 1.20, 0.5, 0.5, 0.98, 0.80), "n8", 1.0),
+        S("silence", 2.5, d_silence, (1.06, 1.30, 0.5, 0.5, 0.92, 0.82), xf=0.25),
+        S("reveal", 7.5, d_reveal, (1.14, 1.40, 0.5, 0.5, 0.86, 0.74), "n9", 0.6),
+        S("black", 3.0, d_black, (1.0, 1.06, 0.5, 0.5, 0.98, 0.98), xf=0.5),
+        S("title", 4.0, d_title, (1.0, 1.0, 0.5, 0.5, 0.98, 0.98), xf=0.6),
+        S("next", 4.0, d_next, (1.0, 1.04, 0.5, 0.5, 0.98, 0.98), xf=0.4),
+        S("end", 6.0, d_end, (1.0, 1.0, 0.5, 0.5, 0.98, 0.98), xf=0.8),
+    ]
+    return T
+
+
+# -------------------------------------------------------------- সাবটাইটেল
+_SUB_CACHE = {}
+
+
+def sub_img(text, size=44, maxw=940):
+    key = (text, size)
+    if key in _SUB_CACHE:
+        return _SUB_CACHE[key]
+    words = text.split(" ")
+    lines, cur = [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if B().width(t, size) <= maxw or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    ims = [B().image(l, size, (247, 245, 240, 255)) for l in lines]
+    tw = max(i.width for i in ims)
+    th = sum(i.height for i in ims) + 6 * (len(ims) - 1)
+    out = Image.new("RGBA", (tw + 8, th + 4), (0, 0, 0, 0))
+    y = 0
+    for i in ims:
+        out.alpha_composite(i, ((tw - i.width) // 2, y))
+        y += i.height + 6
+    _SUB_CACHE[key] = out
+    return out
+
+
+def sub_times(scene, t_local):
+    """VO-র ভেতরে চাংকগুলো ছড়ানো — দৈর্ঘ্যের অনুপাতে।"""
+    if not scene.vo or not scene.subs:
+        return None
+    dur = vo_len(scene.vo)
+    t0 = scene.vo_at
+    chunks = scene.subs
+    total = sum(len(c) for c in chunks) or 1
+    t = t0
+    for c in chunks:
+        d = max(0.9, dur * len(c) / total)
+        if t0 - 0.05 <= t_local < t0 + dur + 0.25 and t_local < t + d + 0.1:
+            return c
+        t += d
+    return None
+
+
+def draw_subs(im, scene, t_local, dy=0):
+    txt = sub_times(scene, t_local)
+    if not txt:
+        return
+    s = sub_img(txt)
+    x = (W - s.width) // 2
+    y = 1610 + dy - s.height
+    band = Image.new("RGBA", (W, s.height + 40), (12, 12, 16, 180))
+    im.alpha_composite(band, (0, y - 20))
+    im.alpha_composite(s, (x, y))
+
+
+# ------------------------------------------------------------------- রেন্ডার
+def scene_at(T, t):
+    acc = 0.0
+    for i, s in enumerate(T):
+        if t < acc + s.dur - 1e-9:
+            return i, s, t - acc
+        acc += s.dur
+    return len(T) - 1, T[-1], T[-1].dur - 1e-6
+
+
+def draw_scene(s, u, t_local):
+    z, fx, fy = cam_lerp(*s.cam, u)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    c = PL.Ctx(im, zoom=z, fx=fx, fy=fy)
+    st = dict(t=t_local, dur=s.dur, vo_at=s.vo_at, u=u)
+    out = s.draw(c, u, st) or c.im
+    return out
+
+
+def frame(i, T, sub=True):
+    t = i / FPS
+    k, s, tl = scene_at(T, t)
+    u = min(1.0, tl / s.dur)
+    im = draw_scene(s, u, tl)
+    # ক্রসফেড
+    if k > 0 and s.xf > 0 and tl < s.xf:
+        p = T[k - 1]
+        prev = draw_scene(p, 1.0, p.dur - 1e-6)
+        a = tl / s.xf
+        im = Image.blend(prev, im, a)
+    if sub:
+        draw_subs(im, s, tl)
+    # ফেড ইন/আউট (কালো)
+    t_tot = sum(x.dur for x in T)
+    fade = 1.0
+    if t < 0.5:
+        fade = t / 0.5
+    if t > t_tot - 1.2:
+        fade = max(0.0, (t_tot - t) / 1.2)
+    if fade < 1.0:
+        black = Image.new("RGBA", im.size, (0, 0, 0, 255))
+        im = Image.blend(black, im, fade)
+    return im.convert("RGB")
+
+
+# -------------------------------------------------------------------- অডিও
+def _silent_vo(T):
+    """--novo রেন্ডারে VO বাদ।"""
+    global voice_path
+    voice_path = lambda k: None
+
+
+def build_audio(T, path):
+    import random
+    total = sum(s.dur for s in T)
+    sr = 44100
+    n = int(total * sr) + sr
+    buf = np.zeros(n, np.float32)
+
+
+    # ---- নিচের স্তর: ড্রোন + হৃদস্পন্দন + ঝড়
+    tt = np.arange(n) / sr
+    drone = (0.030 * np.sin(2 * np.pi * 55 * tt) + 0.020 * np.sin(2 * np.pi * 82.5 * tt)
+             + 0.012 * np.sin(2 * np.pi * 110 * tt))
+    lfo = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * tt - 1.2)
+    buf += (drone * lfo).astype(np.float32)
+
+    beat = 0.0
+    acc = 0.0
+    for s in T:
+        lvl = 0.080 if s.name in ("jail", "crowd", "arrest", "file", "back", "silence",
+                                  "reveal", "shave", "office", "sikdar1") else 0.040
+        if s.name in ("wind", "black", "end"):
+            lvl = 0.030
+        i0, i1 = int(acc * sr), int((acc + s.dur) * sr)
+        t_seg = tt[i0:i1] - acc
+        per = 1.05 if s.name not in ("reveal", "back") else 0.78
+        pulse = np.exp(-((t_seg % per) ** 2) / 0.0035)
+        buf[i0:i1] += (pulse * lvl * np.sin(2 * np.pi * 58 * t_seg)).astype(np.float32)
+        acc += s.dur
+
+    # ---- বৃষ্টি/হাওয়া (হোয়াইট নয়েজ, ধীরে বাড়ে)
+    rnd = np.random.default_rng(5)
+    noise = rnd.normal(0, 1, n).astype(np.float32)
+    k = np.ones(1200, np.float32) / 1200
+    noise = np.convolve(noise, k, mode="same")
+    sw = 0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * tt)
+    buf += (noise * sw * 0.35).astype(np.float32)
+
+    # ---- স্তরটা আলাদা করে নরম ক্লিপ, তারপর ভয়েস
+    dry, buf = buf, np.zeros(n, np.float32)
+    acc = 0.0
+    for sc in T:
+        if sc.vo:
+            p = voice_path(sc.vo)
+            if p:
+                a, vsr = pcm(p, sr)
+                i0 = int((acc + sc.vo_at) * sr)
+                seg = a[:max(0, n - i0)]
+                buf[i0:i0 + len(seg)] += seg * 0.92
+        acc += sc.dur
+    buf += np.tanh(dry * 1.6) * 0.95
+    peak = float(np.max(np.abs(buf))) or 1.0
+    buf = buf / peak * 0.94
+    st = np.stack([buf, buf], axis=1)
+    pcm16 = (st * 32767).astype(np.int16)
+    with wave.open(path, "wb") as f:
+        f.setnchannels(2)
+        f.setsampwidth(2)
+        f.setframerate(sr)
+        f.writeframes(pcm16.tobytes())
+    return path
+
+
+# ---------------------------------------------------------------------- main
+def main():
+    os.makedirs(BUILD, exist_ok=True)
+    T = build_timeline()
+    total = sum(s.dur for s in T)
+    print("মোট দৈর্ঘ্য", total, "সেকেন্ড,", int(total * FPS), "ফ্রেম")
+    if "--sheet" in sys.argv:
+        from PIL import ImageDraw
+        cols, rows = 4, 6
+        tw, th = 270, 480
+        sheet = Image.new("RGB", (cols * (tw + 6), rows * (th + 6)), (18, 18, 18))
+        for i, s in enumerate(T):
+            im = draw_scene(s, 0.55, s.dur * 0.55)
+            sheet.paste(im.convert("RGB").resize((tw, th)),
+                        ((i % cols) * (tw + 6) + 3, (i // cols) * (th + 6) + 3))
+        sheet.save(os.path.join(BUILD, "film-sheet.png"))
+        print("build/film-sheet.png")
+        return
+
+    prev = None
+    if "--preview" in sys.argv:
+        secs = float(sys.argv[sys.argv.index("--preview") + 1])
+        nfr = int(secs * FPS)
+        prev = os.path.join(BUILD, "preview-1080x1920.mp4")
+        cmd = [SM.ffmpeg(), "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+               "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-an",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+               "-pix_fmt", "yuv420p", prev]
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        for i in range(nfr):
+            proc.stdin.write(frame(i, T).tobytes())
+            if i % 60 == 0:
+                print("  ", i, "/", nfr, flush=True)
+        proc.stdin.close()
+        proc.wait()
+        aud = build_audio(T, os.path.join(BUILD, "mix_preview.wav"))
+        pv2 = prev.replace(".mp4", "-snd.mp4")
+        subprocess.run([SM.ffmpeg(), "-y", "-v", "error", "-i", prev, "-i", aud,
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", str(secs),
+                        "-movflags", "+faststart", pv2], check=True)
+        print("→", pv2)
+        return
+
+    no_vo = "--novo" in sys.argv
+    vid = os.path.join(BUILD, "video.mp4")
+    cmd = [SM.ffmpeg(), "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
+           "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
+           "-movflags", "+faststart", vid]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    nfr = int(total * FPS)
+    for i in range(nfr):
+        proc.stdin.write(frame(i, T, sub=not no_vo).tobytes())
+        if i % 150 == 0:
+            print("  ", i, "/", nfr, flush=True)
+    proc.stdin.close()
+    proc.wait()
+
+    if no_vo:
+        _silent_vo(T)
+    aud = build_audio(T, os.path.join(BUILD, "mix.wav"))
+    out = os.path.join(HERE, "salam-sir-flat-part1-1080x1920.mp4" if not no_vo
+                       else "salam-sir-flat-part1-visualcut-1080x1920.mp4")
+    subprocess.run([SM.ffmpeg(), "-y", "-v", "error", "-i", vid, "-i", aud,
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                    "-shortest", "-movflags", "+faststart", out], check=True)
+    print("→", out, os.path.getsize(out) // 1024, "KB")
+    small = os.path.join(HERE, "salam-sir-flat-part1-720x1280.mp4" if not no_vo
+                         else "salam-sir-flat-part1-visualcut-720x1280.mp4")
+    subprocess.run([SM.ffmpeg(), "-y", "-v", "error", "-i", out, "-vf",
+                    "scale=720:1280", "-c:v", "libx264", "-preset", "slow",
+                    "-crf", "25", "-maxrate", "3.2M", "-bufsize", "6M",
+                    "-c:a", "aac", "-b:a", "160k", small], check=True)
+    print("→", small, os.path.getsize(small) // 1024, "KB")
+
+
+if __name__ == "__main__":
+    main()

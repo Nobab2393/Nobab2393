@@ -55,15 +55,16 @@ def bez(p0, p1, p2, t):
 class Pen:
     """এক স্কেলে সব মাপ — কার্ডের প্রস্থকে ১ ধরে।"""
 
-    def __init__(self, d, W, S):
+    def __init__(self, d, W, S, off=(0, 0)):
         self.d, self.W, self.S = d, W, S
+        self.off = off
         self.lw = LW * W * S
 
     def s(self, v):
         return v * self.W * self.S
 
     def p(self, xy):
-        return (self.s(xy[0]), self.s(xy[1]))
+        return (self.s(xy[0]) + self.off[0], self.s(xy[1]) + self.off[1])
 
     def line(self, pts, fill, w=None, cap="round"):
         d = self.d
