@@ -278,9 +278,9 @@ def rnd_face(d, hc, hr, hw, turn, p, col):
     mw = hr * 0.34
     mood = clamp(p["mood"], -1, 1)
     if m < 0.10:
-        y0 = my - mood * hr * 0.05
-        d.line([(ex - mw, y0 + mood * hr * 0.05), (ex, y0 - mood * hr * 0.02),
-                (ex + mw, y0 + mood * hr * 0.05)], fill=fc,
+        y0 = my + mood * hr * 0.05
+        d.line([(ex - mw, y0 - mood * hr * 0.055), (ex, y0 + mood * hr * 0.03),
+                (ex + mw, y0 - mood * hr * 0.055)], fill=fc,
                width=max(2, int(hr * 0.08)), joint="curve")
     else:
         hgt = hr * (0.10 + 0.34 * m)
@@ -486,7 +486,7 @@ def vignette(im, strength=0.5):
 
 
 # ---------------------------------------------------------------- ক্যামেরা
-def compose(layers, figs=(), cam=None, rot=None):
+def compose(layers, figs=(), cam=None, rot=None, fore=()):
     """লেয়ার + ফিগার → ফ্রেম। figs = [(fig, feet_y, ground_shadow?)]"""
     cam = cam or {}
     px, py = cam.get("x", 0.0), cam.get("y", 0.0)
@@ -505,14 +505,18 @@ def compose(layers, figs=(), cam=None, rot=None):
         rim_light(canvas, m, (255, 198, 132), (6, -8), 2.4, 0.72)
         rim_light(canvas, m, (108, 168, 226), (-7, -5), 3.0, 0.26)
 
-    im = canvas.crop((PAD, PAD, PAD + W, PAD + H)).convert("RGB")
+    for lay, par in fore:
+        canvas.alpha_composite(lay.convert("RGBA"),
+                               (int(PAD - px * par), int(PAD - py * par)))
+
+    im = canvas.crop((PAD, PAD, PAD + W, PAD + H))
     if abs(zoom - 1.0) > 1e-4:
         cw, chh = W / zoom, H / zoom
         im = im.resize((W, H), Image.LANCZOS,
                        box=(W / 2 - cw / 2, H / 2 - chh / 2, W / 2 + cw / 2, H / 2 + chh / 2))
     if rot:
         im = im.rotate(rot, resample=Image.BICUBIC)
-    return im
+    return im if im.mode == "RGBA" else im.convert("RGBA")
 
 
 def fig_at(p, ch, ground, scale=1.0, alpha=1.0, shade=1.0):
