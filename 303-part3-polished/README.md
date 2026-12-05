@@ -1,0 +1,9 @@
+# ৩টা ৩ মিনিট — Part 3, polished revision
+
+This is a revision of the approved Part 3 production, using the same story, selected voices and 2:16 timing. It adds tighter speaker and reaction framing, shows Tamim speaking in sync during selected narrated thoughts, gives the tenant a listening reaction before the final empty-corridor shot, and corrects the first subtitle's timing. Mouth opening and speaking gestures now respond to a 40 ms RMS window from the actual voice samples at each frame, rather than alternating mouth shapes at a fixed rate. Voiceover-only shots remain voiceovers. This is amplitude-based synchronization, **not phoneme-level lip sync**.
+
+The 1080×1920, 24 fps canvas is native resolution; the AI-generated illustrated backgrounds and some close-ups are enlarged. Figures, expressions, atmospheric overlays and props are procedural 2D, not 3D or hand-keyed animation. The original voice clips and art remain in `../303-part3-cinematic-production/`; supporting plates and gait assets are also drawn from the prior episode and test directories. Audio was technically checked, not auditioned.
+
+The MP4 decoded successfully at 2:16, with 3,264 video frames. The decoded 80–82-second pre-door interval has zero PCM peak; the 122.7–124.7-second pause before the final sentence has a peak of one 16-bit PCM level. At the chosen energy threshold, every voiced frame had an active subtitle in the source timing check. That check does not establish exact word or phoneme alignment.
+
+To reproduce, install Pillow, NumPy, freetype-py, uharfbuzz and imageio-ffmpeg, then run `python 303-part3-polished/render.py` from the repository root. Temporary resampled voice clips and `mix.wav` are generated locally. Run `python 303-part3-polished/verify_sync.py` after rendering for timing and decode checks. The included Hind Siliguri font is distributed under its OFL license.
