@@ -32,6 +32,7 @@ def _vpath(k):
 
 F.voice_path = _vpath
 import plate as P           # noqa: E402
+import vo as VO            # noqa: E402
 
 W, H, FPS = 1080, 1920, 24
 BUILD = os.path.join(HERE, "build")
@@ -156,32 +157,41 @@ def draw_idcard(tl, dur):
 # ---------------------------------------------------------------- শট-তালিকা
 def S(name, dur, plate=None, cam=(1.02, 1.14, 0.50, 0.50, 0.30, 0.32),
       vo=None, vo_at=0.65, talk=None, rain=0, seed=3, draw=None,
-      fade_in=0.0, fade_out=0.0, lines=None, label="সালাম, স্যার", overlay=None, note=False, sweep=0.0, smoke=0.0):
+      fade_in=0.0, fade_out=0.0, lines=None, label="সালাম, স্যার", overlay=None, note=False, sweep=0.0, smoke=0.0, blink=None):
     return dict(name=name, dur=dur, plate=plate, cam=cam, vo=vo, vo_at=vo_at, talk=talk,
                 rain=rain, seed=seed, draw=draw, fade_in=fade_in, fade_out=fade_out,
                 lines=lines, label=label, overlay=overlay,
-                sweep=sweep, smoke=smoke)
+                sweep=sweep, smoke=smoke, blink=blink)
 
 
 def timeline():
+    T = _timeline()
+    for sc in T:
+        need = VO.need(sc["name"])
+        if need:
+            sc["dur"] = round(max(sc["dur"], need + 0.15), 2)
+    return T
+
+
+def _timeline():
     return [
         S("wind", 3.0, "build/plate-wind.png", (1.04, 1.18, 0.50, 0.52, 0.52, 0.46),
           rain=46, seed=5, fade_in=0.8, sweep=0.10),
         S("mirror", 8.2, "build/probe-mirror.png", (1.10, 1.40, 0.50, 0.49, 0.24, 0.20),
-          vo="k1", vo_at=0.75, rain=24, seed=7, sweep=0.11),
+          vo="k1", vo_at=0.75, rain=24, seed=7, sweep=0.11, blink="build/blink-mirror.png"),
         S("title", 2.4, draw=draw_title, fade_in=0.3, fade_out=0.4, sweep=0.14),
         S("tv", 5.4, "build/plate-tv.png", (1.02, 1.18, 0.50, 0.50, 0.50, 0.44),
-          vo="k2", vo_at=0.50),
+          vo="k2", vo_at=0.50, blink="build/blink-tv.png"),
         S("arrest", 7.0, "build/plate-arrest.png", (1.06, 1.26, 0.48, 0.50, 0.52, 0.46),
-          rain=70, seed=9, sweep=0.06),
+          rain=70, seed=9, sweep=0.06, blink="build/blink-arrest.png"),
         S("jail", 7.2, "build/plate-jail.png", (1.24, 1.38, 0.58, 0.575, 0.405, 0.395),
-          vo="k3", vo_at=0.35, smoke=0.05),
-        S("jail2", 5.8, "build/plate-jail.png", (1.12, 1.26, 0.50, 0.52, 0.50, 0.47)),
+          vo="k3", vo_at=0.35, smoke=0.05, blink="build/blink-jail.png"),
+        S("jail2", 5.8, "build/plate-jail.png", (1.12, 1.26, 0.50, 0.52, 0.50, 0.47), blink="build/blink-jail.png"),
         S("shave", 5.2, "build/plate-shave.png", (1.04, 1.22, 0.50, 0.50, 0.50, 0.44),
-          vo="k4", vo_at=0.50),
+          vo="k4", vo_at=0.50, blink="build/blink-shave.png"),
         S("idcard", 4.0, draw=draw_idcard),
         S("office", 7.0, "build/plate-office.png", (1.04, 1.20, 0.50, 0.46, 0.50, 0.46),
-          vo="sik_a", vo_at=0.60, talk="build/plate-office-talk.png", smoke=0.20, sweep=0.04),
+          vo="sik_a", vo_at=0.60, talk="build/plate-office-talk.png", smoke=0.20, sweep=0.04, blink="build/blink-office.png"),
         S("dash", 6.2, "build/plate-dash.png", (1.06, 1.24, 0.50, 0.50, 0.60, 0.56),
           vo="k5", vo_at=0.50, rain=18, seed=13, sweep=0.09),
         S("file", 10.0, "build/plate-file.png", (1.02, 1.16, 0.50, 0.46, 0.58, 0.54),
@@ -190,11 +200,11 @@ def timeline():
         S("phone", 5.6, "build/plate-phone.png", (1.08, 1.22, 0.50, 0.50, 0.48, 0.44)),
         S("back", 8.6, "build/plate-back.png", (1.06, 1.24, 0.50, 0.50, 0.54, 0.50),
           vo="sik_b", vo_at=0.70, talk="build/plate-back-talk.png", rain=14, seed=17,
-          sweep=0.10, smoke=0.06),
+          sweep=0.10, smoke=0.06, blink="build/blink-back.png"),
         S("silence", 3.0, "build/probe-mirror.png", (1.55, 1.78, 0.50, 0.50, 0.245, 0.235),
           rain=10, seed=19),
         S("reveal", 9.0, "build/probe-reveal.png", (1.14, 1.44, 0.50, 0.50, 0.50, 0.44),
-          vo="k9", vo_at=0.75, rain=16, seed=23, sweep=0.05),
+          vo="k9", vo_at=0.75, rain=16, seed=23, sweep=0.05, blink="build/blink-reveal.png"),
         S("black", 1.6, draw=draw_black, fade_in=0.2, fade_out=0.2),
         S("next", 5.0, draw=draw_next, fade_in=0.4, fade_out=0.4, sweep=0.16),
         S("end", 5.4, draw=draw_end, fade_in=0.5, fade_out=0.6, sweep=0.14),
@@ -203,23 +213,20 @@ def timeline():
 
 # ---------------------------------------------------------------- সাবটাইটেল
 def line_slots(sc):
-    lines = sc.get("lines")
-    if lines is None:
-        lines = F.VO.get(sc["vo"]) if sc.get("vo") else []
-    if not lines:
-        return []
-    start = max(0.5, sc["vo_at"] - 0.2)
-    span = max(1.0, sc["dur"] - start - 0.25)
-    tot = sum(len(x) for x in lines) or 1
-    out, acc = [], start
-    for x in lines:
-        d = span * len(x) / tot
-        out.append((acc, acc + d, x))
-        acc += d
+    """[(start, end, text, speaker)] — কণ্ঠের আসল দৈর্ঘ্য থেকে।"""
+    out = []
+    for start, d, text, who, key in VO.plan(sc["name"]):
+        out.append((start, start + d, text, who))
+    if not out and sc.get("lines"):
+        start = max(0.5, sc.get("vo_at", 0.6) - 0.2)
+        span = max(1.0, sc["dur"] - start - 0.25)
+        for i, x in enumerate(sc["lines"]):
+            d = span / len(sc["lines"])
+            out.append((start + i * d, start + (i + 1) * d, x, "arif"))
     return out
 
 
-def subs(im, text, label, alpha=1.0, size=46, y=1578):
+def subs(im, text, label, alpha=1.0, size=46, y=1578, col=(198, 56, 46)):
     if alpha <= 0.02:
         return
     s = B().image(text, size, (250, 246, 236, 255))
@@ -235,10 +242,10 @@ def subs(im, text, label, alpha=1.0, size=46, y=1578):
     im.alpha_composite(sh, (x + 2, y + 3))
     im.alpha_composite(s, (x, y))
     ImageDraw.Draw(im).rectangle([x - 27, y + 8, x - 23, y + s.height - 8],
-                                 fill=(198, 56, 46, int(255 * alpha)))
+                                 fill=tuple(col) + (int(255 * alpha),))
     if label:
-        lab = B().image(label, 20, (150, 142, 132, int(190 * alpha)))
-        im.alpha_composite(lab, (x, y - 34))
+        lab = B().image(label, 21, tuple(col) + (int(225 * alpha),))
+        im.alpha_composite(lab, (x, y - 36))
 
 
 def draw_note(tl, dur):
@@ -354,22 +361,53 @@ def scene_mask(sc):
 
 
 def mouth_env(sc):
-    if not sc.get("vo"):
-        return None
-    key = sc["name"] + "|env"
+    """শটের প্রতি ফ্রেমে মুখ-খোলার মাত্রা — লাইন-ধরে, ফাঁকা জায়গায় শূন্য।"""
+    key = sc["name"] + "|env3"
     if key not in _CACHE:
-        p = F.voice_path(sc["vo"])
-        if not p:
-            return None
-        _CACHE[key] = P.env_from_audio(p, sc["dur"], FPS)
+        _CACHE[key] = VO.env(sc["name"], sc["dur"] + 0.5, FPS)
     return _CACHE[key]
 
 
+def blink_mask(sc):
+    key = sc["name"] + "|blinkmask"
+    if key not in _CACHE:
+        a = plate_img(sc["plate"])
+        b = plate_img(sc["blink"])
+        d = np.abs(np.asarray(a, np.int16) - np.asarray(b, np.int16)).max(-1)
+        m = (d > 14).astype(np.uint8) * 255
+        _CACHE[key] = (Image.fromarray(m, "L").filter(ImageFilter.MaxFilter(7))
+                       .filter(ImageFilter.GaussianBlur(3.0)))
+    return _CACHE[key]
+
+
+def blink_times(sc):
+    key = sc["name"] + "|blinkt"
+    if key not in _CACHE:
+        rnd = np.random.default_rng(abs(hash(sc["name"])) % 997)
+        ts, t = [], 0.85 + 0.9 * rnd.random()
+        while t < sc["dur"] - 0.4:
+            ts.append(float(t))
+            t += 3.0 + 2.6 * rnd.random()
+        _CACHE[key] = ts
+    return _CACHE[key]
+
+
+def blink_amount(sc, tl):
+    if not sc.get("blink"):
+        return 0.0
+    for t0 in blink_times(sc):
+        u = (tl - t0) / 0.19
+        if 0.0 <= u <= 1.0:
+            return float(np.sin(np.pi * u) ** 0.75)
+    return 0.0
+
+
 def _subs_for(sc, tl, im):
-    for a, b, text in line_slots(sc):
+    for a, b, text, who in line_slots(sc):
         if a <= tl <= b:
-            fin = min(1.0, (tl - a) / 0.28) * min(1.0, (b - tl) / 0.22)
-            subs(im, text, sc["label"], alpha=max(0.0, fin))
+            fin = min(1.0, (tl - a) / 0.26) * min(1.0, (b - tl) / 0.20)
+            sp = VO.SPEAKER.get(who, VO.SPEAKER["arif"])
+            subs(im, text, sp["name"], alpha=max(0.0, fin), col=sp["col"])
 
 
 def build_frame(sc, tl):
@@ -421,6 +459,17 @@ def build_frame(sc, tl):
                 m = m.point(lambda v: 255 if v > 96 else 0).filter(ImageFilter.GaussianBlur(2.0))
                 blended = Image.blend(im.convert("RGB"), tk, a)
                 im = Image.composite(blended, im.convert("RGB"), m).convert("RGBA")
+    if sc.get("blink") and os.path.exists(os.path.join(HERE, sc["blink"])):
+        b = blink_amount(sc, tl)
+        if b > 0.02:
+            bl = P.crop_frame(plate_img(sc["blink"]), zoom, fx, fy, (W, H))
+            bl = P.parallax(bl, tl, seed=abs(hash(sc["name"])) % 97,
+                            ax=7.0 if sc["dur"] > 6 else 4.5,
+                            ay=9.0 if sc["dur"] > 6 else 6.0)
+            m = P.crop_frame(blink_mask(sc).convert("RGB"), zoom, fx, fy,
+                             (W, H)).convert("L")
+            m = m.point(lambda v: int(v * b))
+            im = Image.composite(bl, im.convert("RGB"), m).convert("RGBA")
     if sc.get("smoke"):
         im = P.smoke(im.convert("RGB"), tl, seed=abs(hash(sc["name"])) % 13,
                      alpha=sc["smoke"]).convert("RGBA")
@@ -469,16 +518,8 @@ def render_shot(sc, out_w=1080):
 
 
 def audio_for(T):
-    class A:
-        pass
-    alist = []
-    for sc in T:
-        a = A()
-        a.name, a.dur, a.vo, a.vo_at = sc["name"], sc["dur"], sc["vo"], sc["vo_at"]
-        alist.append(a)
     path = os.path.join(BUILD, "audio3.wav")
-    F.build_audio(alist, path)
-    return path
+    return VO.mix([(s["name"], s["dur"]) for s in T], path)
 
 
 def build():
