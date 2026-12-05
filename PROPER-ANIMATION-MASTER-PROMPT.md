@@ -1,6 +1,6 @@
 # Master prompt — proper animation for any story
 
-**Standing user instruction:** Save this and follow it for every video from the next video onward. The user supplies the story or script, characters and looks, voice per character, and length (default approximately 2 minutes), with vertical 9:16, 1080×1920 as the default format. Communicate with the user in English unless they request otherwise. Use the saved `ANIMATED-TALKING-VLOG-STYLE-REFERENCE.md` for the art style, subject to project-specific directions. The following animation requirements apply to all future videos; where this master prompt specifies a general default that differs from the older vlog template (notably length), the newer master prompt takes precedence unless the user specifies otherwise.
+**Standing user instruction:** The newer `CINEMATIC-STICKMAN-MASTER-PROMPT.md` is now the default for future video projects and takes precedence over conflicting parts of this older prompt, including the art style, test duration and general length default. Retain the animation principles below where compatible, and use this reference when the user requests its style or workflow. Communicate with the user in English unless they request otherwise; follow project-specific directions.
 
 ## User's master prompt
 
