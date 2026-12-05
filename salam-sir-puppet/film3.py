@@ -363,6 +363,7 @@ def build_frame(sc, tl):
         im = P.grain(im, seed=int(tl * FPS) + 7, amount=5)
         im = im.convert("RGBA")
         _subs_for(sc, tl, im)
+        im = im.convert("RGB")
         if sc.get("fade_in"):
             im = Image.blend(Image.new("RGB", im.size, (0, 0, 0)), im,
                              min(1.0, tl / sc["fade_in"]))
@@ -396,7 +397,7 @@ def build_frame(sc, tl):
     im = im.convert("RGBA")
     _subs_for(sc, tl, im)
     im = im.convert("RGB")
-    im = P.grain(im, seed=int(tl * FPS) + (abs(hash(sc["name"])) % 1000))
+    im = P.grain(im, seed=int(tl * FPS) + (abs(hash(sc["name"])) % 1000), amount=5)
     if sc.get("fade_in"):
         im = Image.blend(Image.new("RGB", im.size, (0, 0, 0)), im,
                          min(1.0, tl / sc["fade_in"]))
@@ -414,7 +415,8 @@ def render_shot(sc, out_w=1080):
     n = int(round(sc["dur"] * FPS))
     enc = subprocess.Popen([ff, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{out_w}x{out_h}", "-r", str(FPS), "-i", "-",
-                            "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                            "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+                            "-maxrate", "4M", "-bufsize", "8M",
                             "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
     for f in range(n):
         im = build_frame(sc, f / FPS)
@@ -455,8 +457,8 @@ def build():
                     "-shortest", "-movflags", "+faststart", master], check=True)
     small = os.path.join(HERE, "salam-sir-p2-cine-720x1280.mp4")
     subprocess.run([ff, "-y", "-v", "error", "-i", master, "-vf", "scale=720:1280",
-                    "-c:v", "libx264", "-preset", "slow", "-crf", "24",
-                    "-maxrate", "2.6M", "-bufsize", "5M", "-c:a", "copy",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "25",
+                    "-maxrate", "2.2M", "-bufsize", "4.5M", "-c:a", "copy",
                     "-movflags", "+faststart", small], check=True)
     print("→", master, os.path.getsize(master) // 1024, "KB")
     print("→", small, os.path.getsize(small) // 1024, "KB")
