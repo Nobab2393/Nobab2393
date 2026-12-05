@@ -156,46 +156,48 @@ def draw_idcard(tl, dur):
 # ---------------------------------------------------------------- শট-তালিকা
 def S(name, dur, plate=None, cam=(1.02, 1.14, 0.50, 0.50, 0.30, 0.32),
       vo=None, vo_at=0.65, talk=None, rain=0, seed=3, draw=None,
-      fade_in=0.0, fade_out=0.0, lines=None, label="সালাম, স্যার", overlay=None, note=False):
+      fade_in=0.0, fade_out=0.0, lines=None, label="সালাম, স্যার", overlay=None, note=False, sweep=0.0, smoke=0.0):
     return dict(name=name, dur=dur, plate=plate, cam=cam, vo=vo, vo_at=vo_at, talk=talk,
                 rain=rain, seed=seed, draw=draw, fade_in=fade_in, fade_out=fade_out,
-                lines=lines, label=label, overlay=overlay)
+                lines=lines, label=label, overlay=overlay,
+                sweep=sweep, smoke=smoke)
 
 
 def timeline():
     return [
         S("wind", 3.0, "build/plate-wind.png", (1.04, 1.18, 0.50, 0.52, 0.52, 0.46),
-          rain=46, seed=5, fade_in=0.8),
+          rain=46, seed=5, fade_in=0.8, sweep=0.10),
         S("mirror", 8.2, "build/probe-mirror.png", (1.10, 1.40, 0.50, 0.49, 0.24, 0.20),
-          vo="k1", vo_at=0.75, rain=24, seed=7),
-        S("title", 2.4, draw=draw_title, fade_in=0.3, fade_out=0.4),
+          vo="k1", vo_at=0.75, rain=24, seed=7, sweep=0.11),
+        S("title", 2.4, draw=draw_title, fade_in=0.3, fade_out=0.4, sweep=0.14),
         S("tv", 5.4, "build/plate-tv.png", (1.02, 1.18, 0.50, 0.50, 0.50, 0.44),
           vo="k2", vo_at=0.50),
         S("arrest", 7.0, "build/plate-arrest.png", (1.06, 1.26, 0.48, 0.50, 0.52, 0.46),
-          rain=70, seed=9),
+          rain=70, seed=9, sweep=0.06),
         S("jail", 7.2, "build/plate-jail.png", (1.24, 1.38, 0.58, 0.575, 0.405, 0.395),
-          vo="k3", vo_at=0.35),
+          vo="k3", vo_at=0.35, smoke=0.05),
         S("jail2", 5.8, "build/plate-jail.png", (1.12, 1.26, 0.50, 0.52, 0.50, 0.47)),
         S("shave", 5.2, "build/plate-shave.png", (1.04, 1.22, 0.50, 0.50, 0.50, 0.44),
           vo="k4", vo_at=0.50),
         S("idcard", 4.0, draw=draw_idcard),
         S("office", 7.0, "build/plate-office.png", (1.04, 1.20, 0.50, 0.46, 0.50, 0.46),
-          vo="sik_a", vo_at=0.60, talk="build/plate-office-talk.png"),
+          vo="sik_a", vo_at=0.60, talk="build/plate-office-talk.png", smoke=0.20, sweep=0.04),
         S("dash", 6.2, "build/plate-dash.png", (1.06, 1.24, 0.50, 0.50, 0.60, 0.56),
-          vo="k5", vo_at=0.50, rain=18, seed=13),
+          vo="k5", vo_at=0.50, rain=18, seed=13, sweep=0.09),
         S("file", 10.0, "build/plate-file.png", (1.02, 1.16, 0.50, 0.46, 0.58, 0.54),
-          vo="k7", vo_at=0.75),
+          vo="k7", vo_at=0.75, smoke=0.10),
         S("note", 5.2, draw=draw_note, lines=["এই লেখাটা… মামার।"]),
         S("phone", 5.6, "build/plate-phone.png", (1.08, 1.22, 0.50, 0.50, 0.48, 0.44)),
         S("back", 8.6, "build/plate-back.png", (1.06, 1.24, 0.50, 0.50, 0.54, 0.50),
-          vo="sik_b", vo_at=0.70, talk="build/plate-back-talk.png", rain=14, seed=17),
+          vo="sik_b", vo_at=0.70, talk="build/plate-back-talk.png", rain=14, seed=17,
+          sweep=0.10, smoke=0.06),
         S("silence", 3.0, "build/probe-mirror.png", (1.55, 1.78, 0.50, 0.50, 0.245, 0.235),
           rain=10, seed=19),
         S("reveal", 9.0, "build/probe-reveal.png", (1.14, 1.44, 0.50, 0.50, 0.50, 0.44),
-          vo="k9", vo_at=0.75, rain=16, seed=23),
+          vo="k9", vo_at=0.75, rain=16, seed=23, sweep=0.05),
         S("black", 1.6, draw=draw_black, fade_in=0.2, fade_out=0.2),
-        S("next", 5.0, draw=draw_next, fade_in=0.4, fade_out=0.4),
-        S("end", 5.4, draw=draw_end, fade_in=0.5, fade_out=0.6),
+        S("next", 5.0, draw=draw_next, fade_in=0.4, fade_out=0.4, sweep=0.16),
+        S("end", 5.4, draw=draw_end, fade_in=0.5, fade_out=0.6, sweep=0.14),
     ]
 
 
@@ -373,7 +375,13 @@ def _subs_for(sc, tl, im):
 def build_frame(sc, tl):
     if sc.get("draw"):
         im = sc["draw"](tl, sc["dur"]).convert("RGBA")
+        if sc["name"] != "black":
+            im = P.drift(im.convert("RGB"), tl, sc["dur"], zoom=0.065, ax=9.0,
+                         ay=11.0).convert("RGBA")
         im = im.convert("RGB")
+        if sc.get("sweep"):
+            im = P.light_sweep(im, tl + 3.0, seed=abs(hash(sc["name"])) % 11,
+                               amp=sc["sweep"], period=7.5)
         im = P.grain(im, seed=int(tl * FPS) + 7, amount=5)
         im = im.convert("RGBA")
         _subs_for(sc, tl, im)
@@ -390,16 +398,36 @@ def build_frame(sc, tl):
     k = P.ease(tl / sc["dur"])
     zoom = (z0 + (z1 - z0) * k) * (1.0 + P.handheld(tl, 0.0018))
     fx, fy = fx0 + (fx1 - fx0) * k, fy0 + (fy1 - fy0) * k
-    im = P.crop_frame(src, zoom, fx, fy, (W, H)).convert("RGBA")
+    im = P.crop_frame(src, zoom, fx, fy, (W, H)).convert("RGB")
+    im = P.parallax(im, tl, seed=abs(hash(sc["name"])) % 97,
+                    ax=7.0 if sc["dur"] > 6 else 4.5,
+                    ay=9.0 if sc["dur"] > 6 else 6.0).convert("RGBA")
     if sc.get("talk") and os.path.exists(os.path.join(HERE, sc["talk"])):
         env = mouth_env(sc)
         f = int(tl * FPS)
-        if env is not None and f < len(env) and env[f] >= 0.20:
-            tk = P.crop_frame(plate_img(sc["talk"]), zoom, fx, fy, (W, H))
-            m = P.crop_frame(scene_mask(sc).convert("RGB"), zoom, fx, fy,
-                             (W, H)).convert("L")
-            m = m.point(lambda v: 255 if v > 96 else 0).filter(ImageFilter.GaussianBlur(2.0))
-            im = Image.composite(tk, im.convert("RGB"), m).convert("RGBA")
+        if env is not None and len(env):
+            v = float(env[min(f, len(env) - 1)])
+            prev = float(env[max(0, min(f - 1, len(env) - 1))])
+            nxt = float(env[min(f + 1, len(env) - 1)])
+            v = (prev + 2 * v + nxt) / 4.0                     # স্মুথ
+            a = max(0.0, min(1.0, (v - 0.10) / 0.42))          # ধারাবাহিক খোলা
+            if a > 0.02:
+                tk = P.crop_frame(plate_img(sc["talk"]), zoom, fx, fy, (W, H))
+                tk = P.parallax(tk, tl, seed=abs(hash(sc["name"])) % 97,
+                                ax=7.0 if sc["dur"] > 6 else 4.5,
+                                ay=9.0 if sc["dur"] > 6 else 6.0)
+                m = P.crop_frame(scene_mask(sc).convert("RGB"), zoom, fx, fy,
+                                 (W, H)).convert("L")
+                m = m.point(lambda v: 255 if v > 96 else 0).filter(ImageFilter.GaussianBlur(2.0))
+                blended = Image.blend(im.convert("RGB"), tk, a)
+                im = Image.composite(blended, im.convert("RGB"), m).convert("RGBA")
+    if sc.get("smoke"):
+        im = P.smoke(im.convert("RGB"), tl, seed=abs(hash(sc["name"])) % 13,
+                     alpha=sc["smoke"]).convert("RGBA")
+    if sc.get("sweep"):
+        im = P.light_sweep(im.convert("RGB"), tl + abs(hash(sc["name"])) % 7,
+                           seed=abs(hash(sc["name"])) % 11,
+                           amp=sc["sweep"]).convert("RGBA")
     if sc.get("overlay") == "hand":
         draw_hand(im, tl)
     if sc["rain"]:
