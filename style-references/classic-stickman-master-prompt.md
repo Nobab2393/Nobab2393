@@ -1,6 +1,6 @@
 # Classic Stickman — master prompt for future projects
 
-This classic-stickman style remains available when requested; the newer cinematic-stickman prompt is the current default for future projects. The creative specification is a target, not a guarantee of available capabilities. If a requirement cannot be met with available tools, say so; never silently replace real animation with a slideshow.
+This classic-stickman style remains available when requested; the newer 2D cel-shaded acting prompt is the current default for future projects. The creative specification is a target, not a guarantee of available capabilities. If a requirement cannot be met with available tools, say so; never silently replace real animation with a slideshow.
 
 ## Look
 - Clean classic stick figures with round heads and line bodies, arms and legs.
