@@ -184,6 +184,50 @@ def _fk(p, s):
                 pr=pr)
 
 
+
+def _hair(d, hc, hr, hw, ch, col):
+    """চুল: মাথার ওপর নরম ক্রেসেন্ট (সোজা কিনারা নেই) + লম্বা স্ট্র্যান্ড।"""
+    kind = ch.get("hair")
+    if not kind:
+        return
+    dark = tuple(int(c * 0.74) for c in col[:3]) + (255,)
+
+    def crescent(drop=0.30, thick=1.05, inner=0.88):
+        # বাইরের বৃত্ত রঙিন, ভেতরের বৃত্ত মাথার গাঢ় রঙে → বাঁকা হেয়ারলাইন
+        d.ellipse([hc[0] - hw * thick, hc[1] - hr * (thick + 0.04),
+                   hc[0] + hw * thick, hc[1] + hr * (thick - 0.02)], fill=dark)
+        d.ellipse([hc[0] - hw * inner, hc[1] - hr * inner + hr * drop,
+                   hc[0] + hw * inner, hc[1] + hr * inner + hr * drop], fill=DARK + (255,))
+
+    def strand(sgn, length, r0, r1, wob=0.05):
+        steps = 26
+        inner, outer = [], []
+        for i in range(steps):
+            u = i / (steps - 1.0)
+            x = hc[0] + sgn * hw * (0.86 + wob * math.sin(u * 2.2))
+            y = hc[1] - hr * 0.45 + u * hr * length
+            r = hw * (r0 + (r1 - r0) * u)
+            inner.append((x - sgn * r, y))
+            outer.append((x + sgn * r, y))
+        d.polygon(inner + outer[::-1], fill=dark)
+        tx = (inner[-1][0] + outer[-1][0]) / 2.0
+        ty = inner[-1][1]
+        r_tip = hw * r1
+        d.ellipse([tx - r_tip, ty - r_tip, tx + r_tip, ty + r_tip], fill=dark)
+
+    if kind == "long":
+        crescent(drop=0.42, thick=1.06, inner=0.86)
+        strand(-1, 2.75, 0.20, 0.075)
+        strand(1, 2.75, 0.20, 0.075)
+    elif kind == "bun":
+        crescent(drop=0.10, thick=1.03, inner=0.93)
+        d.ellipse([hc[0] - hw * 0.20, hc[1] - hr * 1.46,
+                   hc[0] + hw * 0.20, hc[1] - hr * 1.06], fill=dark)
+    elif kind == "pony":
+        crescent(drop=0.20, thick=1.04, inner=0.90)
+        strand(1, 2.1, 0.22, 0.09, wob=0.22)
+
+
 def figure(p, ch, ground=None, scale=1.0, alpha=1.0, shade=1.0, face=True):
     """fig → (RGBA লেয়ার, সিলুয়েট, পায়ের y)।"""
     s = scale
@@ -195,35 +239,36 @@ def figure(p, ch, ground=None, scale=1.0, alpha=1.0, shade=1.0, face=True):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     col = tuple(int(c * shade) for c in ch["col"]) + (255,)
-    far = tuple(int(c * shade * 0.62) for c in ch["col"]) + (255,)
-    lw = max(2, int(PROP["lw"] * s))
+    far = tuple(int(c * shade * 0.72) for c in ch["col"]) + (255,)
+    lw = max(2, int(PROP["lw"] * s * 0.70))       # চিকন, স্লিক লাইন
 
     def P(pt):
         return (ox + pt[0], oy + pt[1] + PAD * 0)
 
-    def seg(a, b, c, w, caps=True):
-        d.line([P(a), P(b)], fill=c, width=int(w), joint="curve")
+    def lift(c, k=0.5):
+        return tuple(int(v + (255 - v) * k) for v in c[:3]) + (c[3] if len(c) > 3 else 255,)
+
+    def chain(pts, c, w, caps=True):
+        pp = [P(q) for q in pts]
+        d.line(pp, fill=c, width=max(1, int(w)), joint="curve")
         if caps:
-            r = w * 0.44
-            for e in (a, b):
-                x, y = P(e)
-                d.ellipse([x - r, y - r, x + r, y + r], fill=c)
+            r = w * 0.5
+            for e in (pp[0], pp[-1]):
+                d.ellipse([e[0] - r, e[1] - r, e[0] + r, e[1] + r], fill=c)
+        # চকচকে ভাব — লাইনের কোর-এ হালকা স্ট্রোক (কোনো সিম/সাঁই নেই)
+        if w >= 6:
+            d.line(pp, fill=lift(c, 0.22), width=max(1, int(w * 0.34)))
 
     turn = clamp(p["turn"], -1, 1)
-    fw = max(2, lw * 0.82)
-    seg(j["sh"], j["el_r"], far, fw)
-    seg(j["el_r"], j["wr_r"], far, fw)
-    seg((-7 * s, 0), j["kn_r"], far, fw)
-    seg(j["kn_r"], j["an_r"], far, fw)
-    seg(j["an_r"], j["ft_r"], far, fw * 0.9)
+    fw = max(2, lw * 0.86)
+    # দূরের হাত/পা — একটা টানা রেখা, একটাই বাঁক
+    chain([j["sh"], j["el_r"], j["wr_r"]], far, fw)
+    chain([(-7 * s, 0), j["kn_r"], j["an_r"], j["ft_r"]], far, fw)
     # কোমরের ছোট রেখা — পা-জোড়া আলাদা করে চেনা যায়
-    d.line([P((-7 * s, 0)), P((7 * s, 0))], fill=col, width=int(lw * 0.9))
-    seg((0, 0), j["chest"], col, lw * 1.1)
-    seg((7 * s, 0), j["kn_l"], col, lw)
-    seg(j["kn_l"], j["an_l"], col, lw)
-    seg(j["an_l"], j["ft_l"], col, lw)
-    seg(j["sh"], j["el_l"], col, lw)
-    seg(j["el_l"], j["wr_l"], col, lw)
+    d.line([P((-7 * s, 0)), P((7 * s, 0))], fill=col, width=int(lw * 1.05))
+    chain([(0, 0), j["chest"]], col, lw * 1.08)
+    chain([(7 * s, 0), j["kn_l"], j["an_l"], j["ft_l"]], col, lw)
+    chain([j["sh"], j["el_l"], j["wr_l"]], col, lw)
 
     hc = P(j["head"])
     hr = PROP["head"] * s
@@ -233,6 +278,7 @@ def figure(p, ch, ground=None, scale=1.0, alpha=1.0, shade=1.0, face=True):
     if ch.get("cap"):
         d.chord([hc[0] - hw * 1.03, hc[1] - hr * 1.05, hc[0] + hw * 1.03, hc[1] + hr * 0.15],
                 180, 360, fill=tuple(int(c * shade) for c in ch["col"]) + (255,))
+    _hair(d, hc, hr, hw, ch, tuple(int(c * shade) for c in ch["col"]))
 
     if face:
         rnd_face(d, hc, hr, hw, turn, p, col)
@@ -302,6 +348,7 @@ def face_tile(size, ch, mouth=0.0, mood=0.1, eyes=1.0, brow=0.0, turn=0.0):
     if ch.get("cap"):
         d.chord([hc[0] - hw * 1.03, hc[1] - hr * 1.05, hc[0] + hw * 1.03, hc[1] + hr * 0.16],
                 180, 360, fill=col)
+    _hair(d, hc, hr, hw, ch, col)
     rnd_face(d, hc, hr, hw, turn, dict(nod=0.0, eyes=eyes, brow=brow,
                                        mouth=mouth, mood=mood), col)
     return im
