@@ -715,6 +715,8 @@ def main():
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--audio", action="store_true")
     ap.add_argument("--video", action="store_true")
+    ap.add_argument("--range", nargs=2, type=float, metavar=("A", "B"),
+                    help="render only seconds A..B to salam_seg.mp4")
     a = ap.parse_args()
     load_voices()
 
@@ -741,6 +743,26 @@ def main():
         os.makedirs(os.path.dirname(p), exist_ok=True)
         sheet.save(p)
         print("sheet ->", p)
+        return
+
+    if a.range:
+        import imageio_ffmpeg
+        ff = imageio_ffmpeg.get_ffmpeg_exe()
+        a0, b0 = a.range
+        f0, f1 = int(round(a0 * FPS)), int(round(b0 * FPS))
+        seg = os.path.join(HERE, "salam_seg.mp4")
+        p = subprocess.Popen([ff, "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                              "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                              "-c:v", "libx264", "-crf", "20", "-preset", "medium",
+                              "-pix_fmt", "yuv420p", seg],
+                             stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+        for i in range(f0, f1):
+            p.stdin.write(np.asarray(frame(i / FPS)).tobytes())
+            if i % 24 == 0:
+                print(f"  {i}/{f1}", flush=True)
+        p.stdin.close(); p.wait()
+        print("seg ->", seg)
         return
 
     if a.video:
