@@ -18,6 +18,19 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "flat"))
 from btext import B          # noqa: E402
 import film as F            # noqa: E402
+
+
+def _vpath(k):
+    """কণ্ঠের ফাইল — এই ফোল্ডার আগে, তারপর flat/audio।"""
+    for base in (os.path.join(HERE, "audio"), os.path.join(HERE, "..", "flat", "audio")):
+        for ext in (".mp3", ".wav"):
+            p = os.path.join(base, k + ext)
+            if os.path.exists(p):
+                return p
+    return None
+
+
+F.voice_path = _vpath
 import plate as P           # noqa: E402
 
 W, H, FPS = 1080, 1920, 24
@@ -160,8 +173,9 @@ def timeline():
           vo="k2", vo_at=0.50),
         S("arrest", 7.0, "build/plate-arrest.png", (1.06, 1.26, 0.48, 0.50, 0.52, 0.46),
           rain=70, seed=9),
-        S("jail", 13.0, "build/plate-jail.png", (1.22, 1.40, 0.58, 0.57, 0.40, 0.39),
-          vo="k3", vo_at=0.65),
+        S("jail", 7.2, "build/plate-jail.png", (1.24, 1.38, 0.58, 0.575, 0.405, 0.395),
+          vo="k3", vo_at=0.35),
+        S("jail2", 5.8, "build/plate-jail.png", (1.12, 1.26, 0.50, 0.52, 0.50, 0.47)),
         S("shave", 5.2, "build/plate-shave.png", (1.04, 1.22, 0.50, 0.50, 0.50, 0.44),
           vo="k4", vo_at=0.50),
         S("idcard", 4.0, draw=draw_idcard),
