@@ -1,6 +1,6 @@
 # Master prompt — cinematic stickman animation for any story
 
-**Standing user instruction:** The newer `CLASSIC-STICKMAN-MASTER-PROMPT.md` is the default for future videos and supersedes conflicting art-style defaults here. Preserve this cinematic reference for projects where the user explicitly requests it; apply compatible proper-animation requirements and project-specific directions. Speak to the user in English unless they request otherwise.
+**Standing user instruction:** This cinematic-stickman master is the latest default for future video projects and supersedes conflicting art-style defaults in `CLASSIC-STICKMAN-MASTER-PROMPT.md` and the vlog reference. Apply compatible requirements from `PROPER-ANIMATION-MASTER-PROMPT.md` and follow project-specific directions. Show the character sheet, then make a 5–10-second motion test and wait for explicit approval before making the full video. Speak to the user in English unless they request otherwise.
 
 ## User's master prompt
 

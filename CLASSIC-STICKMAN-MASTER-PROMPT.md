@@ -1,6 +1,6 @@
 # Master prompt — classic stickman animation for any story
 
-The user's newest standing default for future video projects. Apply it together with `PROPER-ANIMATION-MASTER-PROMPT.md` where compatible. This newer classic-stickman look supersedes the earlier cinematic-stickman and vlog art-style defaults unless the user requests otherwise; preserve those references for explicitly requested projects. Project-specific story and production notes override generic defaults. Communicate in English unless requested otherwise. Default deliverable: a GitHub download link.
+The later `CINEMATIC-STICKMAN-MASTER-PROMPT.md` is now the default for future video projects and supersedes conflicting visual-style requirements here. Preserve this classic reference for projects where the user explicitly requests it, and apply compatible proper-animation principles. Project-specific story and production notes override generic defaults. Communicate in English unless requested otherwise. Default deliverable: a GitHub download link.
 
 ## User's prompt
 
