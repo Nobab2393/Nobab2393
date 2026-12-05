@@ -226,26 +226,52 @@ def line_slots(sc):
     return out
 
 
-def subs(im, text, label, alpha=1.0, size=46, y=1578, col=(198, 56, 46)):
+def _wrap(text, size, maxw=940):
+    """লম্বা লাইন ভেঙে সর্বোচ্চ দুই লাইন — একই মাপে, সিনেমার রীতি।"""
+    im = B().image(text, size, (255, 255, 255, 255))
+    if im.width <= maxw:
+        return [text]
+    words = text.split(" ")
+    best, bi = None, 1
+    for i in range(1, len(words)):
+        a = " ".join(words[:i])
+        b = " ".join(words[i:])
+        w = max(B().image(a, size, (255, 255, 255, 255)).width,
+                B().image(b, size, (255, 255, 255, 255)).width)
+        if best is None or w < best:
+            best, bi = w, i
+    return [" ".join(words[:bi]), " ".join(words[bi:])]
+
+
+def subs(im, text, label, alpha=1.0, size=44, y=1566, col=(198, 56, 46)):
     if alpha <= 0.02:
         return
-    s = B().image(text, size, (250, 246, 236, 255))
-    x = (W - s.width) // 2
-    scrim = Image.new("RGBA", (W, 360), (0, 0, 0, 0))
+    lines = _wrap(text, size)
+    imgs = [B().image(ln, size, (250, 246, 236, 255)) for ln in lines]
+    lh = int(size * 1.36)
+    y0 = y - (len(imgs) - 1) * lh
+    scrim = Image.new("RGBA", (W, 380), (0, 0, 0, 0))
     dd = ImageDraw.Draw(scrim)
-    for i in range(360):
-        dd.line([(0, i), (W, i)], fill=(3, 4, 7, int(170 * alpha * (i / 360) ** 1.6)))
-    im.alpha_composite(scrim, (0, H - 360))
-    if alpha < 1:
-        s.putalpha(s.split()[-1].point(lambda v: int(v * alpha)))
-    sh = B().image(text, size, (0, 0, 0, int(170 * alpha)))
-    im.alpha_composite(sh, (x + 2, y + 3))
-    im.alpha_composite(s, (x, y))
-    ImageDraw.Draw(im).rectangle([x - 27, y + 8, x - 23, y + s.height - 8],
-                                 fill=tuple(col) + (int(255 * alpha),))
+    for i in range(380):
+        dd.line([(0, i), (W, i)], fill=(3, 4, 7, int(172 * alpha * (i / 380) ** 1.6)))
+    im.alpha_composite(scrim, (0, H - 380))
+    top = y0
+    for k, s in enumerate(imgs):
+        x = (W - s.width) // 2
+        yy = y0 + k * lh
+        if k == 0:
+            ImageDraw.Draw(im).rectangle([x - 27, yy + 8, x - 23, yy + s.height - 8],
+                                         fill=tuple(col) + (int(255 * alpha),))
+        if alpha < 1:
+            s = s.copy()
+            s.putalpha(s.split()[-1].point(lambda v: int(v * alpha)))
+        sh = B().image(lines[k], size, (0, 0, 0, int(170 * alpha)))
+        im.alpha_composite(sh, (x + 2, yy + 3))
+        im.alpha_composite(s, (x, yy))
     if label:
         lab = B().image(label, 21, tuple(col) + (int(225 * alpha),))
-        im.alpha_composite(lab, (x, y - 36))
+        first = imgs[0]
+        im.alpha_composite(lab, ((W - first.width) // 2, top - 36))
 
 
 def draw_note(tl, dur):
