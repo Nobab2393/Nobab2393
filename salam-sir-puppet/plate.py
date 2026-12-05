@@ -83,8 +83,8 @@ def rain(size, t, seed=0, n=190, alpha=30):
     return lay.filter(ImageFilter.GaussianBlur(0.6))
 
 
-def grade(im, lift=(0.006, 0.014, 0.030), gain=(1.07, 1.0, 0.94),
-          gamma=1.02, sat=0.92, contrast=1.10):
+def grade(im, lift=(0.012, 0.020, 0.036), gain=(1.06, 1.0, 0.95),
+          gamma=1.07, sat=0.93, contrast=1.06):
     a = np.asarray(im).astype(np.float32) / 255.0
     a = a ** (1.0 / gamma)
     lum = a[..., 0] * 0.30 + a[..., 1] * 0.59 + a[..., 2] * 0.11
@@ -101,7 +101,7 @@ def grain(im, seed=1, amount=7):
     return Image.fromarray(np.clip(a + n, 0, 255).astype(np.uint8))
 
 
-def vignette(im, strength=0.5, soft=1.5):
+def vignette(im, strength=0.42, soft=1.6):
     w, h = im.size
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     d = np.sqrt(((xx / w - 0.5) * 2) ** 2 + ((yy / h - 0.5) * 2) ** 2) / 1.414
