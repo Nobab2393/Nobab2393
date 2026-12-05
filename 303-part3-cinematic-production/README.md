@@ -1,0 +1,11 @@
+# ৩টা ৩ মিনিট — Part 3: শেষ টোকা
+
+The user requested full production directly after the Part 3 character sheet, overriding the usual motion-test approval step for this episode. They chose to preserve every line even if longer than two minutes, follow the script's ৩:০২ clock without explaining its difference from the end of Part 2, and place the final two-second pause before the last narrator sentence. The completed episode is 2:16.
+
+The same Part 2 synthesis voices are used for Tamim/narrator, landlord and mother. The user auditioned and selected a new voice for Rabbi; his lines receive a light synthetic echo. Tamim is blue, landlord brown, mother and her look-alike cream, Rabbi grey, and the new tenant purple. The character sheet was shown before animation.
+
+The export is 1080×1920 at 24 fps, generated on a native-size canvas. The illustrated room, hallway, stairs and open-door plates are lower-resolution AI-generated images enlarged for the output; the opening uses a close-up. Articulated figures, changing facial states, prop motion and drifting atmosphere are procedural 2D over those plates, not 3D or hand-keyed animation. Mouth movement follows amplitude rather than phoneme-level lip sync. The bus, crowd, heartbeat and other effects are synthetic. The audio was checked technically, not auditioned.
+
+The decoded export was verified silent from 80–82 seconds immediately before the door opens. The two-second gap from 122.7–124.7 seconds before the last narrator sentence has a decoded peak of one 16-bit PCM level (effectively silence with codec rounding). The door opens into soft white light; the later doorway is darkened and composited with the corridor plate. The user-supplied dialogue and subtitle cues are in `render.py`.
+
+To reproduce: install Pillow, NumPy, freetype-py, uharfbuzz and imageio-ffmpeg, then run `python 303-part3-cinematic-production/render.py` from the repository root. The script reads this directory's source voices and artwork, plus the prior cinematic Part 1 room/corridor plates, the Part 2 office plate, and the Part 2 test gait/daylight assets. It generates temporary 24 kHz voice WAVs and `mix.wav`; those intermediates need not be tracked. Hind Siliguri is included with its OFL license.
