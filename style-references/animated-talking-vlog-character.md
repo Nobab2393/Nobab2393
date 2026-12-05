@@ -1,6 +1,6 @@
 # Permanent project style reference: Animated Talking Vlog Character
 
-User-provided reference: Instagram account `@garib.ka.iphone2027`, reel `DgkLsuBI4M1`. This document records the user's description; it is not a claim that the reel itself was viewed or copied. This remains available when requested; the newer classic stickman master prompt is the current default for future projects.
+User-provided reference: Instagram account `@garib.ka.iphone2027`, reel `DgkLsuBI4M1`. This document records the user's description; it is not a claim that the reel itself was viewed or copied. This remains available when requested; the newer cinematic stickman master prompt is the current default for future projects.
 
 ## Recurring host
 - One cute flat 2D cartoon boy is the sole host: large round head, expressive large eyes, small body, yellow hoodie, red beanie, friendly emotional face.
