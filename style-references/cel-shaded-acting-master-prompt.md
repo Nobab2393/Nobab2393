@@ -1,6 +1,6 @@
 # MASTER PROMPT — 2D CEL-SHADED: BLINK + SLIGHT BODY MOVEMENT + LIP SYNC + STORY GESTURES
 
-Current default for future projects, superseding the previous cinematic-stickman and classic-stickman defaults unless requested otherwise. The requirements are creative targets, not a guarantee of available capabilities. Disclose requirements that cannot be met; never silently substitute a slideshow.
+This cel-shaded acting style remains available when requested; the newer cinematic-stickman master prompt is the current default for future projects. The requirements are creative targets, not a guarantee of available capabilities. Disclose requirements that cannot be met; never silently substitute a slideshow.
 
 ## 1. The look — 2D cel-shaded
 - Flat 2D cartoon characters with bold clean outlines, flat colour fills and ONE hard-edged shadow shape per surface (hair, cheek, clothes fold); no soft gradients, 3D or realism.
