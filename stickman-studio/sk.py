@@ -290,12 +290,15 @@ def figure(p, ch, ground=None, scale=1.0, alpha=1.0, shade=1.0, face=True):
         rnd_face(d, hc, hr, hw, turn, p, col)
 
     # আলোর পতন: শরীরের নিচের দিকে হালকা অন্ধকার (ফিল্মের ফিল)
-    arr = np.asarray(layer).astype(np.float32)
-    yy = np.arange(H, dtype=np.float32)[:, None, None]
-    top = max(1.0, oy - 300 * s)
-    k = np.clip((yy - top) / (low + 900 * s), 0, 1)
-    arr[..., :3] *= (1.0 - 0.20 * k ** 1.3)
-    layer = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+    bb = layer.getbbox()
+    if bb:
+        crop = layer.crop(bb)
+        arr = np.asarray(crop).astype(np.float32)
+        yy = np.arange(bb[1], bb[3], dtype=np.float32)[:, None, None]
+        top = max(1.0, oy - 300 * s)
+        k = np.clip((yy - top) / (low + 900 * s), 0, 1)
+        arr[..., :3] *= (1.0 - 0.20 * k ** 1.3)
+        layer.paste(Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA"), bb[0:2])
 
     if alpha < 0.999:
         a = layer.split()[-1].point(lambda v: int(v * alpha))
