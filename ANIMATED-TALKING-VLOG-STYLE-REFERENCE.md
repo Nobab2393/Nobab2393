@@ -2,7 +2,7 @@
 
 User's default for all future video projects, unless they explicitly request a different style. Based on their description of Instagram reel by @garib.ka.iphone2027, DgkLsuBI4M1. The reel itself could not be visually inspected; the following is the user's specification, not a verified description of the reel. Speak with the user in English unless they request otherwise.
 
-For future videos, the newer `CINEMATIC-STICKMAN-MASTER-PROMPT.md` is the default and supersedes conflicting defaults in this file and `PROPER-ANIMATION-MASTER-PROMPT.md`. Retain this vlog reference for projects where the user explicitly requests it. Show character sheets, make a 5–10 second motion test, and obtain the user's approval before making the full story; follow later project-specific overrides.
+For future videos, the newer `CLASSIC-STICKMAN-MASTER-PROMPT.md` is the default and supersedes conflicting art-style defaults in this file and the earlier cinematic prompt. Retain this vlog reference for projects where the user explicitly requests it. Show character sheets, make a 5–10 second motion test, and obtain the user's approval before making the full story; follow later project-specific overrides.
 
 ## Consistent host and design
 

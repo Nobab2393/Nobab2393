@@ -1,6 +1,6 @@
 # Master prompt — cinematic stickman animation for any story
 
-**Standing user instruction:** This is the user's newest default for future video projects. Save it and use it for every story or episode, unless the user explicitly requests a different style or project-specific override. It supersedes conflicting defaults in `ANIMATED-TALKING-VLOG-STYLE-REFERENCE.md` and `PROPER-ANIMATION-MASTER-PROMPT.md`: the default look is cinematic stickman; the motion test is 5–10 seconds; and the default length is 60–120 seconds. Preserve the older files for projects where their styles are explicitly requested. Speak to the user in English unless they request otherwise.
+**Standing user instruction:** The newer `CLASSIC-STICKMAN-MASTER-PROMPT.md` is the default for future videos and supersedes conflicting art-style defaults here. Preserve this cinematic reference for projects where the user explicitly requests it; apply compatible proper-animation requirements and project-specific directions. Speak to the user in English unless they request otherwise.
 
 ## User's master prompt
 
