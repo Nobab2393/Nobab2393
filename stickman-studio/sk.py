@@ -250,6 +250,11 @@ def figure(p, ch, ground=None, scale=1.0, alpha=1.0, shade=1.0, face=True):
 
     def chain(pts, c, w, caps=True):
         pp = [P(q) for q in pts]
+        ink_w = max(2, int(w + max(3.0, w * 0.30)))
+        d.line(pp, fill=DARK + (255,), width=ink_w, joint="curve")
+        for e in (pp[0], pp[-1]):
+            r = ink_w * 0.5
+            d.ellipse([e[0] - r, e[1] - r, e[0] + r, e[1] + r], fill=DARK + (255,))
         d.line(pp, fill=c, width=max(1, int(w)), joint="curve")
         if caps:
             r = w * 0.5
@@ -265,6 +270,7 @@ def figure(p, ch, ground=None, scale=1.0, alpha=1.0, shade=1.0, face=True):
     chain([j["sh"], j["el_r"], j["wr_r"]], far, fw)
     chain([(-7 * s, 0), j["kn_r"], j["an_r"], j["ft_r"]], far, fw)
     # কোমরের ছোট রেখা — পা-জোড়া আলাদা করে চেনা যায়
+    d.line([P((-7 * s, 0)), P((7 * s, 0))], fill=DARK + (255,), width=int(lw * 1.05) + 6)
     d.line([P((-7 * s, 0)), P((7 * s, 0))], fill=col, width=int(lw * 1.05))
     chain([(0, 0), j["chest"]], col, lw * 1.08)
     chain([(7 * s, 0), j["kn_l"], j["an_l"], j["ft_l"]], col, lw)

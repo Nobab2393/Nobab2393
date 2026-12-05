@@ -728,8 +728,173 @@ def room_flashback(t=0.0):
     return [(far, 0.18), (mid, 0.55), (near, 1.01), (dust, 1.06)], [(fore, 1.38)], 1500
 
 
+# ---------------------------------------------------------------- দৃশ্য: টিএসসি ক্যান্টিন
+def canteen_day(t=0.0):
+    """টিএসসি ক্যান্টিন, টেবিল ৩ — দুপুরের আলো, ভাঙা ফ্যান, সিঙ্গারা-চা।
+
+    ক্যামেরা টেবিলের দিকে; চারজন টেবিলের পেছনে দাঁড়ায় কিন্তু table-এর কিনারা
+    কোমরের নিচটা ঢেকে দেয় — তাই দেখতে বসে থাকা লাগে (ground ≈ 1900)।"""
+    # FAR: হলদেটে দেয়াল, জানালা দিয়ে ক্যাম্পাসের সবুজ, সিলিং
+    far = Image.new("RGBA", (CW, CH), (0, 0, 0, 255))
+    vgrad_box(far, (0, 0, CW, CH), (196, 184, 158), (128, 116, 96))
+    far = paint(far, 0.11, 23)
+    wd = ImageDraw.Draw(far)
+    # সিলিং + কর্ণিশ
+    vgrad_box(far, (0, 0, CW, PAD + 210), (92, 92, 88), (58, 58, 56))
+    wd = ImageDraw.Draw(far)
+    wd.rectangle([0, PAD + 210, CW, PAD + 232], fill=(150, 140, 118, 255))
+    wd.rectangle([0, PAD + 232, CW, PAD + 240], fill=(96, 88, 74, 255))
+
+    # জানালা (বাঁ দিকে) — বাইরে গাছের সবুজ আর রোদ
+    wx0, wy0, wx1, wy1 = PAD - 40, PAD + 300, PAD + 400, PAD + 860
+    out = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+    vgrad_box(out, (wx0, wy0, wx1, wy1), (246, 240, 208), (206, 222, 176))
+    od = ImageDraw.Draw(out)
+    rnd = np.random.default_rng(12)
+    for i in range(16):                       # গাছের পাতার ছায়া
+        gx = wx0 + rnd.uniform(0, wx1 - wx0)
+        gy = wy0 + rnd.uniform(0, (wy1 - wy0) * 0.7)
+        r = rnd.uniform(40, 100)
+        od.ellipse([gx - r, gy - r * 0.55, gx + r, gy + r * 0.55],
+                   fill=(96, 132, 78, 90))
+    far = Image.alpha_composite(far, out.filter(ImageFilter.GaussianBlur(22)))
+    wd = ImageDraw.Draw(far)
+    # জানালার গ্রিল + ফ্রেম
+    for bar in [(wx0 - 22, wy0 - 22, wx1 + 22, wy0), (wx0 - 22, wy1, wx1 + 22, wy1 + 22),
+                (wx0 - 22, wy0, wx0, wy1), (wx1, wy0, wx1 + 22, wy1)]:
+        wd.rectangle(bar, fill=(120, 108, 88, 255))
+    for i in range(1, 6):
+        x = wx0 + (wx1 - wx0) * i / 6.0
+        wd.line([(x, wy0), (x, wy1)], fill=(132, 120, 98, 255), width=6)
+    wd.line([(wx0, (wy0 + wy1) / 2), (wx1, (wy0 + wy1) / 2)],
+            fill=(132, 120, 98, 255), width=6)
+
+    # দেয়ালে নোটিশ বোর্ড + মেনু বোর্ড
+    bx0, by0, bx1, by1 = PAD + 470, PAD + 380, PAD + 900, PAD + 700
+    wd.rectangle([bx0 - 14, by0 - 14, bx1 + 14, by1 + 14], fill=(112, 84, 58, 255))
+    vgrad_box(far, (bx0, by0, bx1, by1), (74, 62, 48), (52, 44, 34))
+    wd = ImageDraw.Draw(far)
+    rnd2 = np.random.default_rng(33)
+    for i in range(6):                        # চার্ট/কাগজ পিন করা
+        px = bx0 + 20 + (i % 3) * 140
+        py = by0 + 24 + (i // 3) * 150
+        wd.rectangle([px, py, px + 110, py + 120], fill=(226, 220, 198, 255))
+        for k in range(5):
+            wd.line([(px + 10, py + 20 + k * 18), (px + 96, py + 20 + k * 18)],
+                    fill=(120, 116, 104, 255), width=3)
+        wd.ellipse([px + 48, py + 4, px + 62, py + 18], fill=(200, 60, 50, 255))
+    # মেনু বোর্ড (ডান)
+    mx0, my0 = PAD + 960, PAD + 330
+    wd.rectangle([mx0, my0, mx0 + 260, my0 + 300], fill=(46, 48, 44, 255))
+    wd.rectangle([mx0 + 8, my0 + 8, mx0 + 252, my0 + 292], fill=(30, 44, 38, 255))
+    for k in range(6):
+        wd.line([(mx0 + 22, my0 + 40 + k * 38), (mx0 + 230, my0 + 40 + k * 38)],
+                fill=(196, 206, 176, 190), width=3)
+    # দেয়ালে ঘড়ি
+    ck = (PAD + 1150, PAD + 1070)
+    wd.ellipse([ck[0] - 62, ck[1] - 62, ck[0] + 62, ck[1] + 62], fill=(52, 48, 42, 255),
+               outline=(88, 82, 72, 255), width=6)
+    wd.ellipse([ck[0] - 48, ck[1] - 48, ck[0] + 48, ck[1] + 48], fill=(226, 220, 202, 255))
+    wd.line([(ck[0], ck[1]), (ck[0], ck[1] - 34)], fill=(40, 36, 30, 255), width=5)
+    wd.line([(ck[0], ck[1]), (ck[0] + 26, ck[1] + 14)], fill=(40, 36, 30, 255), width=4)
+    # ঝোলানো সাইনবোর্ড (ডান দিকে)
+    wd.line([(PAD + 1120, PAD + 250), (PAD + 1120, PAD + 300)], fill=(70, 66, 58, 255), width=4)
+    wd.rectangle([PAD + 990, PAD + 300, PAD + 1250, PAD + 364], fill=(46, 60, 52, 255))
+    wd.rectangle([PAD + 998, PAD + 306, PAD + 1242, PAD + 358], fill=(32, 46, 40, 255))
+
+    # দেয়ালের দাগ — আলাদা লেয়ারে, তারপর মিশ্রণ (ImageDraw আলফা ব্লেন্ড করে না)
+    stain = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stain)
+    for i in range(8):
+        cx0, cy0 = rnd2.uniform(0, CW), rnd2.uniform(PAD + 260, PAD + 1200)
+        r = rnd2.uniform(90, 220)
+        sd.ellipse([cx0 - r, cy0 - r * 0.5, cx0 + r, cy0 + r * 0.5],
+                   fill=(150, 136, 110, int(rnd2.uniform(16, 30))))
+    far = Image.alpha_composite(far, stain.filter(ImageFilter.GaussianBlur(34)))
+    wd = ImageDraw.Draw(far)
+
+    mid = far
+    # সিলিং ফ্যান (ভাঙা — এক পাখা ঝুলছে)
+    fx, fy = PAD + 545, PAD + 128
+    fd = ImageDraw.Draw(mid)
+    fd.line([(fx, PAD - 40), (fx, fy - 18)], fill=(52, 48, 44, 255), width=7)
+    fd.ellipse([fx - 28, fy - 30, fx + 28, fy + 22], fill=(62, 60, 56, 255),
+               outline=(104, 100, 92, 255), width=4)
+    for ang in (18, 138, 258):                # উপবৃত্তে ছড়ানো পাখা (নিচ থেকে দেখা)
+        x2 = fx + 180 * math.cos(math.radians(ang))
+        y2 = fy - 4 + 62 * math.sin(math.radians(ang))
+        fd.line([(fx, fy - 4), (x2, y2)], fill=(78, 74, 66, 255), width=10)
+        fd.ellipse([x2 - 46, y2 - 13, x2 + 46, y2 + 13], fill=(88, 84, 74, 255))
+    # ভাঙা পাখা — শিক খুলে ঝুলছে
+    fd.line([(fx + 6, fy + 6), (fx + 128, fy + 86)], fill=(70, 66, 58, 255), width=9)
+    fd.ellipse([fx + 100, fy + 64, fx + 158, fy + 108], fill=(80, 76, 68, 255))
+
+    # জানালার আলো মেঝে/দেয়ালে
+    mid = glow(mid, (wx0 + wx1) / 2 + 60, PAD + 1080, 420, (255, 240, 196), 0.30, 1.9,
+               ry=300)
+
+    # NEAR: মেঝে, টেবিল, চেয়ার, প্লেট-চা
+    near = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+    floor_y = PAD + 1330
+    vgrad_box(near, (0, floor_y, CW, CH), (146, 132, 108), (86, 76, 60))
+    nd = ImageDraw.Draw(near)
+    # মেঝের টাইল
+    for i in range(6):
+        yy = floor_y + i * i * 26 + 20
+        nd.line([(0, yy), (CW, yy)], fill=(112, 100, 82, 120), width=2 + i)
+    for i in range(11):
+        xb = -PAD + (CW + PAD * 2) * (i / 10.0)
+        nd.line([(PAD + W / 2 + (xb - PAD - W / 2) * 0.25, floor_y), (xb, CH)],
+                fill=(106, 94, 76, 110), width=2)
+    near = light_pool(near, [PAD + 120, floor_y, PAD + 760, PAD + 1700],
+                      (255, 238, 194), 72, 90)
+    nd = ImageDraw.Draw(near)
+
+    # চেয়ারের পিঠ (চরিত্রের পেছনে, টেবিলের ওপাশে)
+    for cxc in (40, CW - 40):
+        nd.rounded_rectangle([cxc - 78, PAD + 1230, cxc + 78, PAD + 1430], 18,
+                             fill=(96, 82, 64, 240))
+        nd.rounded_rectangle([cxc - 62, PAD + 1246, cxc + 62, PAD + 1414], 14,
+                             fill=(116, 100, 78, 210))
+    near = paint(near, 0.05, 24)
+
+    # FOREGROUND — ক্যামেরার কাছের টেবিল (চরিত্রের সামনে), প্লেট-চা-ফোন
+    fore = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+    fd2 = ImageDraw.Draw(fore)
+    tb0, tb1 = PAD + 1480, PAD + 1690
+    fd2.polygon([(-20, tb0), (CW + 20, tb0), (CW + 60, tb1), (-60, tb1)],
+                fill=(162, 142, 110, 255))
+    fd2.polygon([(-20, tb0), (CW + 20, tb0), (CW + 20, tb0 + 12), (-20, tb0 + 12)],
+                fill=(198, 178, 142, 255))
+    fd2.rectangle([0, tb1, CW, CH], fill=(118, 102, 78, 255))
+    fd2.line([(0, tb1), (CW, tb1)], fill=(146, 128, 100, 255), width=4)
+    # প্লেট + সিঙ্গারা
+    fd2.ellipse([96, tb0 + 54, 306, tb0 + 126], fill=(232, 228, 216, 255))
+    fd2.ellipse([112, tb0 + 64, 292, tb0 + 116], fill=(248, 244, 232, 255))
+    for sx, sy in [(170, tb0 + 86), (228, tb0 + 98), (204, tb0 + 72)]:
+        fd2.polygon([(sx, sy - 20), (sx + 32, sy), (sx, sy + 20), (sx - 32, sy)],
+                    fill=(190, 146, 80, 255))
+        fd2.line([(sx - 18, sy - 8), (sx + 18, sy + 7)], fill=(152, 112, 58, 255), width=3)
+    # চায়ের কাপ
+    for cx_, cy_ in [(430, tb0 + 78), (492, tb0 + 108), (588, tb0 + 70),
+                     (742, tb0 + 104), (806, tb0 + 68), (352, tb0 + 120)]:
+        fd2.rounded_rectangle([cx_ - 26, cy_ - 30, cx_ + 26, cy_ + 28], 8,
+                              fill=(240, 236, 224, 255))
+        fd2.ellipse([cx_ - 22, cy_ - 26, cx_ + 22, cy_ - 8], fill=(150, 104, 60, 255))
+        fd2.arc([cx_ + 24, cy_ - 18, cx_ + 56, cy_ + 14], -80, 80,
+                fill=(234, 230, 218, 255), width=6)
+    # ফোন — স্ক্রিন জ্বলছে
+    fd2.rounded_rectangle([600, tb0 + 108, 706, tb0 + 232], 14, fill=(26, 28, 32, 255))
+    fd2.rounded_rectangle([610, tb0 + 118, 696, tb0 + 222], 9, fill=(58, 86, 116, 255))
+    fore = glow(fore, 653, tb0 + 170, 150, (120, 170, 230), 0.34, 1.8)
+    fd2 = ImageDraw.Draw(fore)
+    fore = fore.filter(ImageFilter.GaussianBlur(2.2))
+    return [(far, 0.24), (mid, 0.55), (near, 1.02)], [(fore, 1.30)], 1900
+
+
 SCENES = {
     "office": office_night,
     "street": street_night,
     "room": room_flashback,
+    "canteen": canteen_day,
 }
