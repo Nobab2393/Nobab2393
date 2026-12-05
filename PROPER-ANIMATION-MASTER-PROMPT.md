@@ -1,6 +1,6 @@
 # Master prompt — proper animation for any story
 
-**Standing user instruction:** The newer `CINEMATIC-STICKMAN-MASTER-PROMPT.md` is now the default for future video projects and takes precedence over conflicting parts of this older prompt, including the art style, test duration and general length default. Retain the animation principles below where compatible, and use this reference when the user requests its style or workflow. Communicate with the user in English unless they request otherwise; follow project-specific directions.
+**Standing user instruction:** The newer `CINEMATIC-STICKMAN-MASTER-PROMPT.md` is now the default for future video projects and takes precedence over conflicting parts of this older prompt, including the art style, test duration and general length default. Apply the animation principles and workflow below together with the cinematic prompt where compatible; preserve the older art style for projects where the user explicitly requests it. Project-specific instructions may override a motion test for that project only. Communicate with the user in English unless they request otherwise; follow project-specific directions.
 
 ## User's master prompt
 
