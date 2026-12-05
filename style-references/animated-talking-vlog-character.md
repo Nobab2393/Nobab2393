@@ -30,3 +30,6 @@ User-provided reference: Instagram account `@garib.ka.iphone2027`, reel `DgkLsuB
 
 ## Episode-specific inputs
 User will provide day number, views/likes/comments, amount raised, new supporters and amounts, amount still needed, and CTA keyword. Ask for any missing material needed for a specific episode, such as total days, remaining days, goal or milestone, yesterday's actual results, and a real payment QR/UPI/link. Do not invent real supporter names, fundraising results, payment identifiers or QR codes. Use the same host, clothing, background, fonts and structure across the series.
+
+## Selected host reference
+The first selected host design is saved at `style-references/animated-talking-vlog-host.png`. Reuse this reference for visual continuity in future vlog-style projects.
