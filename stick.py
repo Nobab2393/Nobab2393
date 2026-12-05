@@ -34,6 +34,7 @@ HERO = (58, 132, 255)      # electric blue
 VILLAIN = (232, 48, 58)    # signal red
 FRIEND = (46, 196, 116)    # mint green
 NEUTRAL = (52, 50, 58)
+FATHER = (46, 196, 116)    # the father, flashback only
 
 
 def lerp(a, b, t):
