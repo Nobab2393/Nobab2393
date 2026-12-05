@@ -1,7 +1,7 @@
 """পুতুল ডেমো — হাঁটা, হাত নাড়া, মাথা কাত (৭২০×১২৮০, ৭ সেকেন্ড)।
 
-প্রতি ফ্রেমে জয়েন্টের কোণ বদলায়; সুতো (string) জয়েন্টের পিক্সেল-বিন্দুতে বাঁধা,
-তাই টান всегда ঠিক থাকে। ডান দিকে ছোট "control bar"।
+কোনো সুতো নেই: পুতুল নিজে দাঁড়ায়, নিজে হাঁটে। প্রতি ফ্রেমে জয়েন্টের কোণ বদলায়,
+আর অঙ্গগুলো একটানা নলে আঁকা — কনুই-হাঁটুতে রেখা কেটে যায় না।
 
     python3 demo.py            # build/puppet-demo-720x1280.mp4
 """
@@ -47,11 +47,11 @@ def pose_at(t):
     p = dict(rig.POSE)
     if t < 3.2:                                   # হাঁটা
         ph = t * 2 * math.pi * 1.55
-        sw = 26
+        sw = 21
         p.update(lean=3, neck=-2,
                  hL=sw * math.sin(ph), hR=-sw * math.sin(ph),
-                 kL=-26 * max(0.0, math.sin(ph + 1.2)) - 6,
-                 kR=-26 * max(0.0, math.sin(ph + 1.2 + math.pi)) - 6,
+                 kL=-30 * max(0.0, math.sin(ph + 1.05)) - 7,
+                 kR=-30 * max(0.0, math.sin(ph + 1.05 + math.pi)) - 7,
                  fL=-8 * math.sin(ph), fR=8 * math.sin(ph),
                  aL=-22 * math.sin(ph), aR=22 * math.sin(ph),
                  eL=16, eR=16)
@@ -80,30 +80,17 @@ def frame(i):
     d.rectangle([0, int(H * 0.86), W, H], fill=FLOOR + (255,))
     d.line([(0, int(H * 0.86)), (W, int(H * 0.86))], fill=(212, 196, 176, 255), width=3)
 
-    # ঝুলন্ত বার
-    bar_y = int(H * 0.075)
-    d.rounded_rectangle([int(W * 0.30), bar_y, int(W * 0.70), bar_y + 16], 8,
-                        fill=(126, 100, 78, 255))
-    for fx in (0.36, 0.50, 0.64):
-        d.line([(int(W * fx), bar_y + 16), (int(W * fx), int(H * 0.12))], fill=SOFT, width=2)
-
     # পুতুল
     pose = pose_at(t)
     f, tmap, J = rig.draw("arif", int(H * 0.62), pose, blink=(0.0 if (i // 22) % 3 else 1.0),
                           smile=0.5, mouth=0.0, want_map=True)
     ox = int(x_at(t) * W - f.width / 2)
     oy = int(H * 0.86) - f.height + int(f.height * 0.045)
-    # সুতো — জয়েন্টের বিন্দুতে
-    for key, bx in (("wrL", 0.34), ("headc", 0.50), ("wrR", 0.66)):
-        px, py = tmap(J[key])
-        px, py = ox + px, oy + py
-        d.line([(int(W * bx), bar_y + 16), (px, py)], fill=STRING + (255,), width=2)
-
     bg.alpha_composite(f, (ox, oy))
 
     B = btext.B()
     B.draw(bg, (W // 2, H - 96), "সালাম, স্যার — পুতুল", 34, color=INK + (255,), anchor="mm")
-    B.draw(bg, (W // 2, H - 52), "জয়েন্টে পিন · সুতোয় টান", 22,
+    B.draw(bg, (W // 2, H - 52), "নরম জয়েন্ট · একটানা নল", 22,
            color=SOFT + (255,), anchor="mm")
     return bg.convert("RGB")
 

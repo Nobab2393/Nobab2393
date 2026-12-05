@@ -240,23 +240,23 @@ def draw_face(pen, sp, cx, cy, blink=0.0, smile=0.0, look=(0.0, 0.0), mouth=0.0)
     ex = 0.147
     r_ring, r_pup = 0.056, 0.030
 
-    for sx in (-1, 1):                                   # ভুরু
+    for sx in (-1, 1):                                   # ভুরু — হালকা বাঁক
         x = cx + sx * ex
-        pen.line([(x - sx * 0.058, by + 0.012), (x + sx * 0.056, by - 0.006)],
-                 ink, w=pen.s(0.016))
+        pen.line([(x - sx * 0.050, by + 0.017), (x + sx * 0.004, by - 0.002),
+                  (x + sx * 0.050, by + 0.012)], ink, w=pen.s(0.013))
 
     open_ = max(0.0, 1.0 - blink)
-    for sx in (-1, 1):
-        x = cx + sx * ex + look[0] * 0.016
+    for sx in (-1, 1):                                   # চোখ — সাদা তারা, বড় মণি, ছোট হাইলাইট
+        x = cx + sx * ex + look[0] * 0.014
         y = ey + look[1] * 0.010
-        ery = r_ring * (0.28 + 0.72 * open_)
-        d = pen.d
-        e = max(1, int(pen.s(0.017)))
-        x0, y0 = pen.p((x - r_ring, y - ery))
-        x1, y1 = pen.p((x + r_ring, y + ery))
-        d.ellipse([x0, y0, x1, y1], outline=ink, width=e)
-        if open_ > 0.15:
-            pen.ell(x, y, r_pup, r_pup * (0.25 + 0.75 * open_), ink, lw=False)
+        ery = 0.011 + (0.053 - 0.011) * open_
+        pen.ell(x, y, 0.049, ery, (252, 249, 242))
+        if open_ > 0.18:
+            k = 0.62 + 0.38 * open_
+            pen.ell(x + 0.003 + look[0] * 0.005, y + 0.005,
+                    0.027, 0.029 * k, ink, lw=False)
+            if open_ > 0.5:
+                pen.ell(x - 0.012, y - 0.015, 0.0105, 0.0105, (255, 255, 255), lw=False)
 
     if sp.get("glasses"):
         gl_r = 0.107
