@@ -61,25 +61,25 @@ def apcm(key, sr=44100):
 
 # ============================================================ টাইমলাইন
 SPECS = [
-    dict(k="phone", line="n_hook", view="hook", lead=0.5, tail=1.8),
-    dict(k="title", dur=3.6),
-    dict(k="wide", line="n_intro1", lead=0.35, tail=0.7),
-    dict(k="card", who="rafi", line="n_intro_rafi", lead=0.25, tail=0.6),
-    dict(k="card", who="tanya", line="n_intro_tania", lead=0.25, tail=0.6),
-    dict(k="card", who="nusrat", line="n_intro_nusrat", lead=0.25, tail=0.6),
-    dict(k="card", who="arif", line="n_intro_self", lead=0.25, tail=0.7),
-    dict(k="wide", line="n_sus1", lead=0.3, tail=0.5),
-    dict(k="line", who="tanya", line="t_line1", lead=0.15, tail=0.7),
+    dict(k="phone", line="n_hook", view="hook", lead=0.5, tail=1.2),
+    dict(k="title", dur=3.0),
+    dict(k="wide", line="n_intro1", lead=0.3, tail=0.5),
+    dict(k="card", who="rafi", line="n_intro_rafi", lead=0.22, tail=0.45),
+    dict(k="card", who="tanya", line="n_intro_tania", lead=0.22, tail=0.45),
+    dict(k="card", who="nusrat", line="n_intro_nusrat", lead=0.22, tail=0.45),
+    dict(k="card", who="arif", line="n_intro_self", lead=0.22, tail=0.5),
+    dict(k="wide", line="n_sus1", lead=0.25, tail=0.4),
+    dict(k="line", who="tanya", line="t_line1", lead=0.15, tail=0.5),
     dict(k="line", who="rafi", line="r_line1", lead=0.15, tail=0.7),
     dict(k="line", who="nusrat", line="n_line1", lead=0.3, tail=1.6),
-    dict(k="wide", line="n_sus45", lead=0.4, tail=0.7),
-    dict(k="chorus", dur=2.4),
+    dict(k="wide", line="n_sus45", lead=0.3, tail=0.5),
+    dict(k="chorus", dur=2.6),
     dict(k="clue", n=1, line="n_clue1", lead=0.3, tail=0.7),
-    dict(k="clue", n=2, line="n_clue2", lead=0.3, tail=0.7),
-    dict(k="clue", n=3, line="n_clue3", lead=0.3, tail=0.8),
-    dict(k="phones", dur=2.8),
-    dict(k="reveal", line="n_cliff2", lead=0.4, tail=1.4),
-    dict(k="endcard", dur=4.4),
+    dict(k="clue", n=2, line="n_clue2", lead=0.25, tail=0.5),
+    dict(k="clue", n=3, line="n_clue3", lead=0.25, tail=0.6),
+    dict(k="phones", dur=2.6),
+    dict(k="reveal", line="n_cliff2", lead=0.35, tail=1.2),
+    dict(k="endcard", dur=4.0),
 ]
 
 SUBS = {
@@ -595,7 +595,7 @@ def frame(t):
     elif kind == "reveal":
         # প্রথমে ফোনে নতুন পোস্ট, পরে চারজনের মুখ
         frac = local / shot["dur"]
-        if frac < 0.46:
+        if frac < 0.30:
             if "phone" not in _PLATE:
                 _PLATE["phone"] = phone_img("hook")
                 _PLATE["phone2"] = phone_img("post2")
@@ -603,7 +603,7 @@ def frame(t):
             im = sk.vignette(im.convert("RGB"), 0.36)
             im = sk.grain(im, seed=int(t * 24) + 14, amount=3.2).convert("RGBA")
         else:
-            who = ["rafi", "tanya", "nusrat", "arif"][int((frac - 0.46) / 0.135) % 4]
+            who = ["rafi", "tanya", "nusrat", "arif"][int((frac - 0.30) / 0.175) % 4]
             xs = {who: 520, "arif" if who != "arif" else "rafi": 1010}
             faces = {who: dict(brow=0.7, mouth=0.3)}
             if who == "nusrat":
