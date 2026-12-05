@@ -1,6 +1,6 @@
 # MASTER PROMPT — CINEMATIC STICKMAN ANIMATION FOR ANY STORY
 
-This is the user's current default for future story/video projects, superseding the earlier animated-talking-vlog default unless the user requests otherwise. Follow the requirements below; if any cannot be achieved with available tools, explain the limitation and do not silently substitute a slideshow. The user's description is a creative target, not a guarantee of available capabilities.
+This earlier cinematic style remains available when requested. The newer classic-stickman master prompt is the current default for future projects. Follow the requirements below when this style is requested; if any cannot be achieved with available tools, explain the limitation and do not silently substitute a slideshow. The user's description is a creative target, not a guarantee of available capabilities.
 
 ## 1. The look — cinematic stickman
 - Clean stick figures with round heads and simple line bodies. Give each main character one consistent high-contrast color identifier (e.g., hero blue, villain red, friend green).
