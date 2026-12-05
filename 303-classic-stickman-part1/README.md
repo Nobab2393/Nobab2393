@@ -1,0 +1,7 @@
+# ৩টা ৩ মিনিট — classic stickman remake, Part 1
+
+This is the full 120-second vertical remake after approval of the classic character sheet and motion test. Its jointed, thin-line characters have the same identifiers: Tamim and his duplicate blue, the duplicate with red eyes, landlord brown, neighbor maroon, and mother voice-only. The Bangla voice recordings from `../303-cinematic-part1/` are reused without changing the chosen speakers. Subtitles are shaped with Hind Siliguri; the font and OFL license are included here.
+
+`render.py` draws native 1080×1920 frames at 24 fps, using the rig in this directory and the walk-foot geometry from `../303-classic-stickman-test/render.py`. The backgrounds are simple flat shapes. Motion is procedural 2D, with world-anchored heel/flat/toe contacts and jointed limbs, not 3D or hand-keyed character animation. Speaking mouths are driven by audio amplitude rather than phoneme-level lip sync. The final phone footage has no music; the same three-knock sample and rhythm recur. The source sound mix enforces 2.1 seconds of silence immediately before the second ‘আমি’ in the cliffhanger.
+
+To reproduce, run `python 303-classic-stickman-part1/render.py` from the repository root with Pillow, NumPy, freetype-py, uharfbuzz and imageio-ffmpeg installed. It reads the existing voice clips from the earlier project and creates a temporary `mix.wav` in this directory plus the MP4 at the repository root. Audio was checked technically but not auditioned by the agent.
