@@ -25,6 +25,8 @@ import confession as C  # noqa: E402
 
 BUILD = os.path.join(HERE, "build")
 CONF = os.path.join(BUILD, "conf")
+# FB/বিপ ভার্সন: গালির লাইনগুলো `*_fb.wav` (ভাঙা-বলা + ১ kHz বিপ), সাবটাইটেলে •••
+FB = os.environ.get("CONF_FB") == "1"
 W, H, FPS = sk.W, sk.H, sk.FPS
 GROUND = 1900
 XS = {"arif": 196, "rafi": 428, "tanya": 660, "nusrat": 892}
@@ -49,6 +51,10 @@ def adur(path, fallback=6.0):
 def apcm(key, sr=44100):
     """কণ্ঠ → float32 মনো (না থাকলে চুপ)।"""
     path = os.path.join(CONF, key + ".mp3")
+    if FB:
+        fb = os.path.join(CONF, key + "_fb.wav")
+        if os.path.exists(fb):
+            path = fb
     if not os.path.exists(path):
         return np.zeros(int(sr * 6.0), np.float32), 6.0
     import imageio_ffmpeg
@@ -120,6 +126,13 @@ LINE_TEXT = {
                 "গার্লফ্রেন্ড আমার সঙ্গে প্রেম করছে না। কিন্তু যার সঙ্গে করছে, সে তোর "
                 "টেবিলেই বসে আছে। আর সে এখন তোর দিকে তাকিয়ে হাসছে। আর আমি তখন প্রথমবার "
                 "জানলাম, আমার গার্লফ্রেন্ডের আসল নামটা এই টেবিলের কেউ একজন বহুদিন ধরে জানে।",
+}
+
+LINE_TEXT_FB = {
+    "t_line1": "এই ••• কে রে? আমি জানতাম আমাদের মধ্যেই কোনো ••• আছে!",
+    "r_line1": "আমাকে কেন দেখছিস, •••? আমি তো ছেলেদের মধ্যে সবচেয়ে সৎ!",
+    "n_clue3": "ক্লু তিন। পোস্টের শেষ লাইন, ক্যান্টিনের তিন নম্বর টেবিলের •••, "
+               "তোমরা কিছুই বোঝো না। মানে পোস্টকারী আমাদের টেবিল চেনে।",
 }
 
 _PLAN = None
@@ -377,7 +390,8 @@ def clue_overlay(im, n, u):
     body = {
         1: "পোস্ট এসেছে রাত ২:৪৭-এ। তখন গ্রুপ চ্যাটে Active মাত্র দুজন।",
         2: "পোস্টে লেখা “বাাল” — মাঝখানে বাড়তি আ-কার। এই ভুল গ্রুপে শুধু একজন করে।",
-        3: "“ক্যান্টিনের তিন নম্বর টেবিলের শালারা… ” — পোস্টকারী আমাদের টেবিল চেনে।",
+        3: ("“ক্যান্টিনের তিন নম্বর টেবিলের •••… ” — পোস্টকারী আমাদের টেবিল চেনে।" if FB
+            else "“ক্যান্টিনের তিন নম্বর টেবিলের শালারা… ” — পোস্টকারী আমাদের টেবিল চেনে।"),
     }[n]
     lines = wrap_lines(body, 38, W - 210)
     h = 292 + len(lines) * int(38 * 1.34) + 26
@@ -429,7 +443,7 @@ def subs_for(shot, t):
     key = shot.get("line")
     if not key or t < shot["a0"] - 0.1 or t > shot["a0"] + shot["alen"] + 0.35:
         return None
-    text = LINE_TEXT.get(key, "")
+    text = (LINE_TEXT_FB.get(key) or LINE_TEXT.get(key, "")) if FB else LINE_TEXT.get(key, "")
     parts = [p.strip() for p in text.split("।") if p.strip()]
     if not parts:
         return None
@@ -564,7 +578,9 @@ def frame(t):
         cap_lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(cap_lay).rounded_rectangle([60, 470, W - 60, 640], 18,
                                                   fill=(8, 8, 10, 205))
-        cap = sk.B().image("খুঁজে বের করব — ওই কুত্তার বাচ্চাকে আজই", 36,
+        cap_txt = ("খুঁজে বের করব — ওই •••কে আজই" if FB
+                   else "খুঁজে বের করব — ওই কুত্তার বাচ্চাকে আজই")
+        cap = sk.B().image(cap_txt, 36,
                            (250, 246, 238, 255))
         if cap.width > W - 160:
             cap = cap.resize((W - 160, int(cap.height * (W - 160) / cap.width)), Image.LANCZOS)
@@ -768,7 +784,19 @@ def build_audio(out):
             trombone(sp["t0"] + 0.3)
     # কোরাস “চুতমারানি!” ×৪ (থাকলে)
     ch = [os.path.join(CONF, f"chorus_{n_}.mp3") for n_ in "abcd"]
-    if all(os.path.exists(p) for p in ch):
+    if FB:
+        for sp in plan():
+            if sp["k"] == "chorus":
+                for i in range(4):
+                    i0 = int((sp["t0"] + 0.08 + i * 0.34) * sr)
+                    m = int(0.42 * sr)
+                    m = min(m, n - i0)
+                    tt = np.arange(m) / sr
+                    bp = (np.sin(2 * np.pi * 1000 * tt) +
+                          0.28 * np.sin(2 * np.pi * 2000 * tt)).astype(np.float32)
+                    env = np.minimum(1, tt / 0.008) * np.minimum(1, (0.42 - tt) / 0.01)
+                    mixd[i0:i0 + m] += bp * env * 0.26
+    if not FB and all(os.path.exists(p) for p in ch):
         for sp in plan():
             if sp["k"] in ("chorus", "title"):
                 at = sp["t0"] + 0.05 if sp["k"] == "chorus" else sp["t0"] + 0.6

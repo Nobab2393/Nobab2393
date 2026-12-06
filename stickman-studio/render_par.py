@@ -12,8 +12,11 @@ import confession_film as cf
 
 BUILD = cf.BUILD
 FPS = cf.FPS
-SPLIT = 86.5
+SPLIT = float(os.environ.get("CONF_SPLIT", "86.5"))
 TOTAL = cf.total_dur()
+TAG = os.environ.get("CONF_TAG", "v2")
+OUT = os.path.join(BUILD, os.environ.get("CONF_OUT", "confession-part1-v2.mp4"))
+AUDIO = os.path.join(BUILD, os.environ.get("CONF_AUDIO", "conf-audio.wav"))
 
 
 def segment(out, a, b):
@@ -38,8 +41,8 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "seg":
         which = sys.argv[2]
         if which == "a":
-            sys.exit(segment(os.path.join(BUILD, "seg-a.mp4"), 0.0, SPLIT))
-        sys.exit(segment(os.path.join(BUILD, "seg-b.mp4"), SPLIT, TOTAL))
+            sys.exit(segment(os.path.join(BUILD, f"seg{TAG}-a.mp4"), 0.0, SPLIT))
+        sys.exit(segment(os.path.join(BUILD, f"seg{TAG}-b.mp4"), SPLIT, TOTAL))
 
     here = os.path.abspath(__file__)
     procs = [subprocess.Popen([sys.executable, here, "seg", w]) for w in ("a", "b")]
@@ -50,13 +53,13 @@ def main():
         sys.exit(1)
 
     ff = imageio_ffmpeg.get_ffmpeg_exe()
-    lst = os.path.join(BUILD, "seg-list.txt")
+    lst = os.path.join(BUILD, f"seg{TAG}-list.txt")
     with open(lst, "w") as fh:
         for w in ("a", "b"):
-            fh.write(f"file '{os.path.join(BUILD, f'seg-{w}.mp4')}'\n")
-    out = os.path.join(BUILD, "confession-part1-v2.mp4")
+            fh.write(f"file '{os.path.join(BUILD, f'seg{TAG}-{w}.mp4')}'\n")
+    out = OUT
     cmd = [ff, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
-           "-i", os.path.join(BUILD, "conf-audio.wav"),
+           "-i", AUDIO,
            "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest",
            "-movflags", "+faststart", out]
     subprocess.run(cmd, check=True)
