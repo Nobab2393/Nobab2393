@@ -294,6 +294,23 @@ def caption(im, text, y=470, size=36, pad=60):
     return Image.alpha_composite(im.convert("RGBA"), lay)
 
 
+_ART = {}
+
+
+def _cached(key, fn):
+    """স্ক্রিন/টেবিল/ব্যাগের আর্ট একবার বানিয়ে ক্যাশ — ফ্রেম-রেন্ডার অনেক দ্রুত হয়।"""
+    if key not in _ART:
+        _ART[key] = fn()
+    return _ART[key]
+
+
+SCREEN_TARGET = {          # view → (কেন্দ্র x, y, শেষ জুম)
+    "gallery": (540, 1270, 1.55),      # ফোল্ডার কার্ড «জীবনের সেরা ক্রাশ»
+    "fakeids": (540, 480, 1.42),       # শান্তা আপু সারি
+    "chat1": (540, 700, 1.38),         # অটো-রিপ্লাই বাবল
+}
+
+
 # ============================================================ ফ্রেম
 def _setup(kind, u, t, local, shot):
     """সব শটের সাধারণ পোস্ট: গ্রেড + ভিনিয়েট + গ্রেইন।"""
@@ -312,7 +329,7 @@ def frame(t):
         im = sk.grain(im.convert("RGB"), seed=int(t * 24) + 3, amount=3.2).convert("RGBA")
 
     elif kind == "tabletop":
-        base = A.table_top()
+        base = _cached("table", A.table_top)
         im = _push(base, u, 1.0, 1.055)
         im = sk.grade(im.convert("RGB"), cold=-0.04, contrast=1.07, sat=1.02)
         im = sk.vignette(im, 0.36)
@@ -331,10 +348,24 @@ def frame(t):
         im = sk.grain(base, seed=int(t * 24) + 5, amount=3.0).convert("RGBA")
 
     elif kind == "screen":
-        base = A.screen(shot["view"])
+        base = _cached("scr:" + shot["view"], lambda: A.screen(shot["view"]))
         if shot["view"].startswith("chat"):
             base = base.crop((60, 120, W - 60, H - 60)).resize((W, H), Image.LANCZOS)
-            im = _push(base, u, 1.0, 1.05)
+        # লম্বা লাইনে দুই ধাপে ক্যামেরা: প্রথমে ধীর পুশ, পরে টার্গেটে জুম
+        tgt = SCREEN_TARGET.get(shot["view"])
+        if tgt and shot["dur"] > 9.0:
+            cx, cy, z = tgt
+            if shot["view"].startswith("chat"):
+                cx = (cx - 60) * W / (W - 120)
+                cy = (cy - 120) * H / (H - 180)
+            k = min(1.0, max(0.0, (u - 0.52) / 0.48))
+            k = k * k * (3 - 2 * k)
+            sc = 1.04 + (z - 1.04) * k
+            w2, h2 = int(W * sc), int(H * sc)
+            big = base.resize((w2, h2), Image.LANCZOS)
+            x0 = int(max(0, min(w2 - W, cx * sc - W / 2)))
+            y0 = int(max(0, min(h2 - H, cy * sc - H / 2)))
+            im = big.crop((x0, y0, x0 + W, y0 + H))
         else:
             im = _push(base, u, 1.0, 1.06)
         im = sk.vignette(im.convert("RGB"), 0.42)
@@ -356,7 +387,7 @@ def frame(t):
         im = sk.grain(base, seed=int(t * 24) + 7, amount=3.2).convert("RGBA")
 
     elif kind == "router":
-        base = A.screen("chat2")
+        base = _cached("scr:chat2", lambda: A.screen("chat2"))
         # রাউটার কার্ডে জুম
         frac = min(1.0, max(0.0, (u - 0.45) / 0.55))
         sc = 1.0 + 0.42 * frac
@@ -382,7 +413,7 @@ def frame(t):
         im = sk.grain(im.convert("RGB"), seed=int(t * 24) + 9, amount=3.4).convert("RGBA")
 
     elif kind == "laptop":
-        base = A.laptop(2)
+        base = _cached("laptop2", lambda: A.laptop(2))
         im = _push(base, u, 1.06, 1.0)
         im = sk.vignette(im.convert("RGB"), 0.46)
         u2 = min(1.0, max(0.0, (local - 0.25) / 0.5))
@@ -390,7 +421,7 @@ def frame(t):
         im = sk.grain(im.convert("RGB"), seed=int(t * 24) + 10, amount=3.0).convert("RGBA")
 
     elif kind == "call":
-        base = A.screen("call_sadiya")
+        base = _cached("scr:call_sadiya", lambda: A.screen("call_sadiya"))
         im = _push(base, u, 1.0, 1.05)
         im = sk.vignette(im.convert("RGB"), 0.40)
         # রিংটোনের সঙ্গে স্ক্রিন ফ্ল্যাশ
@@ -400,7 +431,7 @@ def frame(t):
         im = sk.grain(im.convert("RGB"), seed=int(t * 24) + 11, amount=3.0).convert("RGBA")
 
     elif kind == "bag":
-        base = A.bag()
+        base = _cached("bag", A.bag)
         im = _push(base, u, 1.0, 1.13)
         # ফোনের আলো নিঃশ্বাস নিচ্ছে
         fl = 0.5 + 0.5 * math.sin(2 * math.pi * 0.85 * local)
