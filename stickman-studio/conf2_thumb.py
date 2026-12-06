@@ -29,22 +29,25 @@ def thumb():
     # নিচে গাঢ় ব্যান্ড
     grad = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(grad)
-    for i in range(560):
-        gd.line([(0, H - 560 + i), (W, H - 560 + i)],
-                fill=(4, 6, 10, int(226 * (i / 560) ** 1.2)))
+    for i in range(900):
+        gd.line([(0, H - 900 + i), (W, H - 900 + i)],
+                fill=(3, 5, 9, int(252 * min(1.0, i / 300) ** 0.85)))
     im = Image.alpha_composite(im, grad)
 
     im = F.badge18(im)
 
-    y = 1330
-    for ln, col, sz in (("কনফেশন পেজের", (246, 240, 232), 76),
-                        ("কুত্তা", F.RED, 128),
-                        ("পার্ট ২", (242, 163, 60), 84)):
+    y = 1235
+    for ln, col, sz in (("কনফেশন পেজের", (250, 246, 238), 74),
+                        ("কুত্তা", F.RED, 138),
+                        ("পার্ট ২", (242, 163, 60), 82)):
         img = sk.B().image(ln, sz, tuple(col) + (255,))
+        sh = sk.B().image(ln, sz, (0, 0, 0, 190))
+        for dx, dy in ((3, 4), (-3, 4), (3, -2)):
+            im.alpha_composite(sh, ((W - img.width) // 2 + dx, y + dy))
         im.alpha_composite(img, ((W - img.width) // 2, y))
-        y += int(sz * 1.10)
+        y += int(sz * 1.06)
 
-    sub = sk.B().image("সবার ফোন উপুড় · একটা সিঙ্গারা গায়েব", 30, (176, 186, 204, 255))
+    sub = sk.B().image("সবার ফোন উপুড় · একটা সিঙ্গারা গায়েব", 32, (206, 214, 228, 255))
     im.alpha_composite(sub, ((W - sub.width) // 2, H - 210))
     return im.convert("RGB")
 
