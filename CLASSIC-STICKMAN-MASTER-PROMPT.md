@@ -1,6 +1,6 @@
 # Master prompt — classic stickman animation for any story
 
-The later `CINEMATIC-STICKMAN-MASTER-PROMPT.md` is now the default for future video projects and supersedes conflicting visual-style requirements here. Preserve this classic reference for projects where the user explicitly requests it, and apply compatible proper-animation principles. Project-specific story and production notes override generic defaults. Communicate in English unless requested otherwise. Default deliverable: a GitHub download link.
+The later `CINEMATIC-STICKMAN-MASTER-PROMPT.md` is now the default for future video projects and supersedes conflicting visual-style requirements here. The user's newer standing instruction is to always dress stickman characters in clearly visible, story-appropriate clothing, including when this classic style is requested; an accessory alone is not an outfit. Preserve this classic reference for projects where the user explicitly requests it, and apply compatible proper-animation principles. Project-specific story and production notes override generic defaults. Communicate in English unless requested otherwise. Default deliverable: a GitHub download link.
 
 ## User's prompt
 

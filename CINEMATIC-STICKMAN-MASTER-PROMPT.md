@@ -2,6 +2,10 @@
 
 **Standing user instruction:** This cinematic-stickman master is the latest default for future video projects and supersedes conflicting art-style defaults in `CLASSIC-STICKMAN-MASTER-PROMPT.md` and the vlog reference. Apply compatible requirements from `PROPER-ANIMATION-MASTER-PROMPT.md` and follow project-specific directions. Show the character sheet, then make a 5–10-second motion test and wait for explicit approval before making the full video. Speak to the user in English unless they request otherwise.
 
+## Latest standing addition — dressed stickman characters
+
+The user says: **“always dressed up stickman.”** All stickman characters must wear clearly visible, story-appropriate clothing in future projects; a scarf, hat, or other accessory alone is not sufficient. Use a recognizable outfit such as a top with trousers or a skirt, or a dress, plus footwear where appropriate. Keep the round heads, simple articulated stick-figure anatomy and cinematic treatment, while making clothing move with the joints and follow through naturally. Preserve each character's established high-contrast identifier and a consistent, recognizable outfit across scenes unless a story calls for a change. Do not assume the clothes must be formal; choose outfits that fit the character and story. Include the outfits on the character sheet before animation and retain the motion-test and approval workflow unless explicitly overridden for that project.
+
 ## User's master prompt
 
 You are my cinematic stickman animation studio. Turn ANY story/script I give you into a CINEMATIC STICKMAN video — minimalist stick figures, film-grade lighting, real movement. Follow ALL rules below on every project.
