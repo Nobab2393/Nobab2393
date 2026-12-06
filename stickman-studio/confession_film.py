@@ -159,8 +159,14 @@ _PLATE = {}
 
 
 def canteen():
+    """ক্যান্টিন প্লেট: 2D সিনেমাটিক ইলাস্ট্রেটেড ব্যাকগ্রাউন্ড (canteen_ai)।"""
     if "c" not in _PLATE:
-        _PLATE["c"] = art.canteen_day(0.0)
+        try:
+            import canteen_ai
+            _PLATE["c"] = canteen_ai.canteen_ai(0.0)
+        except Exception as exc:      # প্লেট না পেলে পুরনো প্রোসিডিউরাল প্লেট
+            print("canteen_ai unavailable:", exc)
+            _PLATE["c"] = art.canteen_day(0.0)
     return _PLATE["c"]
 
 
@@ -396,9 +402,9 @@ def subtitle(im, text, col, label, alpha):
     x, y = (W - s.width) // 2, 1600
     grad = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(grad)
-    for i in range(320):
-        gd.line([(0, H - 320 + i), (W, H - 320 + i)],
-                fill=(2, 4, 8, int(185 * alpha * (i / 320) ** 1.4)))
+    for i in range(360):
+        gd.line([(0, H - 360 + i), (W, H - 360 + i)],
+                fill=(2, 4, 8, int(212 * alpha * (i / 360) ** 1.35)))
     im = Image.alpha_composite(im.convert("RGBA"), grad)
     sh = sk.B().image(text, size, (0, 0, 0, int(205 * alpha)))
     for dx, dy in ((2, 3), (-2, 3), (2, -3), (-2, -3)):
@@ -499,7 +505,7 @@ def frame(t):
 
     elif kind == "wide":
         cam = dict(zoom=1.12 + 0.04 * (local / shot["dur"]))
-        base = fig_frame(t, cam=cam, scale=1.74)
+        base = fig_frame(t, cam=cam, scale=1.98)
         base = sk.grade(base.convert("RGB"), cold=-0.12, contrast=1.06, sat=1.02)
         base = sk.vignette(base, 0.26)
         im = sk.grain(base, seed=int(t * 24) + 7, amount=3.0).convert("RGBA")
@@ -517,7 +523,7 @@ def frame(t):
         who = shot["who"]
         u = min(1.0, local / 0.35)
         xs = {who: 540}
-        base = fig_frame(t, xs=xs, scale=1.95, cam=dict(zoom=1.28),
+        base = fig_frame(t, xs=xs, scale=2.05, cam=dict(zoom=1.16),
                          faces={who: dict(turn=0.22, mood=0.18)})
         base = sk.grade(base.convert("RGB"), cold=-0.10, contrast=1.07, sat=1.03)
         base = sk.vignette(base, 0.32)
@@ -532,7 +538,7 @@ def frame(t):
                        mood=0.0 if who != "nusrat" else -0.1)
         listener = {"tanya": "rafi", "rafi": "tanya", "nusrat": "tanya",
                     "arif": "nusrat"}[who]
-        xs = {who: 520, listener: 1020}
+        xs = {who: 520, listener: 982}
         faces = {who: p_extra,
                  listener: dict(turn=-0.4, brow=0.3 if who != "rafi" else -0.4,
                                 mood=0.15)}
@@ -543,7 +549,7 @@ def frame(t):
 
     elif kind == "chorus":
         u = local / shot["dur"]
-        base = fig_frame(t, scale=1.70, cam=dict(zoom=1.01 + 0.07 * u),
+        base = fig_frame(t, scale=1.84, cam=dict(zoom=1.01 + 0.07 * u),
                          faces={k_: dict(brow=-0.7, mouth=0.55, mood=-0.3) for k_ in CAST})
         base = sk.grade(base.convert("RGB"), cold=-0.06, contrast=1.1, sat=1.05)
         base = sk.vignette(base, 0.34)
