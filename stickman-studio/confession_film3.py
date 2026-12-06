@@ -89,15 +89,15 @@ SPECS = [
     dict(k="line", who="arif", line="a3_line1", lead=0.20, tail=0.50),
     dict(k="line", who="rafi", line="r3_line1", lead=0.18, tail=0.45),
     dict(k="line", who="tanya", line="t3_line1", lead=0.18, tail=0.50),
-    dict(k="roof", line="n3_flash", lead=0.80, tail=0.90),
-    dict(k="line", who="nusrat", line="nus_truth", lead=0.45, tail=0.70),
-    dict(k="clues", line="n3_clues", lead=0.40, tail=0.55),
-    dict(k="line", who="arif", line="a3_knew", lead=0.50, tail=0.60),
-    dict(k="line", who="nusrat", line="nus_why", lead=0.30, tail=0.50),
-    dict(k="line", who="arif", line="a3_love", lead=0.30, tail=0.80),
-    dict(k="postcard", line="t3_wak", lead=0.18, tail=3.60),
-    dict(k="run", line="r3_run", lead=0.15, tail=0.85),
-    dict(k="endcard", dur=4.0),
+    dict(k="roof", line="n3_flash", lead=0.80, tail=0.60),
+    dict(k="line", who="nusrat", line="nus_truth", lead=0.45, tail=0.50),
+    dict(k="clues", line="n3_clues", lead=0.30, tail=0.35),
+    dict(k="line", who="arif", line="a3_knew", lead=0.50, tail=0.45),
+    dict(k="line", who="nusrat", line="nus_why", lead=0.25, tail=0.40),
+    dict(k="line", who="arif", line="a3_love", lead=0.20, tail=0.60),
+    dict(k="postcard", line="t3_wak", lead=0.18, tail=3.00),
+    dict(k="run", line="r3_run", lead=0.15, tail=0.70),
+    dict(k="endcard", dur=3.4),
 ]
 
 _PLAN = None
@@ -239,30 +239,47 @@ def meme_clue(im, n, u):
 
 
 def run_frame(t, u, local, dur):
-    """রাফি দৌড়াচ্ছে — শেষে ফ্রিজ ফ্রেম।"""
-    freeze = local > dur - 1.1
-    tf = dur - 1.1 if freeze else local
-    x = 250 + 780 * min(1.0, tf / max(0.4, dur - 1.2))
-    xs = {"rafi": x, "arif": 300, "nusrat": 640, "tanya": 900}
-    faces = {"rafi": dict(lean=3.4, brow=0.8, mouth=0.7, turn=0.2),
-             "arif": dict(brow=0.5, mouth=0.5),
-             "nusrat": dict(mood=0.5, mouth=0.2),
-             "tanya": dict(mouth=0.8, brow=0.6)}
-    base = CF.fig_frame(t, xs=xs, scale=1.92, cam=dict(zoom=1.10), faces=faces)
+    """রাফি দৌড়াচ্ছে — সামনের প্লেনে, বাঁ দিক থেকে ডান দিকে; শেষে ফ্রিজ ফ্রেম।"""
+    freeze = local > dur - 0.95
+    tf = dur - 0.95 if freeze else local
+    prog = min(1.0, tf / max(0.4, dur - 0.95))
+    x = 300 + 575 * prog
+
+    # পেছনের তিনজন আঁটকে বসে আছে
+    xs = {"arif": 236, "nusrat": 470, "tanya": 704}
+    faces = {"arif": dict(brow=0.5, mouth=0.45, mood=-0.25),
+             "nusrat": dict(mood=0.55, mouth=0.25),
+             "tanya": dict(mouth=0.85, brow=-0.55, mood=-0.35)}
+    base = CF.fig_frame(t, xs=xs, scale=1.96, cam=dict(zoom=1.0), faces=faces)
+
+    # সামনে রাফি — বড় স্কেল, হাঁটু ভাঁজ করা দৌড়ের ভঙ্গি
+    _, _, ground = CF.canteen()
+    p = dict(sk.STAND, x=x, turn=0.42)
+    p = sk.add(p, dict(lean=3.2 + 0.6 * math.sin(2 * math.pi * 3.4 * tf),
+                       bob=-2.4 * abs(math.sin(2 * math.pi * 3.4 * tf)),
+                       head=-0.06))
+    p.update(dict(mouth=0.55 if not freeze else 0.3, brow=0.85,
+                  rl_u=26, ll_u=18))
+    fig = sk.fig_at(p, CAST["rafi"], ground=ground, scale=2.42)
+    base = base.convert("RGBA")
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([x - 130, ground - 26, x + 130, ground + 24],
+                                   fill=(0, 0, 0, 110))
+    base = Image.alpha_composite(base, shadow.filter(ImageFilter.GaussianBlur(14)))
+    base = Image.alpha_composite(base, fig[0])
+
     base = sk.grade(base.convert("RGB"), cold=-0.06, contrast=1.10, sat=1.04)
     base = sk.vignette(base, 0.34)
     im = _grain(base, t, 24, 3.4)
-    # গতির রেখা
     if not freeze:
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(lay)
         for i in range(7):
-            y = 1180 + i * 34
-            d.line([(x - 320 - i * 18, y), (x - 60 - i * 10, y)],
-                   fill=(255, 244, 226, 70), width=5)
+            yy = 900 + i * 30
+            d.line([(x - 250 - i * 16, yy), (x - 90 - i * 8, yy)],
+                   fill=(255, 244, 226, 64), width=5)
         im = Image.alpha_composite(im, lay)
     else:
-        # ফ্রিজ-ফ্রেম ক্যাপশন
         cap = sk.B().image("ফ্রিজ ফ্রেম · রাফির পালায়ন", 34, (255, 240, 230, 255))
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(lay)
@@ -473,6 +490,7 @@ def build_audio(out):
         noise(t0, 0.30, amp, decay=18)
 
     P = {sp["k"]: sp for sp in plan()}
+    L2S = {sp["line"]: sp for sp in plan() if sp.get("line")}
 
     # ---- লো-ফাই বিট (৮৪ BPM), ক্লু ও ফ্ল্যাশব্যাকে নরম
     step = 60.0 / 84.0 / 2.0
@@ -528,9 +546,9 @@ def build_audio(out):
             i0, i1 = int(sp["t0"] * SR), min(n, int((sp["t0"] + sp["lead"] + 1.6) * SR))
             if i1 > i0:
                 mixd[i0:i1] *= np.linspace(0.0, 1.0, i1 - i0).astype(np.float32)
-    piano(P["a3_knew"]["t0"] + P["a3_knew"]["lead"] + 1.7, 0.10, 392.0)
-    piano(P["a3_love"]["t0"] + P["a3_love"]["lead"] + 1.2, 0.13, 523.25)
-    trombone(P["a3_love"]["t0"] + P["a3_love"]["dur"] - 1.2, 0.10)
+    piano(L2S["a3_knew"]["t0"] + L2S["a3_knew"]["lead"] + 1.7, 0.10, 392.0)
+    piano(L2S["a3_love"]["t0"] + L2S["a3_love"]["lead"] + 1.2, 0.13, 523.25)
+    trombone(L2S["a3_love"]["t0"] + L2S["a3_love"]["dur"] - 1.2, 0.10)
     pop(P["postcard"]["t0"] + P["postcard"]["lead"] + P["postcard"]["alen"] + 0.55)
     noise(P["run"]["t0"] + 0.05, 0.7, 0.05, decay=8)
     pop(P["run"]["t0"] + 0.02)
