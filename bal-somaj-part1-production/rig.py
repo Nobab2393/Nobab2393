@@ -1,0 +1,53 @@
+"""Dressed, jointed wedding-comedy stick figures."""
+import math
+from PIL import Image, ImageDraw
+CAST={'Tanvir':('#2c9d97','#24364d','kurta'),'Masud':('#b66547','#493b40','vest'),'Roni':('#9c436e','#30273e','suit'),'Sakib':('#e0c698','#d1c2a6','sherwani'),'Nantu':('#785cb6','#302b40','dj'),'Jabbar':('#e8e7dc','#bfc3bd','panjabi'),'Riya':('#c73145','#9a2538','sari')}
+INK='#121827'; SKIN='#e5b592'
+def line(d,pts,color,w):
+ d.line(pts,fill=INK,width=w+7,joint='curve');d.line(pts,fill=color,width=w,joint='curve')
+ for x,y in pts[1:-1]: d.ellipse((x-w/2,y-w/2,x+w/2,y+w/2),fill=color)
+def draw(name,phase=0,walking=0,mouth=0,blink=False,gesture=0,bob=0,school=False):
+ c,p,kind=CAST[name];
+ if school:c,p,kind='#e8e8e1','#344868','school'
+ im=Image.new('RGBA',(340,620));d=ImageDraw.Draw(im);x=170;h=333+bob;shoulder=h-128
+ for side in (-1,1):
+  ph=(phase+(0 if side<0 else .5))%1
+  if walking:
+   if ph<.6:fx=54-180*ph;lift=0
+   else:u=(ph-.6)/.4;fx=-54+108*(u*u*(3-2*u));lift=34*math.sin(math.pi*u)
+  else:fx=side*25;lift=0
+  hip=(x+side*18,h);ankle=(x+fx,h+152-lift);knee=((hip[0]+ankle[0])/2+side*10,h+78-lift*.35)
+  line(d,[hip,knee,ankle],p,17);line(d,[ankle,(ankle[0]+27,ankle[1]+2)],'#564036',13)
+ for side in (-1,1):
+  swing=math.cos(phase*2*math.pi)*side*30*walking;start=(x+side*27,shoulder+9);elbow=(x+side*51+swing,shoulder+65);hand=(x+side*61+swing*1.5,shoulder+114)
+  if side==1 and gesture:
+   g=min(1,max(0,float(gesture)));elbow=(elbow[0]*(1-g)+(x+58)*g,elbow[1]*(1-g)+(shoulder+48)*g);hand=(hand[0]*(1-g)+(x+72)*g,hand[1]*(1-g)+(shoulder-7)*g)
+  line(d,[start,elbow,hand],c,14);d.ellipse((hand[0]-9,hand[1]-9,hand[0]+9,hand[1]+9),fill=SKIN,outline=INK,width=3)
+ w=43 if kind=='vest' else 33
+ if kind=='sari':
+  d.polygon([(x-32,shoulder),(x+32,shoulder),(x+45,h+115),(x-45,h+115)],fill=c,outline=INK,width=5);d.line((x-22,shoulder+8,x+28,h+70),fill='#edbd62',width=8)
+ else:
+  hem=h+44 if kind in ('kurta','sherwani','panjabi') else h+6;d.rounded_rectangle((x-w,shoulder-4,x+w,hem),radius=12,fill=c,outline=INK,width=5)
+  if kind=='vest':
+   d.ellipse((x-42,shoulder+55,x+42,h+16),fill=c,outline=INK,width=5)
+   d.polygon([(x-20,shoulder+3),(x,shoulder+45),(x+20,shoulder+3)],fill='#ead0ac')
+  if kind=='suit':d.line((x,shoulder+9,x,hem-4),fill='#e8c1c9',width=3)
+  if kind=='sherwani':
+   d.line((x,shoulder+5,x,hem-5),fill='#a67b37',width=3)
+   for y in range(int(shoulder+15),int(hem),22):d.ellipse((x-3,y-3,x+3,y+3),fill='#f7d983')
+  if kind in ('kurta','panjabi'):d.line((x,shoulder,x,shoulder+39),fill='#d6b388',width=3)
+ line(d,[(x,shoulder-8),(x,shoulder-32)],SKIN,13);hy=shoulder-74;d.ellipse((x-44,hy-44,x+44,hy+44),fill=SKIN,outline=INK,width=6)
+ for ex in (x-16,x+16):
+  if blink:d.line((ex-6,hy,ex+6,hy),fill=INK,width=3)
+  else:d.ellipse((ex-3,hy-5,ex+3,hy+4),fill=INK)
+ if name=='Tanvir':
+  for ex in (x-16,x+16):d.ellipse((ex-11,hy-10,ex+11,hy+9),outline=INK,width=3)
+  d.line((x-5,hy-1,x+5,hy-1),fill=INK,width=3)
+ if kind=='dj':
+  d.rounded_rectangle((x-30,hy-8,x+30,hy+5),radius=3,fill=INK);d.arc((x-48,hy-47,x+48,hy+40),180,360,fill='#d6a650',width=7)
+  for dx in (-49,43):d.rounded_rectangle((x+dx,hy-3,x+dx+8,hy+18),radius=3,fill='#d6a650')
+ if mouth==0:d.line((x-9,hy+20,x+9,hy+20),fill=INK,width=3)
+ elif mouth==1:d.ellipse((x-5,hy+15,x+5,hy+23),fill=INK)
+ else:d.ellipse((x-8,hy+12,x+8,hy+27),fill=INK)
+ if kind=='sari':d.pieslice((x-48,hy-47,x+48,hy+20),180,345,fill='#492824');d.ellipse((x+30,hy-25,x+47,hy+18),fill='#492824')
+ return im
