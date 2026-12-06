@@ -4,6 +4,7 @@ This cinematic stickman style is the current default for future projects, supers
 
 ## 1. The look — cinematic stickman
 - Clean stick figures with round heads and simple line bodies. Give each main character one consistent high-contrast color identifier (e.g., hero blue, villain red, friend green).
+- Always dress stickman characters in visible, story-appropriate clothing; do not use bare line bodies as the default. Design outfits for their roles and settings (such as uniforms, everyday clothes, or hospital gowns), and keep each character's outfit and color identifiers consistent across shots and episodes unless the story calls for a change. Include clothing on character sheets and motion tests.
 - Expressive simple faces: blinking dot/line eyes, eyebrows, and line/oval mouths changing with emotion and speech.
 - Cinematic backgrounds, not empty: layered silhouettes, fog/rain/dust/light rays, foreground/middle/background depth and parallax.
 - Film lighting: strong key and rim lights, dramatic shadows, mood-based color grade (warm = safe/happy, cold blue/teal = danger/sad, red = climax). Simple figures; cinematic light, camera, atmosphere and motion.
