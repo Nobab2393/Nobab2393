@@ -504,11 +504,14 @@ def frame(t):
         im = sk.grain(im.convert("RGB"), seed=int(t * 24) + 6, amount=3.2).convert("RGBA")
 
     elif kind == "wide":
-        cam = dict(zoom=1.12 + 0.04 * (local / shot["dur"]))
-        base = fig_frame(t, cam=cam, scale=1.98)
-        base = sk.grade(base.convert("RGB"), cold=-0.12, contrast=1.06, sat=1.02)
-        base = sk.vignette(base, 0.26)
-        im = sk.grain(base, seed=int(t * 24) + 7, amount=3.0).convert("RGBA")
+        if shot.get("line") == "n_sus45":
+            cam = None          # নিচে ক্লোজআপই আঁকা হয় — বড় শটটা অযথা রেন্ডার নয়
+        else:
+            cam = dict(zoom=1.12 + 0.04 * (local / shot["dur"]))
+            base = fig_frame(t, cam=cam, scale=1.98)
+            base = sk.grade(base.convert("RGB"), cold=-0.12, contrast=1.06, sat=1.02)
+            base = sk.vignette(base, 0.26)
+            im = sk.grain(base, seed=int(t * 24) + 7, amount=3.0).convert("RGBA")
         if shot.get("line") == "n_sus45":
             # চারজনের দিকে কাট-কাট ক্লোজআপ
             step = int(local / 1.15) % 4

@@ -145,7 +145,20 @@ class Bangla:
         return sum(a for _, a, _, _ in self.run(text)) * s
 
     def image(self, text, size, color=(43, 33, 26, 255), ss=2, pad=8):
-        """এক লাইনের শেপড টেক্সট → RGBA (ইনক-বক্সে ক্রপ করা)।"""
+        """এক লাইনের শেপড টেক্সট → RGBA (ইনক-বক্সে ক্রপ করা)।
+
+        একই (টেক্সট, সাইজ, রঙ) বারবার লাগে — ফ্রেম-রেন্ডারে এটাই সবচেয়ে ব্যয়বহুল
+        অংশ, তাই ফল ক্যাশে রেখে কপি ফেরত দেওয়া হয় (কলার নিজের কপি বদলাতে পারে)।"""
+        key = (id(self), text, size, tuple(color), ss, pad)
+        hit = _IMG_CACHE.get(key)
+        if hit is None:
+            hit = self._render_image(text, size, color, ss, pad)
+            if len(_IMG_CACHE) > 512:
+                _IMG_CACHE.clear()
+            _IMG_CACHE[key] = hit
+        return hit.copy()
+
+    def _render_image(self, text, size, color=(43, 33, 26, 255), ss=2, pad=8):
         s = size * ss / self.upem
         Wss = int(max(1, self.width(text, size)) * ss) + 2 * pad
         Hss = int(size * 1.85 * ss) + 2 * pad
@@ -192,6 +205,9 @@ class Bangla:
             y -= im.height
         dst.alpha_composite(im, (int(x), int(y)))
         return im
+
+
+_IMG_CACHE = {}
 
 
 @lru_cache(maxsize=1)
