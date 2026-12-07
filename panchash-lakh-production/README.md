@@ -17,6 +17,8 @@ python panchash-lakh-production/verify.py
 
 The script writes a temporary `mix.wav` here plus the MP4 and SRT at repository root. It uses the shared Bengali font and drawing helpers from earlier productions.
 
+The 1920×1080 landscape version is made with `python panchash-lakh-production/landscape.py` and verified with `python panchash-lakh-production/landscape.py --verify`. The complete vertical picture is centered and uncropped with a dark, blurred version filling the sides; audio is copied without re-encoding.
+
 ## Limitations
 
 The 4K output uses vector-rendered text and 2D characters, while the source background plates are lower resolution and enlarged. This is procedural cutout animation with approximate acting and foot placement, not hand animation. Narration sources are synthesized 24 kHz mono speech. Audio, pronunciation, phrase timing and pacing have not been reviewed by listening; a fluent human review is recommended before publishing.
