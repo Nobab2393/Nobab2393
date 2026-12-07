@@ -276,6 +276,65 @@ def figure(p, ch, ground=None, scale=1.0, alpha=1.0, shade=1.0, face=True):
     chain([(7 * s, 0), j["kn_l"], j["an_l"], j["ft_l"]], col, lw)
     chain([j["sh"], j["el_l"], j["wr_l"]], col, lw)
 
+    # ---------------- পোশাক: শার্ট/কুর্তি, প্যান্ট, জুতা
+    dres = ch.get("dress") or {}
+    shirt_c = tuple(int(c * shade) for c in dres.get("shirt", (66, 72, 88))) + (255,)
+    pant_c = tuple(int(c * shade) for c in dres.get("pant", (38, 44, 60))) + (255,)
+    shoe_c = tuple(int(c * shade) for c in dres.get("shoe", (20, 22, 28))) + (255,)
+    kurti = float(dres.get("kurti", 0.0))          # ০ = শার্ট, ১ = লম্বা কুর্তি
+
+    hip_c = (0.0, 0.0)
+    tx, ty = j["chest"][0] - hip_c[0], j["chest"][1] - hip_c[1]
+    tl = math.hypot(tx, ty) or 1.0
+    nx, ny = -ty / tl, tx / tl                     # torso-র লম্ব দিক
+
+    def skirt(extra=0.0):
+        """শার্ট/কুর্তির আউটলাইন — কাঁধ থেকে কোমর (কুর্তিতে একটু নিচে)।"""
+        wtop, wbot = 17.0 * s, 12.0 * s + kurti * 5.5 * s
+        top = (j["sh"][0], j["sh"][1] + 2 * s)
+        bot = (hip_c[0], hip_c[1] + 6 * s + extra)
+        pts = [(top[0] + nx * wtop, top[1] + ny * wtop),
+               (top[0] - nx * wtop, top[1] - ny * wtop),
+               (bot[0] - nx * wbot, bot[1] - ny * wbot),
+               (bot[0] + nx * wbot, bot[1] + ny * wbot)]
+        return [P(q) for q in pts]
+
+    # প্যান্ট (কোমর থেকে গোড়ালি)
+    for hipx, kn, an, ft in ((7 * s, j["kn_l"], j["an_l"], j["ft_l"]),
+                             (-7 * s, j["kn_r"], j["an_r"], j["ft_r"])):
+        d.line([P((hipx, 0)), P(kn), P(an), P(ft)], fill=DARK + (255,),
+               width=int(lw * 1.55) + 8, joint="curve")
+        d.line([P((hipx, 0)), P(kn), P(an), P(ft)], fill=pant_c,
+               width=int(lw * 1.55), joint="curve")
+        d.line([P((hipx, 0)), P(kn)], fill=lift(pant_c, 0.10),
+               width=max(2, int(lw * 0.45)), joint="curve")
+
+    # শার্ট/কুর্তি
+    body = skirt(extra=kurti * 26 * s)
+    d.polygon(body, fill=shirt_c, outline=DARK + (255,))
+    d.line(body + [body[0]], fill=DARK + (255,), width=max(2, int(lw * 0.55)), joint="curve")
+    # কলার
+    col_top = P((j["sh"][0], j["sh"][1] + 3 * s))
+    d.line([(col_top[0] - 5 * s, col_top[1]), (col_top[0], col_top[1] + 8 * s),
+            (col_top[0] + 5 * s, col_top[1])], fill=DARK + (255,),
+           width=max(2, int(lw * 0.5)), joint="curve")
+    # হাতা — কাঁধ থেকে বাহুর অর্ধেক
+    for sh_pt, el in ((j["sh"], j["el_l"]), (j["sh"], j["el_r"])):
+        ex = sh_pt[0] + (el[0] - sh_pt[0]) * 0.50
+        ey = sh_pt[1] + (el[1] - sh_pt[1]) * 0.50
+        d.line([P(sh_pt), (ox + ex, oy + ey)], fill=DARK + (255,),
+               width=int(lw * 2.6) + 9)
+        d.line([P(sh_pt), (ox + ex, oy + ey)], fill=shirt_c, width=int(lw * 2.6))
+        r = lw * 1.0
+        d.ellipse([ox + ex - r, oy + ey - r, ox + ex + r, oy + ey + r], fill=shirt_c)
+
+    # জুতা
+    for ft, dd in ((j["ft_l"], j["an_l"]), (j["ft_r"], j["an_r"])):
+        fx, fy = ox + ft[0], oy + ft[1]
+        rx, ry = max(8.0, 11 * s), max(5.0, 7 * s)
+        d.ellipse([fx - rx - 3, fy - ry - 2, fx + rx + 3, fy + ry + 2], fill=DARK + (255,))
+        d.ellipse([fx - rx, fy - ry, fx + rx, fy + ry], fill=shoe_c)
+
     hc = P(j["head"])
     hr = PROP["head"] * s
     hw = hr * (1.0 - 0.13 * abs(turn))
