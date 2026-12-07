@@ -130,6 +130,18 @@ def plant(fig, pose, origin, ground_y, tries=3):
     *in* a room rather than pasted onto it.
     """
     ox, oy = origin
+    # Solving the ground contact costs a full draw_figure (three full-frame
+    # resizes). Cache the solved y offset per (figure, pose signature, ground)
+    # so a static shot pays for it once instead of every frame — this was 50 %
+    # of the whole render budget.
+    key = (id(fig), round(fig.height, 1), round(pose.lean, 3),
+           tuple(round(v, 2) for v in pose.arm_n), tuple(round(v, 2) for v in pose.arm_f),
+           round(pose.head_turn, 2), round(ground_y, 1))
+    cached = _PLANT_CACHE.get(key)
+    if cached is not None:
+        oy = origin[1] + cached
+        im, j = draw_figure(W, H, fig, pose, origin=(ox, oy))
+        return im, j
     for _ in range(tries):
         im, j = draw_figure(W, H, fig, pose, origin=(ox, oy))
         low = max(f[1] for f in j["feet"])
@@ -137,6 +149,9 @@ def plant(fig, pose, origin, ground_y, tries=3):
         if abs(dy) < 2.0:
             break
         oy += dy
+    if len(_PLANT_CACHE) > 64:
+        _PLANT_CACHE.clear()
+    _PLANT_CACHE[key] = oy - origin[1]
     return im, j
 
 
@@ -662,6 +677,7 @@ def brightness_guard(img):
 
 
 # bright things that must survive the grade: filled by each shot function
+_PLANT_CACHE = {}
 PROTECT = {}
 
 

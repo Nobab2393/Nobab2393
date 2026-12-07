@@ -68,8 +68,26 @@ def _value_noise(h, w, cy, cx, seed):
     return top + (bot - top) * fy
 
 
+_FBM = {}
+_FBM_ORDER = []
+_FBM_BYTES = 0
+_FBM_BUDGET = 520 * 1024 * 1024      # stay well inside the 4 GB box
+
+
 def fbm(h, w, seed=0, cx=5, cy=5, octaves=3, persistence=0.55):
-    """Fractal noise, 0..1. The backbone of every painted surface here."""
+    """Fractal noise, 0..1. The backbone of every painted surface here.
+
+    This is 60-65 % of total render time, and the fields are deterministic, so
+    they are memoised in a byte-budgeted LRU. Stored as float16: the values feed
+    brush masks and 8-bit output, so 16-bit precision is invisible, and it halves
+    the memory. An unbounded float32 cache OOM-killed this 4 GB box earlier.
+    """
+    key = (h, w, seed, cx, cy, octaves, persistence)
+    hit = _FBM.get(key)
+    if hit is not None:
+        _FBM_ORDER.remove(key)
+        _FBM_ORDER.append(key)
+        return hit.astype(np.float32)
     out = np.zeros((h, w), np.float32)
     amp, tot = 1.0, 0.0
     for o in range(octaves):
@@ -77,7 +95,17 @@ def fbm(h, w, seed=0, cx=5, cy=5, octaves=3, persistence=0.55):
                                   seed + o * 131)
         tot += amp
         amp *= persistence
-    return out / tot
+    out /= tot
+    global _FBM_BYTES
+    size = out.size * 2
+    if size <= _FBM_BUDGET // 4:
+        while _FBM_BYTES + size > _FBM_BUDGET and _FBM_ORDER:
+            k0 = _FBM_ORDER.pop(0)
+            _FBM_BYTES -= _FBM.pop(k0).nbytes
+        _FBM[key] = out.astype(np.float16)
+        _FBM_BYTES += size
+        _FBM_ORDER.append(key)
+    return out
 
 
 def streaks(h, w, seed=0, cx=3, cy=40, octaves=3):
@@ -141,10 +169,25 @@ def light(arr, m, colour, power=1.0):
 
 
 # ------------------------------------------------------------------ atmosphere
+def _lofi(seed, cx, cy, octaves=3, step=8):
+    """A full-frame noise field computed at 1/step resolution and upscaled.
+
+    canvas()/surface() ask for *low-frequency* variation, which by definition has
+    no detail below `step` pixels, so generating it at full resolution was pure
+    waste — it ran on every frame of every shot.
+    """
+    h, w = H // step, W // step
+    n = fbm(h, w, seed=seed, cx=max(2, cx // step), cy=max(2, cy // step),
+            octaves=octaves)
+    im = Image.fromarray((np.clip(n, 0, 1) * 255).astype(np.uint8))
+    im = im.resize((W, H), Image.BILINEAR)
+    return np.asarray(im, np.float32) / 255.0
+
+
 def canvas(arr, seed=0, amount=0.09):
     """Low-frequency value variation over the whole plate. This single step is
     what stops a set looking like flat vector art."""
-    n = fbm(H, W, seed=seed, cx=4, cy=7, octaves=4)
+    n = _lofi(seed, 4, 7, octaves=4)
     f = 1.0 + (n - 0.5) * 2.0 * amount
     return np.clip(arr * f[..., None], 0, 1)
 
@@ -302,7 +345,13 @@ def surface(arr, box, colour, seed=0, amount=0.22, cells=8):
     if x1 <= x0 or y1 <= y0:
         return arr
     sub = arr[y0:y1, x0:x1]
-    n = fbm(y1 - y0, x1 - x0, seed=seed, cx=max(2, cells // 3), cy=cells, octaves=4)
+    step = 6
+    hh, ww = max(2, (y1 - y0) // step), max(2, (x1 - x0) // step)
+    n = fbm(hh, ww, seed=seed, cx=max(2, (cells // 3) // step), cy=max(2, cells // step),
+            octaves=3)
+    im = Image.fromarray((np.clip(n, 0, 1) * 255).astype(np.uint8))
+    im = im.resize((x1 - x0, y1 - y0), Image.BILINEAR)
+    n = np.asarray(im, np.float32) / 255.0
     f = 1.0 + (n - 0.5) * 2.0 * amount
     arr[y0:y1, x0:x1] = np.clip(sub * f[..., None], 0, 1)
     return arr
