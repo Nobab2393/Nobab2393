@@ -1,4 +1,5 @@
 """শেষ ওটিপি — অডিও: ন্যারেশন + বৃষ্টি, হার্টবিট, সাইরেন, কাউন্টডাউন বিপ।"""
+import math
 import os
 import subprocess
 import wave
@@ -160,7 +161,36 @@ def boom(at, amp=0.5):
     return out
 
 
-def build():
+def eq_fft(x, sr=SR, hp=88.0, presence=5.0):
+    """ভয়েস পরিষ্কার: কম-ফ্রিকোয়েন্সি কাট, মাড কমানো, প্রেজেন্স বুস্ট, হিস কম।"""
+    n = len(x)
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(n, 1.0 / sr)
+    g = 1.0 / (1.0 + (hp / np.maximum(f, 1e-3)) ** 4)
+    g *= 1.0 - 0.32 * np.exp(-((np.log(np.maximum(f, 1.0)) - np.log(340.0)) ** 2) / 0.40)
+    g *= 1.0 + (presence / 4.5) * np.exp(-((np.log(np.maximum(f, 1.0)) - np.log(3000.0)) ** 2) / 0.62)
+    g *= 1.0 - 0.35 * np.clip((f - 9500.0) / 4000.0, 0, 1)
+    return np.fft.irfft(X * g, n).astype(np.float32)
+
+
+def compress(x, sr=SR, th=0.085, ratio=3.2, atk=0.006, rel=0.20):
+    """ফিড-ফরওয়ার্ড কম্প্রেসর — প্রতিটি শব্দ সমান শোনায়।"""
+    a = np.abs(x).astype(np.float32)
+    ca = 1.0 - math.exp(-1.0 / max(1, int(atk * sr)))
+    cr = 1.0 - math.exp(-1.0 / max(1, int(rel * sr)))
+    env = np.empty_like(a)
+    e = 0.0
+    blk = 256
+    for i in range(0, len(a), blk):
+        seg = a[i:i + blk]
+        m = float(seg.max()) if len(seg) else 0.0
+        e = e + (m - e) * (ca if m > e else cr)
+        env[i:i + len(seg)] = e
+    gain = np.where(env > th, (th / np.maximum(env, 1e-6)) ** (1 - 1.0 / ratio), 1.0)
+    return (x * gain).astype(np.float32)
+
+
+def build(clear=True):
     mix = np.zeros(N, np.float32)
     mix += rain_bed() * 0.55
     mix += heartbeat() * 0.9
@@ -175,15 +205,30 @@ def build():
     mix += blip(43.02, (1960, 1568), 0.22)
     mix += boom(42.92, 0.45)
 
-    # ন্যারেশন
+    # ন্যারেশন — ৪৮ kHz PCM, আলাদা ট্র্যাকে পরিষ্কার করে, বেড ডাক করে
+    voice = np.zeros(N, np.float32)
     for key in ("l1", "l2", "l3", "l4", "l5"):
-        p = os.path.join(AUD, key + ".mp3")
-        if not os.path.exists(p):
+        p = None
+        for ext in (".wav", ".mp3"):
+            cand = os.path.join(AUD, key + ext)
+            if os.path.exists(cand):
+                p = cand
+                break
+        if not p:
             continue
         a = decode(p)
+        if clear:
+            a = eq_fft(a, presence=(7.0 if key == "l4" else 5.0))
+            a = compress(a)
+            pk = float(np.percentile(np.abs(a), 99.5)) or 1.0
+            a = a * (0.62 / pk)
         i = int(F.LINE_START[key] * SR)
         seg = min(len(a), N - i)
-        mix[i:i + seg] += a[:seg] * 1.05
+        voice[i:i + seg] += a[:seg]
+    venv = smooth(np.abs(voice), int(0.05 * SR))
+    venv = np.clip(venv / (venv.max() or 1.0) * 6.0, 0, 1)
+    mix = mix * (0.55 if clear else 1.0) * (1.0 - 0.72 * venv)
+    mix = mix + voice * 1.3
     # মৃদু কম্প্রেশন
     mix = np.tanh(mix * 1.15) * 0.92
     peak = float(np.max(np.abs(mix))) or 1.0
