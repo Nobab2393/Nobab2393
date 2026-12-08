@@ -161,20 +161,36 @@ def boom(at, amp=0.5):
     return out
 
 
-def eq_fft(x, sr=SR, hp=88.0, presence=5.0):
-    """ভয়েস পরিষ্কার: কম-ফ্রিকোয়েন্সি কাট, মাড কমানো, প্রেজেন্স বুস্ট, হিস কম।"""
+BANDS = [(80, 300), (300, 1000), (1000, 2000), (2000, 4000), (4000, 8000),
+         (8000, 12000)]
+TARGET = [0.18, 0.26, 0.22, 0.18, 0.12, 0.04]
+
+
+def eq_fft(x, sr=SR, presence=None):
+    """ভয়েস পরিষ্কার: ব্যান্ড-ম্যাচিং টিল্ট — নিচু গুঞ্জন কমে, ব্যঞ্জন স্পষ্ট।"""
     n = len(x)
     X = np.fft.rfft(x)
-    f = np.fft.rfftfreq(n, 1.0 / sr)
-    g = 1.0 / (1.0 + (hp / np.maximum(f, 1e-3)) ** 4)
-    g *= 1.0 - 0.32 * np.exp(-((np.log(np.maximum(f, 1.0)) - np.log(340.0)) ** 2) / 0.40)
-    g *= 1.0 + (presence / 4.5) * np.exp(-((np.log(np.maximum(f, 1.0)) - np.log(3000.0)) ** 2) / 0.62)
-    g *= 1.0 - 0.35 * np.clip((f - 9500.0) / 4000.0, 0, 1)
-    return np.fft.irfft(X * g, n).astype(np.float32)
+    fr = np.fft.rfftfreq(n, 1.0 / sr)
+    base = 1.0 / (1.0 + (92.0 / np.maximum(fr, 1e-3)) ** 4)
+    gain = base.copy()
+    mask = [(fr >= lo) & (fr < hi) for lo, hi in BANDS]
+    for _ in range(7):
+        y = np.fft.irfft(X * gain, n)
+        Y = np.abs(np.fft.rfft(y)) ** 2
+        tot = float(Y.sum()) or 1.0
+        cur = [float(Y[m].sum()) / tot for m in mask]
+        for i in range(len(BANDS)):
+            r = (TARGET[i] + 1e-6) / (cur[i] + 1e-6)
+            gain[mask[i]] *= r ** 0.55
+        gain = np.clip(gain, base * 0.25, base * 9.0)
+    ker = np.ones(801, np.float32) / 801.0
+    gain = np.clip(np.convolve(gain, ker, mode="same"), 0.05, 10.0)
+    return np.fft.irfft(X * gain, n).astype(np.float32)
 
 
 def compress(x, sr=SR, th=0.085, ratio=3.2, atk=0.006, rel=0.20):
     """ফিড-ফরওয়ার্ড কম্প্রেসর — প্রতিটি শব্দ সমান শোনায়।"""
+    x = x / (float(np.percentile(np.abs(x), 99.5)) or 1.0)
     a = np.abs(x).astype(np.float32)
     ca = 1.0 - math.exp(-1.0 / max(1, int(atk * sr)))
     cr = 1.0 - math.exp(-1.0 / max(1, int(rel * sr)))
@@ -218,7 +234,7 @@ def build(clear=True):
             continue
         a = decode(p)
         if clear:
-            a = eq_fft(a, presence=(7.0 if key == "l4" else 5.0))
+            a = eq_fft(a)
             a = compress(a)
             pk = float(np.percentile(np.abs(a), 99.5)) or 1.0
             a = a * (0.62 / pk)
@@ -227,8 +243,8 @@ def build(clear=True):
         voice[i:i + seg] += a[:seg]
     venv = smooth(np.abs(voice), int(0.05 * SR))
     venv = np.clip(venv / (venv.max() or 1.0) * 6.0, 0, 1)
-    mix = mix * (0.55 if clear else 1.0) * (1.0 - 0.72 * venv)
-    mix = mix + voice * 1.3
+    mix = mix * (0.48 if clear else 1.0) * (1.0 - 0.80 * venv)
+    mix = mix + voice * 1.55
     # মৃদু কম্প্রেশন
     mix = np.tanh(mix * 1.15) * 0.92
     peak = float(np.max(np.abs(mix))) or 1.0
