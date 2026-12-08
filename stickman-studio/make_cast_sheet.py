@@ -11,21 +11,29 @@ from PIL import Image, ImageDraw, ImageFilter
 W, H = sk.W, sk.H          # 1080 x 1920
 
 
-def char(col, cap, skin, kurti=0.0, hair=None):
-    """এক কালার = এক চরিত্র; শার্ট/প্যান্ট ওই কালারেরই শেড, তাই পোশাক পরাই থাকে।"""
-    return dict(col=col, cap=cap, skin=skin, hair=hair,
-                dress=dict(shirt=tuple(int(v * 0.86) for v in col),
-                           pant=tuple(int(v * 0.34) for v in col),
-                           shoe=(24, 26, 34), kurti=kurti))
+BODY = (238, 242, 250)      # স্টিকম্যানের নিজের রঙ: সাদা লাইন (কালো ইনক আউটলাইন)
 
 
+def char(shirt, pant, shoe, kurti=0.0, hair=None, cap=False, skin=(198, 190, 178)):
+    """ফিগার সাদা-কালো (সাদা লাইন) · পোশাক বাস্তব রঙের — কালার আইডেন্টিটি এখন জামার রঙে।"""
+    return dict(col=BODY, cap=cap, skin=skin, hair=hair,
+                dress=dict(shirt=shirt, pant=pant, shoe=shoe, kurti=kurti))
+
+
+# পোশাকের রঙ বাস্তব (navy shirt, indigo denim, ox-blood, olive, khaki, charcoal...)
 CAST6 = [
-    ("হিরো",  char((78, 158, 255), True, (196, 206, 224)), "#4E9EFF"),
-    ("ভিলেন", char((236, 72, 62), False, (206, 190, 178)), "#EC483E"),
-    ("বন্ধু",  char((92, 206, 132), True, (198, 192, 176)), "#5CCE84"),
-    ("সহচর",  char((240, 166, 72), False, (202, 194, 176), kurti=0.55), "#F0A648"),
-    ("সহচরী", char((240, 110, 156), False, (206, 196, 190), kurti=0.9, hair="long"), "#F06E9C"),
-    ("অতিথি", char((228, 234, 244), True, (200, 208, 222)), "#E4EAF4"),
+    ("হিরো",  char((42, 71, 108), (44, 54, 78), (48, 36, 30), cap=False,
+                   skin=(199, 176, 152)), "#2A476C", "নেভি শার্ট · ইন্ডিগো জিন্স"),
+    ("ভিলেন", char((143, 45, 45), (38, 40, 48), (26, 24, 26),
+                   skin=(178, 150, 128)), "#8F2D2D", "ব্রিক-রেড শার্ট · কালো প্যান্ট"),
+    ("বন্ধু",  char((74, 93, 58), (108, 99, 80), (58, 44, 31), cap=False,
+                   skin=(206, 182, 156)), "#4A5D3A", "অলিভ শার্ট · খাকি প্যান্ট"),
+    ("সহচর",  char((168, 123, 69), (58, 60, 66), (44, 34, 27), kurti=0.55,
+                   skin=(190, 158, 124)), "#A87B45", "মাস্টার্ড পাঞ্জাবি · চারকোল"),
+    ("সহচরী", char((142, 81, 99), (52, 50, 62), (36, 28, 30), kurti=0.9,
+                   hair="long", skin=(212, 186, 164)), "#8E5163", "প্লাম কুর্তি · ডার্ক ট্রাউজার"),
+    ("অতিথি", char((185, 192, 201), (72, 76, 84), (30, 30, 34), cap=False,
+                   skin=(196, 178, 158)), "#B9C0C9", "লাইট-গ্রে শার্ট · স্লেট প্যান্ট"),
 ]
 
 FACE = [("স্বাভাবিক", dict()), ("পলক", dict(eyes=0.0)), ("আধা-চোখ", dict(eyes=0.5)),
@@ -65,7 +73,7 @@ def main():
         sk.rim_light(lay, mask, col=rim, d=(7, -9), blur=2.4, amt=0.8)
         base.alpha_composite(lay)
 
-    for i, (role, ch, hx) in enumerate(CAST6):
+    for i, (role, ch, hx, gl) in enumerate(CAST6):
         put(ch, 150 + i * 156, 640, 0.76)
 
     for i, (lab, kw) in enumerate(FACE):
@@ -88,14 +96,14 @@ def main():
     d = ImageDraw.Draw(base)
 
     B.draw(base, (W / 2, 84), "ক্যারেক্টার শিট", 66, (255, 255, 255), 700, anchor="mm")
-    B.draw(base, (W / 2, 152), "এক কালার = এক চরিত্র · পোশাক সবসময় · মুডে গ্রেড বদলাবে, কালার নয়", 26,
+    B.draw(base, (W / 2, 152), "ফিগার সাদা-কালো (সাদা লাইন · কালো ইনক) · পোশাক বাস্তব রঙের · আইডেন্টিটি জামায় লক", 25,
            (176, 190, 212), 500, anchor="mm")
 
-    for i, (role, ch, hx) in enumerate(CAST6):
+    for i, (role, ch, hx, gl) in enumerate(CAST6):
         x = 150 + i * 156
-        B.draw(base, (x, 690), role, 30, tuple(ch["col"]), 700, anchor="ma")
-        d.rectangle([x - 26, 736, x + 26, 749], fill=tuple(ch["col"]))
-        B.draw(base, (x, 776), hx, 20, (152, 164, 184), 500, anchor="ma")
+        B.draw(base, (x, 676), role, 29, (236, 241, 249), 700, anchor="ma")
+        d.rectangle([x - 24, 714, x + 24, 726], fill=tuple(ch["dress"]["shirt"]))
+        B.draw(base, (x, 760), hx, 19, (150, 162, 182), 500, anchor="ma")
 
     d.line([(60, 812), (W - 60, 812)], fill=(46, 54, 70), width=2)
     B.draw(base, (60, 838), "ফেস স্টেট — চোখ, ভুরু, মুখ", 27, (232, 238, 248), 700, anchor="la")

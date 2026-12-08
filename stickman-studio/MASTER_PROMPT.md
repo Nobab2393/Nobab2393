@@ -138,6 +138,8 @@ If a requirement is impossible with your tools, TELL ME — never silently swap 
 - Characters are ALWAYS dressed (shirt/kurta, collar, trousers, shoes) — user's permanent rule.
 - Never re-render an approved part unless asked.
 - One colour per character, locked for the whole series (and across episodes of the same series).
+- **স্টিকম্যানের শরীর সাদা-কালো** (সাদা লাইন, কালো ইনক আউটলাইন, কালো ভরা মাথা) — **পোশাক বাস্তব রঙের** (নেভি শার্ট + ইন্ডিগো জিন্স, ব্রিক-রেড শার্ট, অলিভ + খাকি, মাস্টার্ড পাঞ্জাবি, প্লাম কুর্তি, লাইট-গ্রে শার্ট)। চরিত্রের একক আইডেন্টিটি এখন **লক করা পোশাকের রঙ** (হিরো `#2A476C`, ভিলেন `#8F2D2D`, বন্ধু `#4A5D3A`, সহচর `#A87B45`, সহচরী `#8E5163`, অতিথি `#B9C0C9`)। §1-এর "one colour per character" এই ভাবেই পালিত।
+- শিট জেনারেটর: `make_cast_sheet.py` → `build/master-cast-sheet.png` (রোল · পোশাক · ফেস স্টেট · ওয়াক সাইকেল)।
 - Anything already delivered (Part 1–3 of "কনফেশন পেজের কুত্তা", "শেষ ওটিপি") keeps its cast colours.
 
 # APPENDIX C — Episode log
