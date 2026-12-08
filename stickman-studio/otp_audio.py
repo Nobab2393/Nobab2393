@@ -206,8 +206,54 @@ def compress(x, sr=SR, th=0.085, ratio=3.2, atk=0.006, rel=0.20):
     return (x * gain).astype(np.float32)
 
 
+def bgm():
+    """স্পষ্ট মিউজিক বেড: ৮৮ BPM পালস + মাইনর প্যাড + টেনশন ক্লাস্টার।"""
+    t = tarr()
+    out = np.zeros(N, np.float32)
+    # --- কিক পালস (প্রতি বীটে)
+    bpm = 88.0
+    step = 60.0 / bpm
+    k = 0
+    while True:
+        at = 0.35 + k * step
+        if at >= TOTAL - 0.2:
+            break
+        n = int(0.26 * SR)
+        tt = np.arange(n) / SR
+        f = 74.0 * np.exp(-tt * 22) + 36.0
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        amp = 0.50 if k % 2 == 0 else 0.28
+        s = (np.sin(ph) * np.exp(-tt * 13.0) * amp).astype(np.float32)
+        i = int(at * SR)
+        seg = min(n, N - i)
+        out[i:i + seg] += s[:seg]
+        # অফ-বীট টিক
+        n2 = int(0.08 * SR)
+        rnd = np.random.default_rng(k)
+        tk = rnd.normal(0, 1, n2).astype(np.float32) * np.exp(-np.arange(n2) / SR * 70) * 0.10
+        j = int((at + step / 2) * SR)
+        seg2 = min(n2, N - j)
+        if j < N:
+            out[j:j + seg2] += tk[:seg2]
+        k += 1
+    # --- প্যাড (A minor)
+    for f0, a0 in ((110.0, 0.20), (130.81, 0.13), (164.81, 0.11), (220.0, 0.07)):
+        ph = 2 * np.pi * f0 * t + 0.7 * np.sin(2 * np.pi * 0.08 * t)
+        out += (np.sin(ph) * a0).astype(np.float32)
+    # --- টেনশন ক্লাস্টার (৩০ s থেকে)
+    ten = np.clip((t - 29.5) / 3.0, 0, 1) * np.clip((43.4 - t) / 1.2, 0, 1)
+    out += (np.sin(2 * np.pi * 116.5 * t) * 0.16 * ten).astype(np.float32)
+    out += (np.sin(2 * np.pi * 123.5 * t) * 0.12 * ten).astype(np.float32)
+    # --- লেভেল অটোমেশন
+    lev = np.interp(t, [0, 1.0, 8.8, 15.0, 23.0, 30.0, 36.0, 42.8, 45.0],
+                    [0.55, 0.85, 0.85, 1.0, 1.0, 1.15, 1.15, 1.0, 0.5])
+    lev = smooth(lev.astype(np.float32), int(0.25 * SR))
+    return (out * lev).astype(np.float32)
+
+
 def build(clear=True):
     mix = np.zeros(N, np.float32)
+    mix += bgm() * 0.33
     mix += rain_bed() * 0.55
     mix += heartbeat() * 0.9
     mix += drone() * 0.9
@@ -243,7 +289,7 @@ def build(clear=True):
         voice[i:i + seg] += a[:seg]
     venv = smooth(np.abs(voice), int(0.05 * SR))
     venv = np.clip(venv / (venv.max() or 1.0) * 6.0, 0, 1)
-    mix = mix * (0.48 if clear else 1.0) * (1.0 - 0.80 * venv)
+    mix = mix * (0.62 if clear else 1.0) * (1.0 - 0.55 * venv)
     mix = mix + voice * 1.55
     # মৃদু কম্প্রেশন
     mix = np.tanh(mix * 1.15) * 0.92
