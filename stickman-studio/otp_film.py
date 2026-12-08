@@ -64,6 +64,38 @@ def rain_full(t, **kw):
     return sk.rain(t, **kw).crop((PAD, PAD, PAD + W, PAD + H))
 
 
+def cam(im, z=1.04, dx=0.0, dy=0.0, pan=0.0):
+    """জুম + শিফট (হ্যান্ডহেল্ড ক্যামেরা)।"""
+    z = max(1.004, z)
+    cw, ch = W / z, H / z
+    cx = min(max(W / 2 + pan + dx, cw / 2), W - cw / 2)
+    cy = min(max(H / 2 + dy, ch / 2), H - ch / 2)
+    return im.resize((W, H), Image.BILINEAR,
+                     box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
+
+
+def handheld(t, amp=1.0):
+    dx = amp * (4.2 * math.sin(t * 1.7 + 0.4) + 2.1 * math.sin(t * 4.3 + 1.1))
+    dy = amp * (3.6 * math.sin(t * 2.2 + 2.0) + 1.8 * math.sin(t * 5.1 + 0.3))
+    return dx, dy
+
+
+def idle(p, t, seed=0.0, k=1.0):
+    """শ্বাস + মাথা নাড়া + হাত দোলা।"""
+    s1 = math.sin(t * 1.35 + seed)
+    s2 = math.sin(t * 0.87 + seed * 2.1)
+    s3 = math.sin(t * 2.1 + seed * 0.6)
+    p["bob"] = p.get("bob", 0.0) + 2.6 * k * s1
+    p["lean"] = p.get("lean", 0.0) + 1.5 * k * s2
+    p["head"] = p.get("head", 0.0) + 1.7 * k * math.sin(t * 0.71 + seed)
+    p["turn"] = p.get("turn", 0.0) + 0.05 * k * s3
+    p["la_u"] = p.get("la_u", 5) + 3.2 * k * math.sin(t * 1.1 + seed + 1.0)
+    p["la_f"] = p.get("la_f", 9) + 3.6 * k * math.sin(t * 1.45 + seed)
+    p["ra_u"] = p.get("ra_u", -5) + 2.8 * k * math.sin(t * 0.95 + seed + 2.4)
+    p["ra_f"] = p.get("ra_f", 9) + 3.1 * k * math.sin(t * 1.25 + seed + 1.7)
+    return p
+
+
 def put_fig(im, fig, shadow=True):
     lay, mask, feet, x, sw = fig
     if shadow:
@@ -255,7 +287,7 @@ def bg_dark():
 
 
 # ------------------------------------------------------------------ ফোন
-def phone_ui(t, glow=1.0):
+def phone_ui(t, shadow=1.0, card_in=1.0):
     """বিকাশ স্ক্রিন — নিচে স্ত্রীর ভয়েস মেসেজ।"""
     pw, ph = 600, 1040
     im = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
@@ -278,19 +310,32 @@ def phone_ui(t, glow=1.0):
     B.draw(im, (44, 592), "01XXXXXXXXX", 36, (28, 34, 48), 700)
     d.line([(40, 660), (pw - 40, 660)], fill=(228, 234, 242), width=2)
     # ভয়েস মেসেজ কার্ড
-    d.rounded_rectangle([34, 692, pw - 34, 962], 32, fill=(252, 232, 240))
-    d.ellipse([58, 714, 142, 798], fill=(240, 100, 150))
-    B.draw(im, (100, 756), "নি", 44, (255, 255, 255), 700, anchor="mm")
-    B.draw(im, (162, 714), "নিলা", 40, (44, 30, 40), 700)
-    B.draw(im, (162, 768), "ভয়েস মেসেজ · ০:০৭", 28, (150, 96, 118), 500)
-    d.ellipse([58, 838, 122, 902], fill=(226, 20, 110))
-    d.polygon([(84, 856), (84, 884), (106, 870)], fill=(255, 255, 255))
-    rnd = np.random.default_rng(9)
-    for i in range(20):
-        h = 8 + 26 * abs(math.sin(i * 0.8 + t * 2.4)) * (0.4 + rnd.random())
-        d.rounded_rectangle([140 + i * 19, 870 - h / 2, 152 + i * 19, 870 + h / 2], 4,
-                            fill=(226, 20, 110, 165))
-    B.draw(im, (pw / 2, 992), "“আমাকে বাঁচাও!”", 36, (200, 24, 92), 700, anchor="mm")
+    cy_off = int((1 - card_in) * 150)
+    card = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle([34, 692 + cy_off, pw - 34, 962 + cy_off], 32, fill=(252, 232, 240))
+    card.putalpha(card.getchannel("A").point(lambda v: int(v * card_in)))
+    im.alpha_composite(card)
+    d = ImageDraw.Draw(im)
+    if card_in > 0.35:
+        d.ellipse([58, 714 + cy_off, 142, 798 + cy_off], fill=(240, 100, 150))
+        B.draw(im, (100, 756 + cy_off), "নি", 44, (255, 255, 255), 700, anchor="mm")
+        B.draw(im, (162, 714 + cy_off), "নিলা", 40, (44, 30, 40), 700)
+        B.draw(im, (162, 768 + cy_off), "ভয়েস মেসেজ · ০:০৭", 28, (150, 96, 118), 500)
+        d.ellipse([58, 838 + cy_off, 122, 902 + cy_off], fill=(226, 20, 110))
+        d.polygon([(84, 856 + cy_off), (84, 884 + cy_off), (106, 870 + cy_off)],
+                  fill=(255, 255, 255))
+        rnd = np.random.default_rng(9)
+        for i in range(20):
+            h = 8 + 26 * abs(math.sin(i * 0.8 + t * 2.4)) * (0.4 + rnd.random())
+            d.rounded_rectangle([140 + i * 19, 870 - h / 2 + cy_off,
+                                 152 + i * 19, 870 + h / 2 + cy_off], 4,
+                                fill=(226, 20, 110, 165))
+    if shadow > 0.02:
+        lay = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        B.draw(lay, (pw / 2, 992), "“আমাকে বাঁচাও!”", 36, (200, 24, 92), 700, anchor="mm")
+        lay.putalpha(lay.getchannel("A").point(lambda v: int(v * shadow)))
+        im.alpha_composite(lay)
     return im
 
 
@@ -309,23 +354,26 @@ def f_title(t):
 def f_phone(t, local):
     base = cached("rick", bg_rick)
     im = base.copy()
-    # ফোনের আলো
+    u = sk.clamp(local / 7.7, 0, 1)
     fl = 0.72 + 0.28 * min(1.0, local / 0.5)
     add_light(im, 540, 990, 640, (120, 190, 255), 0.44 * fl)
-    ui = phone_ui(local)
-    ph = ui.rotate(-2.0, resample=Image.BICUBIC, expand=True)
-    x0 = int(540 - ph.width / 2)
-    y0 = int(980 - ph.height / 2)
+    card_in = sk.ease(sk.clamp((local - 0.75) / 0.55, 0, 1))
+    shadow = sk.ease(sk.clamp((local - 1.35) / 0.5, 0, 1))
+    ui = phone_ui(local, shadow=shadow, card_in=card_in)
+    ph = ui.rotate(-2.0 + 0.9 * math.sin(local * 1.3), resample=Image.BICUBIC, expand=True)
     im = im.convert("RGBA")
-    im.alpha_composite(ph, (x0, y0))
-    # হাতের সিলুয়েট (নিচে)
+    im.alpha_composite(ph, (int(540 - ph.width / 2), int(980 - ph.height / 2)))
     d = ImageDraw.Draw(im)
     d.ellipse([240, 1640, 840, 1920], fill=(9, 11, 16, 255))
-    d.rounded_rectangle([690, 1520, 760, 1690], 34, fill=(12, 14, 20, 255))
+    tap = sk.clamp((local - 2.05) / 0.35, 0, 1) * sk.clamp((2.9 - local) / 0.4, 0, 1)
+    tx = 620 - 74 * sk.ease(tap)
+    ty = 1660 - 92 * sk.ease(tap)
+    d.rounded_rectangle([tx - 26, ty, tx + 26, ty + 190], 26, fill=(16, 18, 26, 255))
+    d.ellipse([tx - 34, ty - 40, tx + 34, ty + 18], fill=(18, 20, 28, 255))
     im = Image.alpha_composite(im, rain_full(t, n=90, alpha=40))
-    # স্ক্রিনে বৃষ্টির ছিটা
-    im = Image.alpha_composite(im, rain_full(t * 0.6, n=26, col=(220, 235, 255), alpha=26, speed=260))
-    return im.convert("RGB")
+    im = Image.alpha_composite(im, rain_full(t * 0.6, n=26, col=(220, 235, 255),
+                                             alpha=26, speed=260))
+    return cam(im.convert("RGB"), 1.03 + 0.14 * u, pan=10 * u)
 
 
 def f_arrive(t, local):
@@ -343,7 +391,8 @@ def f_arrive(t, local):
     pn["ra_u"], pn["ra_f"] = -14, 42
     put_fig(im, sk.fig_at(pn, CAST["nila"], 1556, scale=1.44))
     im = Image.alpha_composite(im, rain_full(t, n=70, alpha=30, speed=1000))
-    return zoom_im(im, 1.05 + 0.02 * local).convert("RGB")
+    return cam(im.convert("RGB"), 1.05 + 0.05 * sk.clamp(local / 3.0, 0, 1),
+               pan=-18 * local)
 
 
 def f_roof_wide(t, local, nila=True, tanmoy=False, shubho=0.0, zoom=1.0, pan=0.0):
@@ -352,19 +401,21 @@ def f_roof_wide(t, local, nila=True, tanmoy=False, shubho=0.0, zoom=1.0, pan=0.0
     if nila:
         pn = sk.STAND.copy()
         pn["x"] = 800
-        pn["lean"] = 2 + 1.6 * math.sin(t * 1.4)
+        pn["lean"] = 2.0
         pn["turn"] = -0.35
         pn["la_u"], pn["la_f"] = 10, 16
         pn["ra_u"], pn["ra_f"] = -12, 40
+        idle(pn, t, seed=1.7, k=1.15)
         figs.append(sk.fig_at(pn, CAST["nila"], 1552, scale=1.42))
     if tanmoy:
         pt = sk.pose(lean=26, head=-16, la_u=64, la_f=-64, ra_u=-40, ra_f=-52,
                      ll_u=26, ll_f=-34, rl_u=-22, rl_f=-46, x=262, turn=0.3)
-        pt["bob"] = -3 + 3 * math.sin(t * 7.4)
+        pt["bob"] = -3 + 4.2 * math.sin(t * 6.2)
         figs.append(sk.fig_at(pt, CAST["tanmoy"], 1560, scale=1.5))
     if shubho > 0.01:
         ps = sk.pose(lean=-2, head=0, la_u=16, la_f=52, ra_u=-16, ra_f=48,
                      x=606, turn=-0.2)
+        idle(ps, t, seed=3.4, k=1.0)
         lay, mask, feet = sk.figure(ps, CAST["shubho"], ground=1560, scale=1.44,
                                     alpha=shubho)
         lay.putalpha(lay.getchannel("A").point(lambda v: int(v * shubho)))
@@ -372,7 +423,7 @@ def f_roof_wide(t, local, nila=True, tanmoy=False, shubho=0.0, zoom=1.0, pan=0.0
     for f in figs:
         im = put_fig(im, f)
     im = Image.alpha_composite(im, rain_full(t, n=64, alpha=30, speed=900))
-    return zoom_im(im, zoom, pan).convert("RGB")
+    return cam(im.convert("RGB"), zoom, pan=pan, dy=(H - H / zoom) * 0.34)
 
 
 def f_stairs_run(t, local):
@@ -381,9 +432,13 @@ def f_stairs_run(t, local):
 
 def f_reveal(t, local):
     u = sk.clamp(local / 7.7, 0, 1)
-    sh = sk.clamp((local - 3.0) / 1.6, 0, 1)
-    im = f_roof_wide(t, local, nila=True, tanmoy=True, shubho=sh,
-                     zoom=1.02 + 0.06 * u, pan=10 * u)
+    sh = sk.clamp((local - 2.6) / 1.6, 0, 1)
+    if local > 4.6:
+        im = f_roof_wide(t, local, nila=True, tanmoy=True, shubho=sh,
+                         zoom=1.34, pan=-150)
+    else:
+        im = f_roof_wide(t, local, nila=True, tanmoy=True, shubho=sh,
+                         zoom=1.06 + 0.10 * u, pan=10 * u)
     # স্যুটকেস + পাসপোর্ট (ক্লোজ-আপ ওভারলে)
     if local > 3.0:
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -429,7 +484,7 @@ def f_reveal(t, local):
 def f_nila_talk(t, local):
     u = sk.clamp(local / 7.0, 0, 1)
     im = f_roof_wide(t, local, nila=True, tanmoy=True, shubho=1.0,
-                     zoom=1.26 + 0.08 * u, pan=170 + 10 * u)
+                     zoom=1.16 + 0.06 * u, pan=180 + 10 * u)
     # নীলা-র মুখে কথা
     env = _env("l4")
     idx = int(local * FPS)
@@ -444,7 +499,8 @@ def f_nila_talk(t, local):
 def f_police(t, local):
     u = sk.clamp(local / 3.9, 0, 1)
     im = f_roof_wide(t, local, nila=True, tanmoy=True, shubho=1.0,
-                     zoom=1.34 + 0.06 * u, pan=150 + 20 * u)
+                     zoom=(1.46 + 0.04 * (local - 2.2)) if local > 2.2 else (1.22 + 0.10 * u),
+                     pan=150 + 20 * u)
     # লাল-নীল পুলিশ লাইট
     red = 0.30 + 0.22 * max(0.0, math.sin(t * 6.0)) ** 2
     blue = 0.30 + 0.22 * max(0.0, -math.sin(t * 6.0)) ** 2
@@ -566,8 +622,9 @@ def f_loop(t, local):
     return im
 
 
-def finish(im, t, flash=0.0):
-    im = im.convert("RGB")
+def finish(im, t, flash=0.0, amp=1.0):
+    dx, dy = handheld(t, amp)
+    im = cam(im.convert("RGB"), 1.045, dx=dx, dy=dy)
     im = sk.grade(im, cold=1.0, lift=(2, -2, 9), contrast=1.07, sat=0.94)
     im = sk.grain(im, seed=int(t * FPS) % 97, amount=4.0)
     im = sk.vignette(im, 0.55)
@@ -627,9 +684,9 @@ def frame(t):
     if t < 30.10:
         return finish(f_nila_talk(t, t - 23.00), t)
     if t < 35.20:
-        return finish(f_police(t, t - 30.10), t)
+        return finish(f_police(t, t - 30.10), t, amp=1.7)
     if t < 42.90:
-        return finish(f_choice(t, t - 35.20), t)
+        return finish(f_choice(t, t - 35.20), t, amp=2.0)
     # লুপ
     z = 1.0 + 0.10 * sk.clamp((t - 42.90) / 2.1, 0, 1)
     im = f_loop(t, t - 42.90)
