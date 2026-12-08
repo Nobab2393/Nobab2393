@@ -388,20 +388,38 @@ def f_reveal(t, local):
     if local > 3.0:
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
-        a = int(235 * sk.clamp((local - 3.0) / 2.0, 0, 1))
-        bx0, by0 = 120, 1330
-        d.rounded_rectangle([bx0, by0, bx0 + 330, by0 + 210], 16,
-                            fill=(26, 28, 34, a), outline=(70, 74, 86, a), width=4)
-        d.rounded_rectangle([bx0 + 130, by0 - 26, bx0 + 200, by0 + 6], 8, fill=(26, 28, 34, a))
-        d.line([(bx0 + 165, by0 - 40), (bx0 + 165, by0 + 10)], fill=(70, 74, 86, a), width=5)
-        d.rounded_rectangle([bx0 + 400, by0 + 30, bx0 + 470, by0 + 140], 8,
-                            fill=(30, 60, 110, a), outline=(120, 150, 190, a), width=3)
-        d.rounded_rectangle([bx0 + 470, by0 + 56, bx0 + 540, by0 + 166], 8,
-                            fill=(70, 30, 40, a), outline=(150, 110, 120, a), width=3)
+        a = int(240 * sk.clamp((local - 3.0) / 1.6, 0, 1))
+        bx0, by0 = 104, 1160
+        # স্যুটকেস
+        d.rounded_rectangle([bx0, by0 + 46, bx0 + 340, by0 + 236], 18,
+                            fill=(30, 33, 41, a), outline=(96, 102, 118, a), width=4)
+        d.rounded_rectangle([bx0, by0 + 46, bx0 + 340, by0 + 86], 12,
+                            fill=(40, 44, 54, a), outline=(104, 112, 128, a), width=3)
+        d.arc([bx0 + 130, by0 + 8, bx0 + 210, by0 + 70], 180, 360,
+              fill=(150, 158, 176, a), width=8)
+        for cxx in (bx0 + 60, bx0 + 280):
+            d.rounded_rectangle([cxx - 16, by0 + 96, cxx + 16, by0 + 126], 5,
+                                fill=(140, 148, 164, a))
+        d.line([(bx0 + 40, by0 + 150), (bx0 + 300, by0 + 150)],
+               fill=(58, 63, 76, a), width=4)
+        # দুটো পাসপোর্ট
+        pas = Image.new("RGBA", (200, 150), (0, 0, 0, 0))
+        pd = ImageDraw.Draw(pas)
+        pd.rounded_rectangle([6, 40, 96, 148], 8, fill=(28, 58, 108, 255),
+                             outline=(132, 166, 206, 255), width=3)
+        pd.ellipse([40, 66, 64, 90], outline=(180, 204, 232, 255), width=3)
+        pd.rounded_rectangle([26, 100, 76, 114], 3, fill=(150, 180, 214, 255))
+        pd.rounded_rectangle([106, 30, 196, 138], 8, fill=(96, 30, 40, 255),
+                             outline=(160, 116, 124, 255), width=3)
+        pd.ellipse([140, 56, 164, 80], outline=(214, 176, 176, 255), width=3)
+        pd.rounded_rectangle([126, 90, 176, 104], 3, fill=(196, 150, 152, 255))
+        pas = pas.rotate(-9, resample=Image.BICUBIC, expand=True)
+        pas.putalpha(pas.getchannel("A").point(lambda v: int(v * a / 255)))
+        ov.alpha_composite(pas, (bx0 + 246, by0 + 60))
         if a > 60:
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            B.draw(lay, (bx0 + 165, by0 + 260), "স্যুটকেস", 34, (190, 200, 216), 600, anchor="mm")
-            B.draw(lay, (bx0 + 470, by0 + 220), "২টি পাসপোর্ট", 32, (190, 200, 216), 600, anchor="mm")
+            B.draw(lay, (bx0 + 170, by0 + 268), "স্যুটকেস + ২টি পাসপোর্ট", 32,
+                   (206, 214, 230), 600, anchor="mm")
             lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a / 255)))
             ov = Image.alpha_composite(ov, lay)
         im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
@@ -426,7 +444,7 @@ def f_nila_talk(t, local):
 def f_police(t, local):
     u = sk.clamp(local / 3.9, 0, 1)
     im = f_roof_wide(t, local, nila=True, tanmoy=True, shubho=1.0,
-                     zoom=1.14 + 0.05 * u, pan=120 + 20 * u)
+                     zoom=1.34 + 0.06 * u, pan=150 + 20 * u)
     # লাল-নীল পুলিশ লাইট
     red = 0.30 + 0.22 * max(0.0, math.sin(t * 6.0)) ** 2
     blue = 0.30 + 0.22 * max(0.0, -math.sin(t * 6.0)) ** 2
@@ -435,6 +453,21 @@ def f_police(t, local):
     # সাইরেন ঝলক (ফ্রেম জুড়ে)
     if math.sin(t * 12) > 0.86:
         im = Image.blend(im, Image.new("RGB", (W, H), (40, 60, 160)), 0.10)
+    # পকেটের টাকার খাম — বড় করে দেখানো
+    ins = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dx, dy = 92, 292
+    ImageDraw.Draw(ins).rounded_rectangle([dx, dy, dx + 300, dy + 210], 14,
+                                          fill=(16, 18, 24, 230),
+                                          outline=(226, 20, 110, 220), width=4)
+    card = Image.new("RGBA", (268, 180), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle([6, 26, 262, 174], 8, fill=(52, 118, 88, 255),
+                         outline=(204, 232, 214, 255), width=3)
+    B.draw(card, (134, 66), "৫,০০,০০০", 40, (238, 255, 246), 700, anchor="mm")
+    B.draw(card, (134, 124), "বিকাশ · ক্যাশ", 26, (206, 240, 222), 500, anchor="mm")
+    card = card.rotate(-7, resample=Image.BICUBIC, expand=True)
+    ins.alpha_composite(card, (dx + 16, dy + 12))
+    im = Image.alpha_composite(im.convert("RGBA"), ins).convert("RGB")
     return im
 
 
@@ -514,7 +547,12 @@ def f_choice(t, local):
             frac = (t - 38.62) % 1.0
             sc = 1.0 + 0.22 * (1 - frac)
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            B.draw(lay, (W / 2, 1040), "৩২১"[3 - n], int(300 * sc), (255, 64, 92), 700, anchor="mm")
+            ld = ImageDraw.Draw(lay)
+            rr = int(168 * sc)
+            ld.ellipse([W / 2 - rr, 940 - rr, W / 2 + rr, 940 + rr], fill=(8, 10, 15, 205))
+            ld.ellipse([W / 2 - rr, 940 - rr, W / 2 + rr, 940 + rr],
+                       outline=(226, 20, 110, 235), width=7)
+            B.draw(lay, (W / 2, 940), "৩২১"[3 - n], int(230 * sc), (255, 72, 96), 700, anchor="mm")
             lay.putalpha(lay.getchannel("A").point(lambda v: int(v * (0.92 - 0.6 * frac))))
             out = Image.alpha_composite(out.convert("RGBA"), lay).convert("RGB")
     return out
