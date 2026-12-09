@@ -445,11 +445,11 @@ def s_dig(im, tl, t, f):
         dig = 0.5 + 0.5 * math.sin((tl - 1.9) * 5.0)
         kneeling = tl < 4.2
         fig(im, SAM, 470, 1620, 1.32, rim=(170, 200, 255),
-            ll_u=42 if kneeling else 8, ll_f=-72 if kneeling else -6,
-            rl_u=-18 if kneeling else -6, rl_f=10,
-            la_u=120 * dig if tl < 6.4 else 130, la_f=-40 - 30 * dig,
-            ra_u=100 * dig if tl < 6.4 else 120, ra_f=-30 - 20 * dig,
-            lean=26 if kneeling else 6, head=14 if kneeling else 0, turn=0.75,
+            ll_u=58 if kneeling else 10, ll_f=-96 if kneeling else -8,
+            rl_u=-26 if kneeling else -8, rl_f=-58 if kneeling else 6,
+            la_u=(44 + 26 * dig) if tl < 6.4 else 40, la_f=(-18 - 14 * dig) if tl < 6.4 else -104,
+            ra_u=(38 + 22 * dig) if tl < 6.4 else 34, ra_f=(-14 - 10 * dig) if tl < 6.4 else -96,
+            lean=(30 if kneeling else 8) + 8 * dig, head=(16 if kneeling else 2), turn=0.75,
             eyes=eyes_for(t, 0.4), mood=0.2 if tl < 6.4 else 0.7, mouth=0.0)
         # মাটি উড়ছে
         if tl < 4.6:
@@ -483,9 +483,9 @@ def s_cash(im, tl, t, f):
     im = plate("p3-cash", zoom=1.0 + 0.08 * tl).convert("RGBA")
     op = float(np.clip((tl - 0.15) / 0.5, 0, 1))
     fig(im, SAM, 540, 1600, 1.05, rim=(255, 210, 150),
-        ll_u=34, ll_f=-56, rl_u=-16, rl_f=8,
-        la_u=140 - 40 * op, la_f=-30 - 40 * op, ra_u=120, ra_f=-40,
-        lean=16, head=-16 - 10 * op, turn=0.35,
+        ll_u=54, ll_f=-92, rl_u=-28, rl_f=-46,
+        la_u=52 + 84 * op, la_f=-24 - 26 * op, ra_u=46 + 88 * op, ra_f=-20 - 30 * op,
+        lean=28 - 16 * op, head=18 - 32 * op, turn=0.35,
         eyes=0.0 if 0.2 < tl < 0.35 else 1.0, mouth=0.5, mood=0.85, brow=-0.2)
     if tl > 0.3:
         r = np.random.default_rng(9)
@@ -505,12 +505,12 @@ def s_chalk(im, tl, t, f):
     im = plate("p4-chalk", zoom=1.0 + 0.07 * tl).convert("RGBA")
     fig(im, EINST, 360, 1620, 1.05, rim=(190, 220, 255),
         ll_u=6, ll_f=-6, rl_u=-6, rl_f=4,
-        la_u=150 + 10 * math.sin(t * 2.0), la_f=-40, ra_u=110, ra_f=-70,
+        la_u=78 + 8 * math.sin(t * 2.0), la_f=-18, ra_u=18, ra_f=14,
         lean=-6, head=-8, turn=0.8, eyes=eyes_for(t, 1.7), mouth=mouth_at(t),
         mood=0.35, brow=0.25)
     fig(im, SAM, 760, 1620, 1.0, rim=(190, 220, 255),
         ll_u=6, ll_f=-5, rl_u=-5, rl_f=3,
-        la_u=30, la_f=-20, ra_u=24, ra_f=-14,
+        la_u=12, la_f=18, ra_u=-10, ra_f=16,
         lean=4, head=-12, turn=-0.7, eyes=eyes_for(t, 2.9), mood=0.6, mouth=0.0)
     hud_day(im, 5, tl, 1.0)
     im = dust(im, t, 80, 11)
@@ -521,11 +521,11 @@ def s_police(im, tl, t, f):
     im = plate("p5-police", zoom=1.02 + 0.08 * tl).convert("RGBA")
     fig(im, VICT, 380, 1640, 1.0, rim=(180, 210, 255),
         ll_u=4, ll_f=-4, rl_u=-4, rl_f=3,
-        la_u=120, la_f=-30, ra_u=40, ra_f=-24,
+        la_u=62 + 10 * math.sin(t * 2.4), la_f=-58, ra_u=16, ra_f=12,
         lean=8, head=6, turn=0.7, eyes=eyes_for(t, 3.1), mouth=mouth_at(t), mood=-0.3)
     fig(im, SAM, 720, 1640, 1.0, rim=(255, 160, 150),
         ll_u=5, ll_f=-5, rl_u=-5, rl_f=4,
-        la_u=36, la_f=-26, ra_u=30, ra_f=-18,
+        la_u=10, la_f=16, ra_u=-8, ra_f=14,
         lean=6, head=-10, turn=-0.65, eyes=eyes_for(t, 4.4), mouth=0.0, mood=0.5)
     # ফ্ল্যাশবাল্ব
     for i, at in enumerate((0.3, 1.2, 2.1)):
@@ -557,7 +557,10 @@ def s_mirror(im, tl, t, f):
     breath = math.sin(t * 1.6) * 2
     fig(im, SAM, 540, 1660, 1.06, rim=(150, 210, 235),
         ll_u=5, ll_f=-5, rl_u=-5, rl_f=4,
-        la_u=26 + breath, la_f=-18, ra_u=22 - breath, ra_f=-14,
+        la_u=8 + breath * 0.4 + 52 * max(0.0, (tl - 3.35) / 0.9),
+        la_f=14 - 134 * max(0.0, min(1.0, (tl - 3.35) / 0.9)) ,
+        ra_u=-8 - breath * 0.4 - 50 * max(0.0, (tl - 3.35) / 0.9),
+        ra_f=14 - 132 * max(0.0, min(1.0, (tl - 3.35) / 0.9)),
         lean=4, head=-6 + 2 * math.sin(t * 0.9), turn=0.1,
         eyes=eyes_for(t, 5.5), mouth=0.0, mood=0.0)
     # চোখ কালো হয়ে যায় (২৭.৬ s থেকে)
@@ -582,8 +585,8 @@ def s_mother(im, tl, t, f):
     im = plate("p7-bedroom", zoom=1.05 + 0.16 * sk.ease(min(1, tl / 5.3))).convert("RGBA")
     # স্যাম হাঁটু গেড়ে, রিসিভার কানে
     fig(im, SAM, 470, 1600, 1.0, rim=(150, 205, 240),
-        ll_u=52, ll_f=-86, rl_u=-24, rl_f=6,
-        la_u=126, la_f=-96, ra_u=44, ra_f=-52,
+        ll_u=56, ll_f=-98, rl_u=-30, rl_f=-48,
+        la_u=70, la_f=26, ra_u=14, ra_f=-148,
         lean=18, head=-10, turn=0.5,
         eyes=1.0 if tl < 2.6 else eyes_for(t, 6.6),
         mouth=0.0, mood=-0.4, brow=-0.4)
@@ -625,8 +628,8 @@ def s_shadows(im, tl, t, f):
             eyes=1.0, mouth=0.0, mood=-0.2, bob=-3 * abs(math.sin(t * 4.5)))
     else:
         fig(im, SAM, 860, 1620, 1.02, rim=(255, 120, 120),
-            ll_u=18, ll_f=-14, rl_u=-14, rl_f=10,
-            la_u=70 + 10 * math.sin(t * 3), la_f=-40, ra_u=60, ra_f=-30,
+            ll_u=22, ll_f=-20, rl_u=-20, rl_f=-6,
+            la_u=64 + 8 * math.sin(t * 3), la_f=-66, ra_u=58, ra_f=-60,
             lean=-14, head=10, turn=-0.4,
             eyes=eyes_for(t, 7.7), mouth=0.35, mood=-0.8, brow=-0.8)
     if dark > 0.3:
@@ -637,8 +640,8 @@ def s_shadows(im, tl, t, f):
             fig(im, SHADOW, x, 1500 + 40 * (i % 3), sc, alpha=0.85 * dark,
                 shade=1.0, rim=(180, 40, 46), rim_amt=0.35, shadow=False,
                 ll_u=4, ll_f=-4, rl_u=-4, rl_f=3,
-                la_u=100 + 6 * math.sin(t * 2 + i), la_f=-80,
-                ra_u=20, ra_f=-14, lean=2, head=0, turn=0.1, face=False)
+                la_u=26 + 5 * math.sin(t * 2 + i), la_f=-150,
+                ra_u=-22, ra_f=-146, lean=2, head=0, turn=0.1, face=False)
         if tl > 3.4:
             text_block(im, "“আমাদের শান্তি দে…", 780, 44, (255, 120, 110), 600, outline=5,
                        alpha=float(np.clip((tl - 3.4) / 0.8, 0, 1)))
@@ -656,8 +659,8 @@ def s_hammer(im, tl, t, f):
     hit1 = 0.70
     # স্যাম ডানে দাঁড়িয়ে হাতুড়ি
     fig(im, SAM, 700, 1620, 1.05, rim=(255, 170, 130),
-        ll_u=12, ll_f=-10, rl_u=-10, rl_f=8,
-        la_u=40 - 40 * swing, la_f=-30, ra_u=150 - 120 * max(0, swing), ra_f=-50,
+        ll_u=14, ll_f=-10, rl_u=-14, rl_f=-6,
+        la_u=44, la_f=-26, ra_u=166 - 116 * (0.5 + 0.5 * swing), ra_f=-14,
         lean=10 if tl < hit1 else 16, head=6, turn=-0.5,
         eyes=eyes_for(t, 8.8), mouth=0.55, mood=-0.8, brow=0.9)
     # হাতুড়ি
@@ -679,7 +682,7 @@ def s_hammer(im, tl, t, f):
         im = flash(im, max(0.0, 0.9 * (1 - u * 2.2)))
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(lay)
-        bx, by = 700 + 34, 1500
+        bx, by = 700 + 30, 1215
         d.line([(bx, by - 120), (bx + 40, by - 40)], fill=(238, 242, 250, 255), width=18)
         d.line([(bx + 40, by - 40), (bx + 74, by + 20)], fill=(238, 242, 250, 255), width=18)
         d.ellipse([bx + 56, by + 4, bx + 96, by + 40], fill=(238, 242, 250, 255))
@@ -717,9 +720,9 @@ def s_midnight(im, tl, t, f):
             # ডুবে যাওয়া + তার ধরে ঝুলে থাকা
             gy = 1600 + 340 * sink
             fig(im, SAM, 540, int(gy), 1.0 - 0.10 * sink, rim=(255, 90, 90),
-                ll_u=16 + 20 * sink, ll_f=-26, rl_u=-14, rl_f=16,
-                la_u=150, la_f=-30, ra_u=140, ra_f=-20,
-                lean=-20, head=18, turn=0.15,
+                ll_u=10 + 14 * sink, ll_f=-24, rl_u=-12, rl_f=-18,
+                la_u=172, la_f=-8, ra_u=-172, ra_f=8,
+                lean=-14, head=18, turn=0.15,
                 eyes=eyes_for(t, 9.9), mouth=0.75, mood=-0.9, brow=-0.9)
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             d = ImageDraw.Draw(lay)
@@ -785,8 +788,8 @@ def _crowd_layer(k):
             sk.shadow(lay, x, y + 6, w=40, h=10, a=40)
             f, m, feet = sk.figure(sk.pose(
                 x=x, ll_u=6, ll_f=-6, rl_u=-6, rl_f=4,
-                la_u=104 + 16 * math.sin(k + i * 0.8 + row),
-                la_f=-70 + 18 * math.cos(k * 0.7 + i), ra_u=30, ra_f=-20,
+                la_u=24 + 6 * math.sin(k + i * 0.8 + row), la_f=-148,
+                ra_u=-20, ra_f=-144,
                 lean=0, head=0, turn=0.1), SHADOW, ground=int(y), scale=sc, face=False,
                 alpha=0.55)
             sk.rim_light(f, m, col=(255, 80, 80), d=(4, -5), blur=1.2, amt=0.25)
@@ -801,7 +804,9 @@ def s_pit(im, tl, t, f):
     im.alpha_composite(_crowd_layer(k))
     sink = float(np.clip(tl / 4.0, 0, 1))
     fig(im, SAM, 540, int(1520 + 240 * sink), 0.85 - 0.25 * sink, rim=(255, 80, 80),
-        ll_u=20, ll_f=-30, rl_u=-16, rl_f=18, la_u=150, la_f=-40, ra_u=140, ra_f=-30,
+        ll_u=26, ll_f=-46, rl_u=-22, rl_f=-34,
+        la_u=138 + 12 * math.sin(t * 3), la_f=-34,
+        ra_u=-134 - 12 * math.cos(t * 3), ra_f=30,
         lean=-10, head=20, turn=0.1, eyes=0.0 if tl > 3.6 else 1.0,
         mouth=0.8, mood=-1.0, brow=-1.0)
     im = dust(im, t, 60, 41, col=(255, 120, 110), alpha=45)
