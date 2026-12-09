@@ -10,7 +10,7 @@ STYLES={
  'Father':((59,69,65,255),(24,30,31,255),'shirt'),
  'Shadow':((29,34,39,255),(12,18,22,255),'coat')}
 
-def figure(canvas, pos, scale=1, who='Rafi', emotion='fear', phase=0, horror=False, phone=False, reach=0):
+def figure(canvas, pos, scale=1, who='Rafi', emotion='fear', phase=0, horror=False, phone=False, reach=0, ear=0, kneel=0, tears=False, blink=False):
     """Articulated head, torso and jointed limbs; pos is the top-center."""
     x,y=pos; s=scale; shirt,pants,kind=STYLES[who]; d=ImageDraw.Draw(canvas,'RGBA')
     def p(a): return (int(x+a[0]*s),int(y+a[1]*s))
@@ -19,14 +19,15 @@ def figure(canvas, pos, scale=1, who='Rafi', emotion='fear', phase=0, horror=Fal
     def ell(box,fill,outline=None,w=1):
         a,b,c,e=box;d.ellipse((int(x+a*s),int(y+b*s),int(x+c*s),int(y+e*s)),fill=fill,outline=outline,width=max(1,int(w*s)))
     sway=2*math.sin(phase); tilt=2*math.sin(phase*.8)
-    line([(-14+sway,131),(-22+sway,165),(-26+sway,202)],pants,8)
-    line([(14+sway,131),(23+sway,164),(26+sway,202)],pants,8)
-    line([(-26+sway,202),(-39+sway,204)],(14,20,23,255),9)
-    line([(26+sway,202),(39+sway,204)],(14,20,23,255),9)
+    line([(-14+sway,131),(-22+sway-10*kneel,165+24*kneel),(-26+sway-30*kneel,202)],pants,8)
+    line([(14+sway,131),(23+sway+24*kneel,164+20*kneel),(26+sway+45*kneel,202)],pants,8)
+    line([(-26+sway-30*kneel,202),(-39+sway-30*kneel,204)],(14,20,23,255),9)
+    line([(26+sway+45*kneel,202),(39+sway+45*kneel,204)],(14,20,23,255),9)
     # Sleeved arms, with distinct bent joints rather than floating props.
     line([(-23+sway,76),(-39+sway,105),(-45+sway,132)],shirt,8)
     end=(38+sway+20*reach,104-18*reach) if phone else (46+sway+42*reach,132-24*reach)
-    line([(23+sway,76),(40+sway+17*reach,99-8*reach),end],shirt,8)
+    if phone: end=(end[0]*(1-ear)+(28+sway)*ear,end[1]*(1-ear)+38*ear)
+    line([(23+sway,76),(40+sway+17*reach,99-8*reach-28*ear),end],shirt,8)
     if kind=='sari':
         d.polygon([p(q) for q in [(-24+sway,72),(23+sway,72),(32+sway,145),(-29+sway,145)]],fill=shirt,outline=INK,width=max(1,int(4*s)))
         line([(-17+sway,76),(17+sway,126)],(112,83,92,255),3)
@@ -39,7 +40,10 @@ def figure(canvas, pos, scale=1, who='Rafi', emotion='fear', phase=0, horror=Fal
     eye=(239,255,255,255) if horror else PALE
     for e in (-9,9):
         if horror: ell((e-5+tilt,25,e+5+tilt,35),(163,242,244,45))
-        ell((e-2+tilt,28,e+2+tilt,32),eye)
+        if blink: line([(e-3+tilt,30),(e+3+tilt,30)],eye,1)
+        else: ell((e-2+tilt,28,e+2+tilt,32),eye)
+    if tears:
+        for dx in (-9,9): ell((dx-1+tilt,35,dx+2+tilt,40),(225,245,247,255))
     if emotion=='fear':
         line([(-14+tilt,22),(-5+tilt,24)],PALE,1);line([(5+tilt,24),(14+tilt,22)],PALE,1)
         ell((-3+tilt,40,3+tilt,45),PALE)
