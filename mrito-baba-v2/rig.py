@@ -9,7 +9,7 @@ PALETTE={
  'Father':((70,69,56,255),(28,32,30,255)),
  'Shadow':((24,35,39,255),(13,21,23,255))}
 
-def actor(im,x,y,s,who='Rafi',phase=0,emotion='neutral',phone=False,ear=0,reach=0,walk=0,horror=False,tears=False,watch=False):
+def actor(im,x,y,s,who='Rafi',phase=0,emotion='neutral',phone=False,ear=0,reach=0,walk=0,horror=False,tears=False,watch=False,kneel=0,raise_arm=0):
     """Position in pixels at top-center. Small articulated parts and breathing."""
     d=ImageDraw.Draw(im,'RGBA');jacket,trousers=PALETTE[who]
     def xy(pt):return (round(x+pt[0]*s),round(y+pt[1]*s))
@@ -20,7 +20,7 @@ def actor(im,x,y,s,who='Rafi',phase=0,emotion='neutral',phone=False,ear=0,reach=
     sway=2*math.sin(phase);bob=1.5*math.sin(phase*1.1)
     # Moving jointed legs and planted feet.
     for side in (-1,1):
-        swing=walk*18*math.sin(phase+(0 if side<0 else math.pi));hip=(side*13+sway,132+bob);knee=(side*18+swing*.5+sway,165+bob);foot=(side*23+swing+sway,203+bob)
+        swing=walk*18*math.sin(phase+(0 if side<0 else math.pi));hip=(side*13+sway,132+bob);knee=(side*18+swing*.5+sway+side*20*kneel,165+bob+18*kneel);foot=(side*23+swing+sway+side*33*kneel,203+bob)
         ln([hip,knee,foot],trousers,7);ln([foot,(foot[0]+side*13,foot[1]+2)],(16,24,27,255),8)
     # Left sleeve and hand.
     ln([(-22+sway,77+bob),(-36+sway,105+bob),(-43+sway,130+bob)],jacket,7)
@@ -28,6 +28,9 @@ def actor(im,x,y,s,who='Rafi',phase=0,emotion='neutral',phone=False,ear=0,reach=
     target=(43+sway+32*reach,130+bob-40*reach)
     if phone:target=((38+sway)*(1-ear)+(29+sway)*ear,(105+bob)*(1-ear)+(35+bob)*ear)
     elbow=(38+sway+12*reach,103+bob-20*ear-8*reach)
+    if raise_arm:
+        target=(target[0]*(1-raise_arm)+(58+sway)*raise_arm,target[1]*(1-raise_arm)+(25+bob)*raise_arm)
+        elbow=(elbow[0]*(1-raise_arm)+(47+sway)*raise_arm,elbow[1]*(1-raise_arm)+(65+bob)*raise_arm)
     ln([(22+sway,77+bob),elbow,target],jacket,7)
     if who=='Mother':
         d.polygon([xy(z) for z in [(-22+sway,72+bob),(22+sway,72+bob),(32+sway,148+bob),(-31+sway,148+bob)]],fill=jacket,outline=INK,width=max(1,round(3*s)))
