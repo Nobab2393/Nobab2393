@@ -373,35 +373,43 @@ def s_hook(im, tl, t, f):
     if tl > 0.62:
         u = min(1.0, (tl - 0.62) / 0.55)
         e = sk.ease_out(u)
-        jab = 5.0 * math.sin(tl * 26) if tl > 1.3 else 0.0
-        wrist = (bx + 8, by - 10 - 40 * e + jab * 0.4)
-        palm = (bx + 16 + 26 * e, by - 56 - 96 * e + jab)
-        rr = 34 + 26 * e
+        jab = 4.0 * math.sin(tl * 24) * e
+        wrist = (bx - 6, by + 150)
+        palm = (bx + 4 + 18 * e, by + 40 - 60 * e + jab)
+        pr = 40 + 16 * e
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(lay)
-        d.line([wrist, palm], fill=(14, 12, 16, 255), width=int(40 * (0.6 + 0.5 * e)))
-        d.line([wrist, palm], fill=(236, 240, 248, 255), width=int(24 * (0.6 + 0.5 * e)))
-        d.ellipse([palm[0] - rr, palm[1] - rr * 1.05, palm[0] + rr, palm[1] + rr * 1.05],
-                  fill=(240, 244, 251, 255), outline=(18, 10, 12, 255), width=6)
-        for k in range(4):                       # চার আঙুল
-            a = -1.25 + k * 0.42
-            fx = palm[0] + rr * 1.02 * math.cos(a)
-            fy = palm[1] + rr * 1.02 * math.sin(a)
-            d.line([(palm[0] + rr * 0.45 * math.cos(a), palm[1] + rr * 0.45 * math.sin(a)), (fx, fy)],
-                   fill=(240, 244, 251, 255), width=int(11 + 4 * e), joint="curve")
-            d.ellipse([fx - 6, fy - 6, fx + 6, fy + 6], fill=(240, 244, 251, 255))
-        th = (-0.35, 0.55)                       # বুড়ো আঙুল
-        d.line([(palm[0] + rr * 0.55, palm[1] + rr * 0.15),
-                (palm[0] + rr * 1.05 * th[1], palm[1] + rr * 0.95)],
-               fill=(240, 244, 251, 255), width=int(14 + 4 * e))
-        glow = lay.filter(ImageFilter.GaussianBlur(16))
-        glow.putalpha(glow.split()[-1].point(lambda v: int(v * 0.45)))
+        # হাতা + কবজি
+        d.line([wrist, palm], fill=(12, 10, 14, 255), width=int(52 + 18 * e))
+        d.line([wrist, palm], fill=(236, 240, 248, 255), width=int(34 + 12 * e))
+        # তালু
+        d.ellipse([palm[0] - pr, palm[1] - pr * 0.92, palm[0] + pr, palm[1] + pr * 0.92],
+                  fill=(240, 244, 251, 255), outline=(16, 10, 12, 255), width=6)
+        # চার আঙুল সামনের দিকে (ছোট, ফোরশর্টেনড)
+        for k in range(4):
+            a0 = -1.9 + k * 0.30
+            fx = palm[0] + pr * 0.78 * math.cos(a0)
+            fy = palm[1] + pr * 0.78 * math.sin(a0) - pr * 0.30
+            d.line([(palm[0] + pr * 0.25 * math.cos(a0), palm[1] + pr * 0.25 * math.sin(a0) - pr * 0.25),
+                    (fx, fy - 10)], fill=(240, 244, 251, 255), width=13, joint="curve")
+            d.ellipse([fx - 7, fy - 17, fx + 7, fy - 3], fill=(240, 244, 251, 255))
+        # বুড়ো আঙুল
+        d.line([(palm[0] + pr * 0.55, palm[1] - pr * 0.05),
+                (palm[0] + pr * 1.15, palm[1] - pr * 0.45)], fill=(240, 244, 251, 255), width=16)
+        glow = lay.filter(ImageFilter.GaussianBlur(15))
+        glow.putalpha(glow.split()[-1].point(lambda v: int(v * 0.4)))
         im.alpha_composite(glow)
         im.alpha_composite(lay)
+        # সামনে কাঁচের ফ্রেম-বার (হাত ভেদ করে এসেছে বোঝায়)
+        fr = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        df = ImageDraw.Draw(fr)
+        df.line([(bx - 96, by + 60), (bx + 96, by + 60)], fill=(58, 16, 20, 235), width=12)
+        df.line([(bx + 96, by - 210), (bx + 96, by + 196)], fill=(58, 16, 20, 235), width=10)
+        im.alpha_composite(fr)
     # লাল চোখ
     for sx in (-1, 1):
         ex = bx + sx * 46
-        ey = by - 120 + 6 * math.sin(tl * 2.2)
+        ey = by - 150 + 5 * math.sin(tl * 2.2)
         gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(gl)
         d.ellipse([ex - 20, ey - 13, ex + 20, ey + 13], fill=(255, 46, 46, 255))
@@ -532,6 +540,19 @@ def s_police(im, tl, t, f):
 def s_mirror(im, tl, t, f):
     push = 1.0 + 0.20 * sk.ease(min(1, tl / 8.95))
     im = plate("p6-mirror", zoom=push, oy=-0.02 * tl).convert("RGBA")
+    # আয়নার কাচের প্রতিফলন (হালকা নীল শিট + ঝাপসা প্রতিবিম্ব)
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dg = ImageDraw.Draw(gl)
+    for i in range(124):
+        u2 = i / 124.0
+        dg.line([(352, 648 + i * 7), (728, 648 + i * 7)],
+                fill=(22 + int(26 * u2), 38 + int(34 * u2), 58 + int(40 * u2), 96))
+    dg.line([(392, 660), (430, 1460)], fill=(150, 190, 230, 46), width=26)
+    dg.line([(690, 660), (668, 1460)], fill=(120, 160, 200, 30), width=14)
+    im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(11)))
+    fig(im, SAM, 540, 1660, 1.06, alpha=0.22, rim=None, shade=0.75, shadow=False,
+        ll_u=5, ll_f=-5, rl_u=-5, rl_f=4, la_u=26, la_f=-18, ra_u=22, ra_f=-14,
+        lean=4, head=-6, turn=0.1, eyes=1.0, mouth=0.0, mood=0.0)
     # স্যাম আয়নার সামনে
     breath = math.sin(t * 1.6) * 2
     fig(im, SAM, 540, 1660, 1.06, rim=(150, 210, 235),
@@ -550,9 +571,7 @@ def s_mirror(im, tl, t, f):
             d.ellipse([hx + sx * 20 - r, hy - r * 1.25, hx + sx * 20 + r, hy + r * 1.25],
                       fill=(4, 2, 4, int(255 * u)))
         im.alpha_composite(lay)
-        if u > 0.5:
-            neon(im, "DAY 15", 300, 74, (255, 70, 80), (u - 0.5) * 2, flick=tl)
-    hud_day(im, 15, tl, float(np.clip((tl - 1.0) / 0.8, 0, 1)))
+    hud_day(im, 15, tl, float(np.clip(tl / 0.5, 0, 1)))
     # টিক দ্রুত হলে কাঁপুনি
     tr = 1.5 + 3.0 * float(np.clip((tl - 5.0) / 3.0, 0, 1))
     im = dust(im, t, 50, 21)
@@ -807,7 +826,7 @@ def s_endcard(im, tl, t, f):
         text_block(im, num, y, 52, col, 700, outline=4, alpha=a * blink)
         text_block(im, txt, y + 74, 42, (240, 244, 252), 600, outline=5, alpha=a)
         d.line([(110, y + 148), (W - 110, y + 148)], fill=(44, 32, 36, 255), width=2)
-    neon(im, "তুমি কোনটা নেবে?", 1500, 52, (255, 70, 70), 1.0 if tl > 1.4 else 0.6, flick=tl)
+    neon(im, "তুমি কোনটা নেবে?", 1430, 50, (255, 70, 70), 1.0 if tl > 1.4 else 0.6, flick=tl)
     return im
 
 
