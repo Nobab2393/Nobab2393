@@ -1,12 +1,13 @@
 """Thin-limbed, clothed stick figures with separately articulated joints."""
 import math
 from PIL import Image,ImageDraw,ImageFont
-INK=(5,10,13,255); RIM=(83,116,114,255); EYE=(143,170,168,255)
+INK=(5,8,10,255); RIM=(75,101,98,255); EYE=(8,12,14,255)
+# Bodies and clothes remain black; small trim differences identify the dressed cast.
 STYLES={
-    'Rafi':((38,74,79,255),(25,40,43,255),'hoodie'),
-    'Mother':((83,49,61,255),(34,31,35,255),'sari'),
-    'Father':((75,72,57,255),(36,38,34,255),'kurta'),
-    'Shadow':((24,34,38,255),(21,28,30,255),'coat')}
+    'Rafi':((10,14,16,255),(8,11,13,255),'hoodie'),
+    'Mother':((10,14,16,255),(8,11,13,255),'sari'),
+    'Father':((10,14,16,255),(8,11,13,255),'kurta'),
+    'Shadow':((10,14,16,255),(8,11,13,255),'coat')}
 
 def walk_foot(t,side,speed=31,period=1.18):
     """Stance foot is fixed in world coordinates if the body travels at speed.
@@ -25,7 +26,9 @@ def figure(canvas,x,y,scale,who='Rafi',phase=0,emotion='neutral',phone=False,ear
     d=ImageDraw.Draw(canvas,'RGBA');shirt,pants,kind=STYLES[who];s=scale
     def p(q):return (round(x+q[0]*s),round(y+q[1]*s))
     def line(pts,color,width=4):
-        pts=[p(q) for q in pts];d.line(pts,fill=INK,width=max(1,round((width+3)*s)),joint='curve');d.line(pts,fill=color,width=max(1,round(width*s)),joint='curve')
+        pts=[p(q) for q in pts]
+        if width>=3:d.line(pts,fill=RIM,width=max(1,round((width+5)*s)),joint='curve')
+        d.line(pts,fill=INK,width=max(1,round((width+3)*s)),joint='curve');d.line(pts,fill=color,width=max(1,round(width*s)),joint='curve')
         if len(pts)>2:
             for a,b in pts[1:-1]:d.ellipse((a-width*s*.25,b-width*s*.25,a+width*s*.25,b+width*s*.25),fill=color)
     def ellipse(box,fill,outline=None,w=1):
@@ -41,7 +44,7 @@ def figure(canvas,x,y,scale,who='Rafi',phase=0,emotion='neutral',phone=False,ear
             kn=(kn[0]*(1-kneel)+target_k[0]*kneel,kn[1]*(1-kneel)+target_k[1]*kneel)
             ankle=(ankle[0]*(1-kneel)+target_a[0]*kneel,ankle[1]*(1-kneel)+target_a[1]*kneel)
         line([(hip[0]+side*5,hip[1]),kn,ankle],pants,4.3)
-        line([ankle,(ankle[0]+side*11,ankle[1]+2)],(18,27,29,255),5)
+        line([ankle,(ankle[0]+side*11,ankle[1]+2)],(8,11,13,255),5)
     # Back arm first: two segments, emotional defensive hand motion.
     left_sh=(shoulder[0]-13,shoulder[1]+2)
     left_el=(shoulder[0]-23,72-3*breath+drop);left_hand=(shoulder[0]-30,99-2*breath+drop)
@@ -52,7 +55,7 @@ def figure(canvas,x,y,scale,who='Rafi',phase=0,emotion='neutral',phone=False,ear
     coords=[(shoulder[0]-13,shoulder[1]),(shoulder[0]+13,shoulder[1]),(hip[0]+11,hip[1]+3),(hip[0]-11,hip[1]+3)]
     if kind=='sari':coords[-2]=(hip[0]+20,hip[1]+30);coords[-1]=(hip[0]-20,hip[1]+30)
     if kind in ('kurta','coat'):coords[-2]=(hip[0]+13,hip[1]+24);coords[-1]=(hip[0]-13,hip[1]+24)
-    d.polygon([p(q) for q in coords],fill=shirt,outline=INK,width=max(1,round(3*s)))
+    d.polygon([p(q) for q in coords],fill=shirt,outline=RIM,width=max(1,round(1.2*s)))
     if kind=='hoodie':
         line([(shoulder[0],51+drop),(hip[0],99+drop)],(85,133,132,255),1.3)
         line([(shoulder[0]-10,47+drop),(shoulder[0]-4,58+drop)],(85,133,132,255),1.2);line([(shoulder[0]+10,47+drop),(shoulder[0]+4,58+drop)],(85,133,132,255),1.2)
@@ -67,33 +70,36 @@ def figure(canvas,x,y,scale,who='Rafi',phase=0,emotion='neutral',phone=False,ear
     elbow=blend(elbow,(shoulder[0]+31,66+drop),reach);hand=blend(hand,(shoulder[0]+58,61+drop),reach)
     elbow=blend(elbow,(shoulder[0]+29,45+drop),raise_arm);hand=blend(hand,(shoulder[0]+37,15+drop),raise_arm)
     line([right_sh,elbow,hand],shirt,3.7)
-    ellipse((hand[0]-2.5,hand[1]-2.5,hand[0]+2.5,hand[1]+2.5),(105,139,136,255),INK,1)
+    ellipse((hand[0]-2.5,hand[1]-2.5,hand[0]+2.5,hand[1]+2.5),INK,RIM,1)
     if phone:
         ph=left_hand if phone=='left' else hand
         a=p((ph[0]-5,ph[1]-13));b=p((ph[0]+6,ph[1]+5));d.rounded_rectangle((*a,*b),radius=max(1,round(2*s)),fill=(7,19,23,255),outline=(105,231,217,255),width=max(1,round(1.5*s)))
         d.rectangle((*p((ph[0]-2.5,ph[1]-10)),*p((ph[0]+3.5,ph[1]+1))),fill=(158,245,225,255))
     if watch:ellipse((hand[0]-4,hand[1]-4,hand[0]+4,hand[1]+4),(187,170,127,255),INK,1)
     line([(shoulder[0],shoulder[1]-1),(head[0],head[1]+17)],(23,35,37,255),2)
-    ellipse((head[0]-21,head[1]-21,head[0]+21,head[1]+21),(11,18,21,255),RIM,1.5)
-    # Glowing white eyes only on horror beats; otherwise muted, non-glowing eyes.
-    eyes=(235,255,249,255) if horror else EYE
+    ellipse((head[0]-21,head[1]-21,head[0]+21,head[1]+21),(244,247,242,255),INK,2)
+    # Ordinary eyes are black; only horror moments have white glowing pupils.
+    eyes=(248,255,255,255) if horror else EYE
     for ex in (-8,8):
-        if horror:ellipse((head[0]+ex-5,head[1]-4,head[0]+ex+5,head[1]+6),(64,151,151,255))
+        if horror:
+            ellipse((head[0]+ex-5,head[1]-4,head[0]+ex+5,head[1]+6),(20,31,33,255))
+            ellipse((head[0]+ex-3,head[1]-2.8,head[0]+ex+3,head[1]+3.2),(84,193,187,255))
         ellipse((head[0]+ex-1.6,head[1]-1.8,head[0]+ex+1.6,head[1]+1.8),eyes)
     if emotion=='fear':
-        line([(head[0]-14,head[1]-8),(head[0]-4,head[1]-6)],EYE,1);line([(head[0]+4,head[1]-6),(head[0]+14,head[1]-8)],EYE,1)
+        d.line([p((head[0]-14,head[1]-7)),p((head[0]-4,head[1]-10))],fill=EYE,width=max(1,round(1.5*s)))
+        d.line([p((head[0]+4,head[1]-10)),p((head[0]+14,head[1]-7))],fill=EYE,width=max(1,round(1.5*s)))
         ellipse((head[0]-2.7,head[1]+9,head[0]+2.7,head[1]+15),EYE)
-    elif emotion=='sad':line([(head[0]-5,head[1]+14),(head[0],head[1]+11),(head[0]+5,head[1]+14)],EYE,1)
-    else:line([(head[0]-5,head[1]+12),(head[0]+5,head[1]+12)],EYE,1)
+    elif emotion=='sad':d.line([p((head[0]-5,head[1]+14)),p((head[0],head[1]+11)),p((head[0]+5,head[1]+14))],fill=EYE,width=max(1,round(1.4*s)))
+    else:d.line([p((head[0]-5,head[1]+12)),p((head[0]+5,head[1]+12))],fill=EYE,width=max(1,round(1.4*s)))
     if tears:
-        for ex in (-8,8):ellipse((head[0]+ex-1,head[1]+4,head[0]+ex+2,head[1]+9),(215,242,239,255))
+        for ex in (-8,8):ellipse((head[0]+ex-1,head[1]+4,head[0]+ex+2,head[1]+9),(151,204,205,255),INK,.7)
 
 def sheet(path):
     im=Image.new('RGBA',(1600,1090),(8,18,23,255));d=ImageDraw.Draw(im)
     b='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';r='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';title=ImageFont.truetype(b,40);heading=ImageFont.truetype(b,26);small=ImageFont.truetype(r,19)
     d.text((55,28),'RAFI STORY  /  CLASSIC THIN STICK FIGURES',font=title,fill=(227,242,237,255))
-    d.text((58,85),'Clothed black-ink figures • articulated elbows, knees, hands and feet',font=small,fill=(158,189,182,255))
-    for i,(name,desc) in enumerate([('Rafi','Teen • slim teal hoodie'),('Mother','Muted sari • expressive posture'),('Father','River memory • worn kurta'),('Shadow','Dark coat • old watch')]):
+    d.text((58,85),'White faces • black bodies • clothed articulated stick figures',font=small,fill=(158,189,182,255))
+    for i,(name,desc) in enumerate([('Rafi','Teen • black hoodie'),('Mother','Black sari • expressive posture'),('Father','River memory • black kurta'),('Shadow','Black coat • old watch')]):
         x=42+i*390;d.rounded_rectangle((x,135,x+365,676),radius=12,fill=(17,31,35,255),outline=(57,95,91,255),width=2)
         d.text((x+20,154),name,font=heading,fill=(220,239,234,255));d.text((x+20,197),desc,font=small,fill=(158,185,180,255))
         figure(im,x+180,270,1.8,name,emotion='fear' if name in ('Rafi','Mother') else 'sad',phone=name=='Rafi',watch=name=='Shadow')
