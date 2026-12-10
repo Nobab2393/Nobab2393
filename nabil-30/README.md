@@ -29,7 +29,9 @@ The two visual choices are **A — দরজা খোলো** and **B — ঘ�
 
 Speech clips are trimmed at low-energy edges and receive modest pitch-preserving tempo changes to fit 30 seconds without overlap. Subtitle cues are phrase-level estimates within each generated recording, not forced word alignment. There are exact digital-silence intervals at 13.85–14.35, 23.30–23.80 and 26.60–27.10 seconds; the second is also a pure-black half-second cut. Ambience, drone, heartbeat, typing ticks, vibration, water, dog barks, bed creak, footsteps and hand-on-wood sounds are synthesized locally. No external music, sound-effect or footage recordings are used.
 
-The visuals use three newly generated cinematic 2D background plates and a procedural jointed Pillow rig. Motion includes breathing, blinking, shaking hands, typing dots, water/ripples, fan/net movement, atmosphere, camera moves and hard cuts. Tanvir appears as a one-frame phone-screen reflection at 16.375s, then disappears. It is approximate 2D animation, not hand-drawn feature animation or phoneme-accurate lip sync.
+The visuals use four newly generated cinematic 2D background plates and a procedural jointed Pillow rig. This polish pass adds planted-foot weight shifts, two-bone knees, delayed shirt-hem follow-through, recoil and anticipation, tilted heads, gaze changes, natural blinks, articulated fingers, thumb/hand tension, Nabil’s braced pre-choice pose, and a left–right decision look before the freeze. Tanvir sinks beneath the river with the drowning implied by ripples; Ammu’s feet step into the door gap and her hand presses with articulated fingers. Tanvir also appears as a one-frame phone-screen reflection at 16.375s. It remains approximate 2D animation, not hand-drawn feature animation or phoneme-accurate lip sync.
+
+Ammu’s whisper is filtered and given a short early reflection to sound through the wooden door. Ambience ducks under narration, footsteps and the whisper have subtle stereo placement, and speech edits have click-prevention fades.
 
 ## Rebuild
 

@@ -17,11 +17,16 @@ def save_wav(path,a,sr=SR):
     a=np.clip(a,-1,1);data=(a*32767).astype('<i2')
     with wave.open(str(path),'wb') as w:w.setnchannels(1 if a.ndim==1 else a.shape[1]);w.setsampwidth(2);w.setframerate(sr);w.writeframes(data.tobytes())
 
-def speech_part(file,ss,to,speed):
+def speech_part(file,ss,to,speed,through_door=False):
     """Trim and pitch-preserving tempo change; never alter the approved wording."""
     tmp=P/('.clip-'+Path(file).stem+'.wav')
-    subprocess.run([FF,'-v','error','-y','-ss',str(ss),'-to',str(to),'-i',str(P/file),'-af',f'atempo={speed},aresample={SR}','-ac','1','-c:a','pcm_s16le',str(tmp)],check=True)
+    filters=f'atempo={speed},aresample={SR}'
+    if through_door:filters+=',highpass=f=150,lowpass=f=2600,aecho=0.75:0.82:32:0.10'
+    subprocess.run([FF,'-v','error','-y','-ss',str(ss),'-to',str(to),'-i',str(P/file),'-af',filters,'-ac','1','-c:a','pcm_s16le',str(tmp)],check=True)
     sr,a=read_wav(tmp);tmp.unlink();assert sr==SR
+    # Remove edit-edge clicks without clipping the first or last phoneme.
+    k=min(round(.005*SR),len(a)//2)
+    if k:a[:k]*=np.linspace(0,1,k);a[-k:]*=np.linspace(1,0,k)
     return a
 
 def srt_time(t):
@@ -33,11 +38,12 @@ def env_burst(dst,start,dur,fn):
     if j>i:dst[i:j]+=fn(np.arange(j-i)/SR,j-i)
 
 def build():
-    mix=np.zeros(N,dtype=np.float64);cues=[];clips=[]
+    mix=np.zeros(N,dtype=np.float64);voice_side=np.zeros(N);cues=[];clips=[]
     def add_clip(name,file,ss,to,speed,start,parts,gain=.82):
-        a=speech_part(file,ss,to,speed)
+        a=speech_part(file,ss,to,speed,through_door=(name=='mother'))
         peak=max(1e-6,float(np.max(np.abs(a))));a*=min(3.5,gain/peak)
         i=round(start*SR);j=min(N,i+len(a));mix[i:j]+=a[:j-i]
+        if name=='mother':voice_side[i:j]+=a[:j-i]*.10
         dur=len(a)/SR;weights=np.array([max(1,w) for _,w in parts],float);bounds=np.r_[0,np.cumsum(weights)/weights.sum()*dur]
         for k,(text,w) in enumerate(parts):
             cues.append({'start':round(start+bounds[k],3),'end':round(start+bounds[k+1],3),'text':text,'clip':name})
@@ -62,7 +68,7 @@ def build():
     cues[-1]['end']=30.0
     # Ambience: fan, distant traffic, low drone, sparse heartbeat. Deterministic noise.
     rng=np.random.default_rng(313);t=np.arange(N)/SR
-    amb=np.zeros(N)
+    amb=np.zeros(N);side=voice_side
     fan=.5+.5*np.sin(2*np.pi*.13*t)
     amb+=.014*np.sin(2*np.pi*52*t+.4*np.sin(2*np.pi*.13*t))+.007*np.sin(2*np.pi*104*t)*fan
     for rate,amp in [(170,.010),(730,.0035)]:
@@ -81,16 +87,20 @@ def build():
         env_burst(amb,st,.15,lambda q,n:np.sin(2*np.pi*(430*q-520*q*q))*.014*np.exp(-q*8))
     # Bed creak, four bare footsteps, hand pressing wood.
     env_burst(amb,20.32,.95,lambda q,n:(np.sin(2*np.pi*(175*q-48*q*q))*.035+rng.normal(0,1,n)*.012)*np.sin(np.pi*np.minimum(1,q/.95))**2)
+    def step_sound(q,n):return np.sin(2*np.pi*72*q)*np.exp(-q*24)*.09+rng.normal(0,1,n)*np.exp(-q*35)*.025
     for st in [21.72,22.12,22.52,22.92]:
-        env_burst(amb,st,.18,lambda q,n:(np.sin(2*np.pi*72*q)*np.exp(-q*24)*.09+rng.normal(0,1,n)*np.exp(-q*35)*.025))
+        env_burst(amb,st,.18,step_sound);env_burst(side,st,.18,lambda q,n:step_sound(q,n)*.55)
     env_burst(amb,23.96,.42,lambda q,n:(np.sin(2*np.pi*118*q)*np.exp(-q*10)*.06+rng.normal(0,1,n)*np.exp(-q*16)*.018))
-    # Slightly soften everything beneath dialogue; preserve quiet dynamics.
-    out=mix+amb
-    # Exact digital-silence beats: twist, black cut before whisper, and just before choice.
+    env_burst(side,23.96,.42,lambda q,n:np.sin(2*np.pi*118*q)*np.exp(-q*10)*.012)
+    # Duck ambience under speech with a smoothed envelope; preserve the silence beats.
+    speech_env=np.zeros(N)
+    for c in clips:speech_env[round(c['start']*SR):round(c['end']*SR)]=1
+    k=480;cs=np.r_[0,np.cumsum(speech_env)];idx=np.arange(N);lo=np.clip(idx-k//2,0,N);hi=np.clip(idx+k//2,0,N);sm=(cs[hi]-cs[lo])/np.maximum(1,hi-lo)
+    out=mix+amb*(1-.38*sm)
     silences=[(13.85,14.35),(23.30,23.80),(26.60,27.10)]
-    for a,b in silences:out[round(a*SR):round(b*SR)]=0
-    fade=np.ones(N);k=round(.35*SR);fade[-k:]=np.linspace(1,0,k);out*=fade
-    stereo=np.column_stack([out,out]);save_wav(P/'mix.wav',stereo)
+    for a,b in silences:out[round(a*SR):round(b*SR)]=0;side[round(a*SR):round(b*SR)]=0
+    fade=np.ones(N);k=round(.35*SR);fade[-k:]=np.linspace(1,0,k);out*=fade;side*=fade
+    stereo=np.column_stack([out-side*.4,out+side*.4]);save_wav(P/'mix.wav',stereo)
     timing={'duration':D,'sample_rate':SR,'clips':clips,'cues':cues,'silences':silences,'black_cut':[23.30,23.80],'freeze_start':28.0}
     (P/'timing.json').write_text(json.dumps(timing,ensure_ascii=False,indent=2))
     srt='\n\n'.join(f"{i}\n{srt_time(c['start'])} --> {srt_time(c['end'])}\n{c['text']}" for i,c in enumerate(cues,1))+'\n'

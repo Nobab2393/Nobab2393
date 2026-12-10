@@ -3,16 +3,17 @@ Procedural jointed motion, hard cuts, phone-lit acting, dynamic atmosphere.
 """
 from pathlib import Path
 import sys,json,math,wave,subprocess,io
+from functools import lru_cache
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 import imageio_ffmpeg
 P=Path(__file__).resolve().parent;ROOT=P.parent
 sys.path.insert(0,str(ROOT/'bal-somaj-hq-common'));sys.path.insert(0,str(P))
 import rig
-from rig import line,poly,ell,rr,glow,nabil,tanvir,bare_foot,hand_press
+from rig import line,poly,ell,rr,glow,nabil,tanvir,bare_foot,hand_press,pulse
 import typography
 W,H=1080,1920;FPS=24;D=30;FF=imageio_ffmpeg.get_ffmpeg_exe()
-BG={n:Image.open(P/(n+'.png')).convert('RGBA') for n in ['room','mother_room','river']}
+BG={n:Image.open(P/(n+'.png')).convert('RGBA') for n in ['room','mother_room','river','door']}
 TIMING=json.loads((P/'timing.json').read_text()) if (P/'timing.json').exists() else {'cues':[]}
 WHITE=(242,244,239,255);RED=(255,87,79,255);AMBER=(232,164,83,255);CYAN=(125,220,235,255)
 
@@ -22,12 +23,18 @@ def bg(name,zoom=1.0,px=0,py=0):
     src=BG[name];w,h=src.size;cw=w/zoom;ch=h/zoom
     cx=w/2+px*w;cy=h/2+py*h;cx=max(cw/2,min(w-cw/2,cx));cy=max(ch/2,min(h-ch/2,cy))
     return src.crop((round(cx-cw/2),round(cy-ch/2),round(cx+cw/2),round(cy+ch/2))).resize((W,H),Image.Resampling.LANCZOS)
-def shade(im,top=100,bottom=180,color=(4,10,18)):
-    a=np.linspace(top,bottom,H,dtype=np.uint8).reshape(H,1);layer=Image.new('RGBA',(W,H),color+(0,));alpha=Image.fromarray(np.broadcast_to(a,(H,W)).copy(),'L');layer.putalpha(alpha);im.alpha_composite(layer)
-def tint(im,color,alpha):im.alpha_composite(Image.new('RGBA',(W,H),(*color,alpha)))
-def vignette(im,strength=120):
+@lru_cache(maxsize=32)
+def shade_layer(top,bottom,color):
+    a=np.linspace(top,bottom,H,dtype=np.uint8).reshape(H,1);layer=Image.new('RGBA',(W,H),color+(0,));alpha=Image.fromarray(np.broadcast_to(a,(H,W)).copy(),'L');layer.putalpha(alpha);return layer
+def shade(im,top=100,bottom=180,color=(4,10,18)):im.alpha_composite(shade_layer(top,bottom,color))
+@lru_cache(maxsize=32)
+def tint_layer(color,alpha):return Image.new('RGBA',(W,H),(*color,alpha))
+def tint(im,color,alpha):im.alpha_composite(tint_layer(color,alpha))
+@lru_cache(maxsize=4)
+def vignette_layer(strength):
     y,x=np.mgrid[0:H,0:W];q=((x-W/2)/(W*.62))**2+((y-H/2)/(H*.58))**2;a=np.clip((q-.35)*strength,0,strength).astype('uint8')
-    layer=Image.new('RGBA',(W,H),(1,5,10,0));layer.putalpha(Image.fromarray(a));im.alpha_composite(layer)
+    layer=Image.new('RGBA',(W,H),(1,5,10,0));layer.putalpha(Image.fromarray(a));return layer
+def vignette(im,strength=120):im.alpha_composite(vignette_layer(strength))
 def make_grain():
     rng=np.random.default_rng(13);out=[]
     for i in range(8):
@@ -74,7 +81,7 @@ def captions(im,t,y=810):
             caption(im,c['text'],y);break
 
 def fan(im,t,cx=410,cy=118):
-    layer=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(layer);a=t*2.7
+    layer=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(layer);a=t*8.5
     for k in range(3):
         q=a+k*math.tau/3;pts=[(cx,cy),(cx+math.cos(q)*85,cy+math.sin(q)*24),(cx+math.cos(q+.25)*92,cy+math.sin(q+.25)*28)]
         d.polygon([rig.p(x,y) for x,y in pts],fill=(4,10,16,105))
@@ -90,7 +97,8 @@ def bed(im,y=650):
     line(im,[(103,y+60),(103,y+112)],(44,35,29,255),12);line(im,[(430,y+60),(430,y+112)],(44,35,29,255),12)
 def nabil_room(t,zoom=1.0,clutch=False,frozen=False):
     im=bg('room',zoom+(.02*math.sin(t*.3)),0,0);shade(im,45,170);fan(im,t);net(im,t)
-    bed(im);pc=nabil(im,280,650,1.12,28 if frozen else t,'clutch' if clutch else 'sit',True,1,'fear')
+    pose='clutch' if clutch else ('brace' if 26.1<=t<27.1 else 'sit')
+    bed(im);pc=nabil(im,280,650,1.12,28 if frozen else t,pose,True,1,'fear')
     rr(im,(77,642,200,702),15,(32,48,55,255),(88,115,119,255),2)
     line(im,[(90,665),(186,649)],(66,87,91,255),2,None)
     # Door gap and two bare feet behind him for the opening thumbnail.
@@ -101,7 +109,7 @@ def nabil_room(t,zoom=1.0,clutch=False,frozen=False):
 def thumbnail(t):
     im=bg('room',1.04,0,0);shade(im,55,165);fan(im,t);net(im,t);bed(im,665)
     nabil(im,245,665,1.15,t,'sit',False,1,'fear')
-    bare_foot(im,432,706,.68,-1,10,235);bare_foot(im,470,706,.68,1,10,235)
+    bare_foot(im,432,706,.68,-1,0,235);bare_foot(im,470,706,.68,1,0,235)
     glow(im,335,493,155,(88,190,224),80)
     rr(im,(270,390,398,612),20,(12,21,28,255),(176,204,207,255),3)
     rr(im,(280,414,388,575),11,(18,52,67,255),(79,123,135,255),2)
@@ -115,22 +123,29 @@ def thumbnail(t):
 
 def river(t,close=False):
     im=bg('river',1.10 if close else 1.03+float(t)*.002,0,0);shade(im,35,100,(9,26,24));tint(im,(26,58,46),35)
-    x=275;y=625 if not close else 690;s=1.15 if not close else 1.5
-    tanvir(im,x,y,s,t,100 if not close else 135)
-    for i in range(5):
-        q=(t*.45+i/5)%1;rx=(35+150*q);yy=650+i*9
-        ell(im,(x-rx,yy-12*q,x+rx,yy+12*q),None,(121,157,132,round(110*(1-q))),2)
+    x=275
+    if close:
+        # The drowning is now implied only by water and expanding ripples.
+        y=700;sink=1
+    else:
+        sink=smooth((t-4.55)/.9);y=625+35*sink
+        tanvir(im,x,y,1.15,t,110*(1-sink),False,sink)
+    for i in range(6):
+        q=(t*.45+i/6)%1;rx=(35+175*q);yy=(660 if close else 650)+i*9
+        ell(im,(x-rx,yy-12*q,x+rx,yy+12*q),None,(121,157,132,round(120*(1-q))),2)
     glow(im,432,233,65,(169,184,120),30 if int(t*7)%5 else 8)
     return im
 
 def mother_room(t):
     im=bg('mother_room',1.04+.02*math.sin(t*.25),0,0);shade(im,45,150,(4,10,20));net(im,t,60)
     # The sleeper remains only a vague silhouette under the net.
-    ell(im,(168,552+math.sin(t*1.2),372,613+math.sin(t*1.2)),(5,12,18,70))
+    creak=pulse(t,20.65,.55)
+    dy=math.sin(t*1.2)+creak*math.sin(t*43)*1.5
+    ell(im,(168,552+dy,372,613+dy),(5,12,18,70))
     tint(im,(8,19,31),25);return im
 
 def phone_close(t,mode='message',typed=1.0):
-    im=bg('room',1.45,-.05,-.02);shade(im,110,220);glow(im,270,445,235,(85,185,220),55)
+    im=bg('room',1.45,-.05,-.02);shade(im,110,220);glow(im,270,445,235,(85,185,220),50+round(8*math.sin(t*3.1)))
     # Macro handset: cracked case and flower sticker make ownership unambiguous.
     rr(im,(145,188,395,710),31,(12,20,27,255),(170,197,201,255),4)
     rr(im,(158,222,382,641),18,(7,16,24,255),(63,93,105,255),2)
@@ -162,42 +177,44 @@ def phone_close(t,mode='message',typed=1.0):
     tint(im,(5,14,24),20);return im
 
 def clock_close(t):
-    im=bg('room',1.5,.08,-.08);shade(im,100,220);glow(im,270,445,220,(90,190,220),50)
+    im=bg('room',1.5,.08,-.08);shade(im,100,220);glow(im,270,445,220,(90,190,220),45+round(8*math.sin(t*4)))
     rr(im,(142,256,398,652),30,(11,20,27,255),(159,190,196,255),4);rr(im,(158,282,382,618),17,(16,49,64,255))
     blit(im,'রাত',0,319,28,(190,222,228,255),300,True);blit(im,'৩:১৩',0,381,68,WHITE,320,True)
     line(im,[(193,528),(347,528)],(106,164,178,255),2,None);blit(im,'তিন মাস পর',0,551,24,(177,210,214,255),300,True)
     return im
 
 def door_close(t,feet=False,whisper=False):
-    im=Image.new('RGBA',(W,H),(22,18,17,255));d=ImageDraw.Draw(im,'RGBA')
-    for i in range(9):
-        x=i*62;col=(43+(i%3)*5,33+(i%2)*4,25,255);d.rectangle((x*2,0,(x+63)*2,1570),fill=col)
-        for j in range(8):
-            xx=x+6+j*7+math.sin(j*4+i)*3;d.line(((xx*2,0),(xx*2,1570)),fill=(22,18,16,75),width=2)
-    d.rectangle((0,1570,W,H),fill=(5,9,13,255));d.rectangle((0,1562,W,1580),fill=(9,11,13,255))
-    rr(im,(410,420,446,480),12,(95,72,36,255),(185,147,75,255),3);ell(im,(421,434,437,451),(27,24,20,255))
+    im=bg('door',1.025+.012*math.sin(t*.55),0,0);shade(im,55,145)
     if whisper:
-        glow(im,270,790,250,(223,132,47),90);rr(im,(0,784,540,792),0,(237,159,72,210))
-        hand_press(im,330,420,1.18,t)
+        glow(im,270,790,250,(223,132,47),95);rr(im,(0,784,540,792),0,(237,159,72,220))
+        hand_press(im,335,425,1.18,t)
         for i in range(6):
             xx=70+i*80;line(im,[(xx,788),(xx+25,788)],(255,195,102,150),2,None)
+    else:
+        # No warm invitation before the whisper: suppress the generated under-door glow.
+        tint(im,(4,10,18),95);rr(im,(0,779,540,811),0,(4,8,13,150))
     if feet:
-        bare_foot(im,222,812,.78,-1,0);bare_foot(im,316,812,.78,1,0)
+        if 21.5<t<23.35:
+            u1=smooth((t-21.62)/.25);u2=smooth((t-22.02)/.25);flex=pulse(t,22.63,.35)
+            bare_foot(im,190+32*u1,812-8*(1-u1),.78,-1,0,round(255*u1),flex)
+            bare_foot(im,350-34*u2,812-8*(1-u2),.78,1,0,round(255*u2),flex)
+        else:
+            flex=.12+.12*math.sin(t*2.2)
+            bare_foot(im,222,812,.78,-1,0,255,flex);bare_foot(im,316,812,.78,1,0,255,flex)
         ell(im,(175,826,365,851),(2,5,9,180))
-    tint(im,(8,12,20),35);return im
+    tint(im,(8,12,20),25);return im
 
+@lru_cache(maxsize=1)
+def choice_grade():
+    xx=np.arange(W);left=Image.new('RGBA',(W,H),(77,43,20,0));la=Image.fromarray(np.broadcast_to(np.round(110*(1-xx/W)).astype('uint8').reshape(1,W),(H,W)).copy(),'L');left.putalpha(la)
+    right=Image.new('RGBA',(W,H),(12,61,55,0));ra=Image.fromarray(np.broadcast_to(np.round(95*xx/W).astype('uint8').reshape(1,W),(H,W)).copy(),'L');right.putalpha(ra)
+    out=Image.new('RGBA',(W,H),(0,0,0,0));out.alpha_composite(left);out.alpha_composite(right);return out
 def choice(t):
     # Freeze every animated element at 28s, including grain and character pose.
-    tt=min(t,28.0);im=bg('room',1.06,0,0);shade(im,65,175)
-    left=Image.new('RGBA',(W,H),(77,43,20,0));la=Image.new('L',(W,H));ld=ImageDraw.Draw(la)
-    for x in range(W):ld.line((x,0,x,H),fill=round(110*(1-x/W)))
-    left.putalpha(la);im.alpha_composite(left)
-    right=Image.new('RGBA',(W,H),(12,61,55,0));ra=Image.new('L',(W,H));rd=ImageDraw.Draw(ra)
-    for x in range(W):rd.line((x,0,x,H),fill=round(95*x/W))
-    right.putalpha(ra);im.alpha_composite(right)
+    tt=min(t,28.0);im=bg('room',1.06,0,0);shade(im,65,175);im.alpha_composite(choice_grade())
     rr(im,(35,267,173,692),8,(40,30,23,220),(215,139,65,255),3);hand_press(im,112,423,.72,24.2)
     rr(im,(391,265,506,466),6,(10,31,35,230),(94,159,145,255),3);glow(im,449,355,100,(87,169,137),45)
-    nabil(im,270,744,1.06,tt,'stand',True,1,'fear')
+    nabil(im,270,744,1.06,tt,'stand',True,0,'fear')
     u=smooth((t-27.1)/.7)
     if t<28:
         # text and cards settle before the final two-second freeze
