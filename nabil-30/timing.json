@@ -1,0 +1,177 @@
+{
+  "duration": 30.0,
+  "sample_rate": 48000,
+  "clips": [
+    {
+      "name": "hook",
+      "start": 0.15,
+      "end": 4.514
+    },
+    {
+      "name": "setup-a",
+      "start": 4.55,
+      "end": 6.835
+    },
+    {
+      "name": "setup-b",
+      "start": 6.95,
+      "end": 9.284
+    },
+    {
+      "name": "setup-c",
+      "start": 9.4,
+      "end": 11.972
+    },
+    {
+      "name": "twist-a",
+      "start": 12.25,
+      "end": 13.802
+    },
+    {
+      "name": "twist-b",
+      "start": 14.4,
+      "end": 15.881
+    },
+    {
+      "name": "twist-c",
+      "start": 16.15,
+      "end": 17.688
+    },
+    {
+      "name": "betrayal-a",
+      "start": 17.85,
+      "end": 20.297
+    },
+    {
+      "name": "betrayal-b",
+      "start": 20.35,
+      "end": 21.624
+    },
+    {
+      "name": "betrayal-c",
+      "start": 21.62,
+      "end": 23.272
+    },
+    {
+      "name": "mother",
+      "start": 23.85,
+      "end": 25.838
+    },
+    {
+      "name": "ending",
+      "start": 27.1,
+      "end": 29.581
+    }
+  ],
+  "cues": [
+    {
+      "start": 0.15,
+      "end": 1.5,
+      "text": "মৃত ভাইয়ের মেসেজ…",
+      "clip": "hook"
+    },
+    {
+      "start": 1.5,
+      "end": 2.78,
+      "text": "মায়ের ফোন থেকে?",
+      "clip": "hook"
+    },
+    {
+      "start": 2.78,
+      "end": 4.514,
+      "text": "রিপ্লাই দিলে মা মরবে।",
+      "clip": "hook"
+    },
+    {
+      "start": 4.55,
+      "end": 6.835,
+      "text": "তানভীর ঈদে বুড়িগঙ্গায় ডুবে মারা যায়।",
+      "clip": "setup-a"
+    },
+    {
+      "start": 6.95,
+      "end": 9.284,
+      "text": "তিন মাস পর, রাত ৩:১৩।",
+      "clip": "setup-b"
+    },
+    {
+      "start": 9.4,
+      "end": 11.972,
+      "text": "মেসেজ: নাবিল, ঘাটে আয়। একা।",
+      "clip": "setup-c"
+    },
+    {
+      "start": 12.25,
+      "end": 13.802,
+      "text": "মা পাশের ঘরে ঘুমাচ্ছে।",
+      "clip": "twist-a"
+    },
+    {
+      "start": 14.4,
+      "end": 15.881,
+      "text": "মায়ের ফোন নাবিলের হাতে।",
+      "clip": "twist-b"
+    },
+    {
+      "start": 16.15,
+      "end": 17.688,
+      "text": "তবু মেসেজ টাইপ হচ্ছে।",
+      "clip": "twist-c"
+    },
+    {
+      "start": 17.85,
+      "end": 20.297,
+      "text": "আম্মু ধাক্কা দিয়েছিল। নদী না।",
+      "clip": "betrayal-a"
+    },
+    {
+      "start": 20.35,
+      "end": 21.624,
+      "text": "খাট কড়কড় করে উঠল।",
+      "clip": "betrayal-b"
+    },
+    {
+      "start": 21.62,
+      "end": 23.272,
+      "text": "পায়ের শব্দ থামল দরজার বাইরে।",
+      "clip": "betrayal-c"
+    },
+    {
+      "start": 23.85,
+      "end": 25.838,
+      "text": "নাবিল… ফোনটা দে, বাবা।",
+      "clip": "mother"
+    },
+    {
+      "start": 27.1,
+      "end": 27.927,
+      "text": "তুমি কী করতে?",
+      "clip": "ending"
+    },
+    {
+      "start": 27.927,
+      "end": 30.0,
+      "text": "কমেন্টে A বা B।",
+      "clip": "ending"
+    }
+  ],
+  "silences": [
+    [
+      13.85,
+      14.35
+    ],
+    [
+      23.3,
+      23.8
+    ],
+    [
+      26.6,
+      27.1
+    ]
+  ],
+  "black_cut": [
+    23.3,
+    23.8
+  ],
+  "freeze_start": 28.0
+}
