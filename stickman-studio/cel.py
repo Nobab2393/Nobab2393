@@ -8,7 +8,7 @@
 
 import math
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 W, H = 1080, 1920
 OUT = (26, 22, 30)          # আউটলাইন
@@ -76,7 +76,7 @@ CHAR = {
 def pose(**kw):
     p = dict(x=540, ground=1500, scale=1.0, breath=0.0, sway=0.0, tilt=0.0, turn=0.0,
              eyes=1.0, brow=0.0, mouth=0.0, mshape="closed", lean=0.0,
-             arm_l=(10, 8), arm_r=(-10, 8), step=0.0, head_drop=0.0, jaw=0.0)
+             arm_l=(10, 8), arm_r=(-10, 8), step=0.0, head_drop=0.0, jaw=0.0, head=1.0)
     p.update(kw)
     return p
 
@@ -90,7 +90,7 @@ def draw(im, ch, **kw):
     x = p["x"] + p["sway"] * s
     g = p["ground"]
     # মাপ
-    hr = 104 * s                       # মাথার ব্যাসার্ধ
+    hr = 104 * s * p["head"]            # মাথার ব্যাসার্ধ
     neck = 20 * s
     torso_h = 250 * s
     hip_w = 96 * s
@@ -150,6 +150,29 @@ def draw(im, ch, **kw):
         cy = sh_y + (128 + i * 60) * s
         d.ellipse([x - 6 * s, cy - 6 * s, x + 6 * s, cy + 6 * s], fill=_darker(ch["shirt"], 0.6),
                   outline=OUT, width=max(2, int(3 * s)))
+    # ---------------- গামছা / ওড়না (কাঁধের উপর তির্যক ব্যান্ড)
+    if ch.get("scarf"):
+        sw = 22 * s
+        p0 = (x - hip_w * 0.86, sh_y + 26 * s)
+        p1 = (x + hip_w * 0.30, hip_y + 10 * s)
+        capsule(d, p0, p1, sw, ch["scarf"], ow=max(4, int(6 * s)), shadow=False)
+        capsule(d, (p0[0] + 6 * s, p0[1] - 10 * s), (p0[0] + 34 * s, sh_y + 130 * s), sw * 0.8,
+                ch["scarf"], ow=max(4, int(6 * s)), shadow=False)
+
+    # ---------------- বুকে গ্লো-কোর
+    if ch.get("core"):
+        cr = 26 * s
+        cx, cy = x, sh_y + 150 * s
+        for rr, al in ((cr * 2.05, 55), (cr * 1.55, 95)):
+            gl = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(gl).ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                                       fill=ch["core"] + (al,))
+            lay.alpha_composite(gl.filter(ImageFilter.GaussianBlur(18 * s)))
+        d = ImageDraw.Draw(lay)
+        d.ellipse([cx - cr, cy - cr, cx + cr, cy + cr], fill=ch["core"],
+                  outline=OUT, width=max(4, int(6 * s)))
+        d.ellipse([cx - cr * 0.55, cy - cr * 0.55, cx + cr * 0.55, cy + cr * 0.55],
+                  fill=(255, 255, 255))
 
     # ---------------- মাথা
     hx = x + p["turn"] * 24 * s
@@ -170,16 +193,39 @@ def draw(im, ch, **kw):
                     (hx + hr * 1.05, head_y - hr * 0.06), (hx + hr * 0.78, head_y - hr * 0.30),
                     (hx + hr * 0.30, head_y - hr * 0.46), (hx - hr * 0.34, head_y - hr * 0.44),
                     (hx - hr * 0.80, head_y - hr * 0.26)]
+    if ch.get("style") == "bun":
+        bun = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(bun).ellipse([hx + hr * 0.44, head_y - hr * 1.10,
+                                     hx + hr * 1.24, head_y - hr * 0.30],
+                                    fill=ch["hair"] + (255,), outline=OUT, width=max(4, int(7 * s)))
+        lay.alpha_composite(bun)
+        d = ImageDraw.Draw(lay)
     poly_shaded(d, hair_pts, ch["hair"], ow=max(5, int(8 * s)), shift=(8 * s, 10 * s))
 
     # ---------------- মুখ
     face(d, hx, head_y, hr, s, ch, p)
+    if ch.get("beard"):
+        bc = ch["beard"]
+        # চিবুক ও চোয়াল (মুখের নিচে)
+        d.polygon([(hx - hr * 0.80, head_y + hr * 0.62), (hx - hr * 0.58, head_y + hr * 1.02),
+                   (hx - hr * 0.22, head_y + hr * 1.18), (hx + hr * 0.22, head_y + hr * 1.18),
+                   (hx + hr * 0.58, head_y + hr * 1.02), (hx + hr * 0.80, head_y + hr * 0.62),
+                   (hx + hr * 0.60, head_y + hr * 0.74), (hx, head_y + hr * 0.86),
+                   (hx - hr * 0.60, head_y + hr * 0.74)],
+                  fill=bc, outline=OUT, width=max(4, int(6 * s)))
+        # গোঁফ (মুখের উপরে, ঠোঁট ঢাকে না)
+        for sg in (-1, 1):
+            d.polygon([(hx + sg * hr * 0.10, head_y + hr * 0.40),
+                       (hx + sg * hr * 0.58, head_y + hr * 0.33),
+                       (hx + sg * hr * 0.60, head_y + hr * 0.40),
+                       (hx + sg * hr * 0.12, head_y + hr * 0.46)],
+                      fill=bc, outline=OUT, width=max(3, int(5 * s)))
 
     # ---------------- গ্রাউন্ড শ্যাডো
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ImageDraw.Draw(sh).ellipse([x - 150 * s, g - 16 * s, x + 150 * s, g + 18 * s],
                                fill=(0, 0, 0, 70))
-    im.alpha_composite(sh.filter(__import__("PIL.ImageFilter", fromlist=["ImageFilter"]).GaussianBlur(9)))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
     im.alpha_composite(lay)
     return im
 

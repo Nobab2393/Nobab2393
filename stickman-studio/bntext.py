@@ -57,16 +57,54 @@ def _ft_face(size, weight=700):
     return f
 
 
+def _runs(text):
+    """ল্যাটিন/বাংলা আলাদা script-run-এ ভাগ (Common চিহ্ন আগের রানে যোগ)।"""
+    runs, cur = [], None
+    for ch in text:
+        o = ord(ch)
+        if 0x980 <= o <= 0x9FF:
+            s = "Beng"
+        elif o < 128 and (ch.isalnum() or ch in "-'’"):
+            s = "Latn"
+        else:
+            s = None
+        if s is None:
+            if cur is None:
+                cur = ["Latn", ""]
+            cur[1] += ch
+        elif cur is None:
+            cur = [s, ch]
+        elif cur[0] == s:
+            cur[1] += ch
+        else:
+            runs.append(tuple(cur))
+            cur = [s, ch]
+    if cur:
+        runs.append(tuple(cur))
+    return runs
+
+
+def _layout(text, size, weight, tracking=0.0):
+    """প্রতি রান আলাদা script দিয়ে shape → (gid, x_off, y_off, x_adv) + মোট প্রস্থ।"""
+    font = _hb_font(size, weight)
+    out, pen = [], 0.0
+    for script, run in _runs(text):
+        buf = hb.Buffer()
+        buf.add_str(run)
+        buf.direction = "ltr"
+        buf.script = "beng" if script == "Beng" else "latn"
+        buf.language = "bn" if script == "Beng" else "en"
+        hb.shape(font, buf, {"kern": True, "liga": True, "ccmp": True, "locl": True})
+        for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+            out.append((info.codepoint, pen + pos.x_offset / 64.0, pos.y_offset / 64.0,
+                        pos.x_advance / 64.0))
+            pen += pos.x_advance / 64.0 + tracking
+    return out, pen
+
+
 def measure(text, size, weight=700, tracking=0.0):
     """(width, height, ascent, descent) of one line in pixels."""
-    font = _hb_font(size, weight)
-    buf = hb.Buffer()
-    buf.add_str(text)
-    buf.guess_segment_properties()
-    hb.shape(font, buf, {"kern": True, "liga": True})
-    w = sum(p.x_advance for p in buf.glyph_positions) / 64.0
-    w += tracking * max(0, len(buf.glyph_infos) - 1)
-    asc = font.scale[1] * 0.0 or size
+    glyphs, w = _layout(text, size, weight, tracking)
     return (max(1.0, w), size * 1.32, size * 0.95, size * 0.37)
 
 
@@ -79,14 +117,7 @@ def render(text, size, color=(255, 255, 255), weight=700, tracking=0.0,
     if img is not None:
         return img
 
-    font = _hb_font(size, weight)
-    buf = hb.Buffer()
-    buf.add_str(text)
-    buf.guess_segment_properties()
-    hb.shape(font, buf, {"kern": True, "liga": True})
-    infos, poss = buf.glyph_infos, buf.glyph_positions
-
-    w = sum(p.x_advance for p in poss) / 64.0 + tracking * max(0, len(infos) - 1)
+    glyphs, w = _layout(text, size, weight, tracking)
     asc, desc = size * 0.95, size * 0.37
     W = int(w + 2 * pad + 4)
     H = int(asc + desc + 2 * pad + 4)
@@ -96,10 +127,9 @@ def render(text, size, color=(255, 255, 255), weight=700, tracking=0.0,
     pen_x = pad + 2.0
     base_y = pad + 2 + asc
     with _lock:
-        for info, pos in zip(infos, poss):
-            gid = info.codepoint
-            gx = pen_x + pos.x_offset / 64.0
-            gy = base_y - pos.y_offset / 64.0
+        for gid, xo, yo, xa in glyphs:
+            gx = pen_x + xo
+            gy = base_y - yo
             try:
                 ft.load_glyph(gid, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_NO_HINTING)
                 bmp = ft.glyph.bitmap
@@ -114,7 +144,6 @@ def render(text, size, color=(255, 255, 255), weight=700, tracking=0.0,
                     img.paste(Image.new("RGBA", img.size, tuple(color) + (255,)), (0, 0), mask)
             except Exception:
                 pass
-            pen_x += pos.x_advance / 64.0 + tracking
     _cache[key] = img
     return img
 
