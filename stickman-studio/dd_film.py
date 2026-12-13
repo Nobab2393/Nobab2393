@@ -48,14 +48,14 @@ cel.CHAR.update({
 # ------------------------------------------------------------------ শট-প্ল্যান
 # (ক্লিপ, লিড-ইন) — লিড হলো শব্দ শুরুর আগে নীরব অ্যাক্টিং
 SHOTS = [
-    dict(key="hook", vo=[("n1", 0.55)], tail=0.35),
-    dict(key="street", vo=[("n2", 0.55)], tail=0.45),
-    dict(key="room", vo=[("a1", 0.30), ("n3", 0.22)], tail=0.40),
-    dict(key="ghat", vo=[("n4", 0.35), ("n5", 0.20), ("h1", 0.28)], tail=0.45),
-    dict(key="lab", vo=[("n6", 0.35), ("n7", 0.22)], tail=0.40),
-    dict(key="page", vo=[("n8", 0.40)], tail=0.30),
-    dict(key="doors", vo=[], tail=2.60),
-    dict(key="end", vo=[("n9", 0.45)], tail=0.55),
+    dict(key="hook", vo=[("n1", 0.34)], tail=0.18),
+    dict(key="street", vo=[("n2", 0.26)], tail=0.18),
+    dict(key="room", vo=[("a1", 0.20), ("n3", 0.14)], tail=0.18),
+    dict(key="ghat", vo=[("n4", 0.20), ("n5", 0.14), ("h1", 0.20)], tail=0.18),
+    dict(key="lab", vo=[("n6", 0.20), ("n7", 0.14)], tail=0.18),
+    dict(key="page", vo=[("n8", 0.20)], tail=0.16),
+    dict(key="doors", vo=[], tail=1.55),
+    dict(key="end", vo=[("n9", 0.26)], tail=0.18),
 ]
 
 
@@ -85,14 +85,51 @@ def load(path, sr=SR):
     return a
 
 
-def stretch(cid, tempo, out):
+def stretch(cid, tempo, out, src=None):
     """atempo দিয়ে দ্রুত/ধীর (পিচ বদলায় না)।"""
+    src = src or wav_path(cid)
     if abs(tempo - 1.0) < 0.01:
-        return wav_path(cid)
-    subprocess.run([ff(), "-y", "-v", "error", "-i", wav_path(cid), "-filter:a",
+        return src
+    subprocess.run([ff(), "-y", "-v", "error", "-i", src, "-filter:a",
                     "atempo=%.4f" % tempo, "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", out],
                    check=True)
     return out
+
+
+def trim(a, sr=SR, thr=0.006, min_sil=0.11, keep=0.05):
+    """ক্লিপের ভেতরের লম্বা নীরবতা ছোট করা (গতি না বাড়িয়ে সময় বাঁচে)।"""
+    hop = int(0.01 * sr)
+    n = len(a) // hop
+    if n < 4:
+        return a
+    rms = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2) + 1e-12) for i in range(n)])
+    on = rms > thr
+    mask = np.ones(len(a), dtype=bool)
+    i = 0
+    while i < n:
+        if not on[i]:
+            j = i
+            while j < n and not on[j]:
+                j += 1
+            if 0 < i and j < n and (j - i) * hop / sr > min_sil:
+                cut = int((j - i) * hop - keep * sr)
+                if cut > 0:
+                    mask[i * hop:i * hop + cut] = False
+            i = j
+        else:
+            i += 1
+    return a[mask]
+
+
+_TR = {}
+
+
+def trimmed(cid):
+    a = _TR.get(cid)
+    if a is None:
+        a = trim(load(wav_path(cid)))
+        _TR[cid] = a
+    return a
 
 
 def segs(a, sr=SR):
@@ -130,7 +167,7 @@ def build_timeline():
         for cid, lead in sh["vo"]:
             t += lead
             evs.append((cid, t))
-            t += dur_of(wav_path(cid))
+            t += len(trimmed(cid)) / SR
         d = t + sh["tail"]
         plan.append(dict(sh, start=nat, dur=d, events=evs))
         nat += d
@@ -166,10 +203,20 @@ def prepare_audio():
         for cid, at in p["vev"]:
             if cid in out:
                 continue
-            sp = stretch(cid, ATEMPO, os.path.join(BUILD, "tmp", cid + ".wav"))
-            a = load(sp)
-            MOUTH[cid] = [(at + s0, at + s1, amp) for (s0, s1, amp, _m) in segs(a)]
-            out[cid] = a
+            a = trimmed(cid)
+            if abs(ATEMPO - 1.0) < 0.01:
+                b = a
+            else:
+                base = os.path.join(BUILD, "tmp", "t_" + cid + ".wav")
+                with wave.open(base, "wb") as w:
+                    w.setnchannels(1)
+                    w.setsampwidth(2)
+                    w.setframerate(SR)
+                    w.writeframes((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes())
+                sp = stretch(cid, ATEMPO, os.path.join(BUILD, "tmp", cid + ".wav"), src=base)
+                b = load(sp)
+            MOUTH[cid] = [(at + s0, at + s1, amp) for (s0, s1, amp, _m) in segs(b)]
+            out[cid] = b
     return out
 
 
@@ -272,6 +319,13 @@ def notebook(im, pos, s=1.0, rot=0.0, open_=0.0, ink_dark=(58, 42, 32), lines=6)
     im.alpha_composite(im2, (int(x - im2.width / 2), int(y - im2.height / 2)))
 
 
+
+def push(im, t, d, z1=1.06, cx=540, cy=1000):
+    """শটজুড়ে খুব ধীরে push-in (ক্যামেরা-ব্লক ছাড়া)।"""
+    z = 1.0 + (z1 - 1.0) * clamp(t / max(0.4, d))
+    return cam(im, z, cx, cy)
+
+
 # ------------------------------------------------------------------ শট ১: HOOK
 def shot_hook(im, t, d):
     im = plate(dd_bg.bg_void)
@@ -322,7 +376,7 @@ def shot_street(im, t, d):
              eyes=0.92 - 0.25 * head_up + 0.0, brow=-0.15, head_drop=-3,
              arm_l=(6 + 4 * hold, 8), arm_r=tuple(L2(t, 2.1, 2.6, (8, 6), (134, -26))),
              step=st, turn=-0.25 * head_up, breath=0.5 + 0.5 * math.sin(t * 2.1))
-    return im
+    return push(im, t, d, 1.045, 540, 1080)
 
 
 # ------------------------------------------------------------------ শট ৩: ROOM
@@ -357,8 +411,8 @@ def shot_room(im, t, d):
         ImageDraw.Draw(gl).rectangle([668, 328, 912, 672], fill=(255, 255, 255, int(70 * a)))
         im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(22)))
         d2 = ImageDraw.Draw(im)
-        B.draw(im, (790, 700), "?", 96, (255, 255, 255, 255), weight=800, anchor="ma")
-    return im
+        B.draw(im, (790, 706), "?", 92, (255, 255, 255), weight=800, anchor="ma")
+    return push(im, t, d, 1.05, 540, 950)
 
 
 # ------------------------------------------------------------------ শট ৪: GHAT
@@ -391,8 +445,8 @@ def shot_ghat(im, t, d):
              mouth=m, mshape=shp, breath=0.5 + 0.5 * math.sin(t * 1.7),
              arm_l=(26, 52), arm_r=(-18, 62))
     wl = cel.LAST.get("wr_l", (600, 1200))
-    notebook(im, (wl[0] - 26, wl[1] + 26), s=0.92, rot=-12, open_=page)
-    return im
+    notebook(im, (wl[0] - 14, wl[1] + 20), s=0.62, rot=-12, open_=page)
+    return push(im, t, d, 1.075, 520, 1020)
 
 
 # ------------------------------------------------------------------ শট ৫: LAB
@@ -409,7 +463,7 @@ def shot_lab(im, t, d):
              eyes=1.0 - 0.1 * point, brow=0.15 + 0.35 * point,
              mouth=m, mshape=shp, breath=0.5 + 0.5 * math.sin(t * 1.9),
              arm_l=(12, 16), arm_r=tuple(L2(t, 0.8, 1.5, (10, 8), (146, -18))))
-    return im
+    return push(im, t, d, 1.06, 520, 940)
 
 
 # ------------------------------------------------------------------ শট ৬: PAGE
@@ -423,18 +477,18 @@ def shot_page(im, t, d):
     if a1 > 0:
         # হাতের লেখার উপরে পরিষ্কার পাতার জায়গা
         d2 = ImageDraw.Draw(im)
-        d2.rectangle([96, 1368, 1010, 1668], fill=(236, 228, 206), outline=None)
-        txt = B.render("THOR, আমার নৌকায় তুমি আবার আসবে —", 54, (44, 38, 46), weight=800)
+        d2.rectangle([8, 1108, 1014, 1790], fill=(236, 228, 206), outline=None)
+        txt = B.render("THOR, আমার নৌকায় তুমি আবার আসবে —", 50, (44, 38, 46), weight=800).copy()
         if a1 < 1:
             txt.putalpha(txt.split()[3].point(lambda v: int(v * a1)))
-        im.alpha_composite(txt, (124, 1382))
+        im.alpha_composite(txt, (124, 1122))
     if a2 > 0:
-        txt2 = B.render("এটা আমি বিশ্বাস করি।", 62, (152, 42, 40), weight=800)
+        txt2 = B.render("এটা আমি বিশ্বাস করি।", 62, (152, 42, 40), weight=800).copy()
         if a2 < 1:
             txt2.putalpha(txt2.split()[3].point(lambda v: int(v * a2)))
-        im.alpha_composite(txt2, (150, 1470))
+        im.alpha_composite(txt2, (150, 1222))
         d2 = ImageDraw.Draw(im)
-        d2.line([(150, 1560), (150 + int(min(1.0, a2) * 620), 1560)], fill=(152, 42, 40), width=9)
+        d2.line([(150, 1330), (150 + int(min(1.0, a2) * 620), 1330)], fill=(152, 42, 40), width=9)
     return im
 
 
@@ -461,11 +515,6 @@ def shot_end(im, t, d):
     if a < 1:
         im = fade(im, 1 - a)
     # হাতে লেখা একটা নাম জ্বলজ্বল করে (CN টিপ)
-    if 2.0 < t < 3.7:
-        k = math.sin((t - 2.0) / 1.7 * math.pi)
-        gl = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        ImageDraw.Draw(gl).ellipse([300, 880, 780, 1180], fill=(255, 214, 92, int(60 * k)))
-        im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(50)))
     return im
 
 
