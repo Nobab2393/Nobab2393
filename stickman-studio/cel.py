@@ -64,6 +64,28 @@ def capsule(d, p0, p1, w, base, ow=8, shadow=True, shift=(6, 8)):
         d.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], fill=base)
 
 
+
+def hand(d, wr, ang_deg, s, skin, ow, fist=0.0, spread=1.0):
+    """তালু + ৪ আঙুল + বুড়ো আঙুল (fist=0 খোলা, 1 মুঠি)।"""
+    r = 19 * s
+    ellipse_shaded(d, [wr[0] - r, wr[1] - r, wr[0] + r, wr[1] + r], skin,
+                   ow=ow, shift=(3 * s, 4 * s))
+    base = math.radians(ang_deg)
+    root = (wr[0] + math.cos(base) * r * 0.55, wr[1] + math.sin(base) * r * 0.55)
+    for off in (-26, -9, 8, 24):
+        a = base + math.radians(off * spread * (1.0 - 0.30 * fist))
+        L = (23 - 7 * fist) * s
+        tip = (root[0] + math.cos(a) * L, root[1] + math.sin(a) * L)
+        capsule(d, root, tip, max(6, (13 - 2.6 * fist) * s), skin,
+                ow=max(2, int(3.4 * s)), shadow=False)
+    ta = base + math.radians(-72 + 26 * fist)
+    tb = (wr[0] + math.cos(base - math.radians(46)) * r * 0.72,
+          wr[1] + math.sin(base - math.radians(46)) * r * 0.72)
+    capsule(d, tb, (tb[0] + math.cos(ta) * (26 - 6 * fist) * s,
+                    tb[1] + math.sin(ta) * (26 - 6 * fist) * s),
+            max(7, 14 * s), skin, ow=max(2, int(3.6 * s)), shadow=False)
+
+
 # ------------------------------------------------------------------ চরিত্র
 CHAR = {
     "sam": dict(skin=(236, 198, 168), hair=(38, 34, 46), shirt=(236, 108, 92),
@@ -76,7 +98,8 @@ CHAR = {
 def pose(**kw):
     p = dict(x=540, ground=1500, scale=1.0, breath=0.0, sway=0.0, tilt=0.0, turn=0.0,
              eyes=1.0, brow=0.0, mouth=0.0, mshape="closed", lean=0.0,
-             arm_l=(10, 8), arm_r=(-10, 8), step=0.0, head_drop=0.0, jaw=0.0, head=1.0)
+             arm_l=(10, 8), arm_r=(-10, 8), step=0.0, head_drop=0.0, jaw=0.0, head=1.0,
+             fist_l=0.0, fist_r=0.0, ankle_l=0.0, ankle_r=0.0, rot=0.0)
     p.update(kw)
     return p
 
@@ -103,6 +126,15 @@ def draw(im, ch, **kw):
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
 
+    # ---------------- কেপ
+    if ch.get("cape"):
+        cc = ch["cape"]
+        fl = p["sway"] * 0.6
+        cape_pts = [(x - hip_w * 0.86, sh_y + 10 * s), (x - hip_w * 1.05, hip_y + 120 * s),
+                    (x - hip_w * 0.9 + fl, g - 30 * s), (x + hip_w * 1.0 + fl, g - 26 * s),
+                    (x + hip_w * 1.08, hip_y + 110 * s), (x + hip_w * 0.86, sh_y + 10 * s)]
+        poly_shaded(d, cape_pts, cc, ow=max(5, int(8 * s)), shift=(10 * s, 12 * s))
+
     # ---------------- পা
     for sgn, ang, knee in ((-1, p["arm_l"][0] * 0 + 6 + p["step"] * 12, 4),
                            (1, -6 - p["step"] * 12, -4)):
@@ -112,9 +144,14 @@ def draw(im, ch, **kw):
         capsule(d, (hx, hip_y), kn, 56 * s, ch["pant"], ow=max(4, int(7 * s)), shadow=False)
         capsule(d, kn, an, 46 * s, ch["pant"], ow=max(4, int(7 * s)), shift=(3 * s, 5 * s))
         sx = 26 * s
-        poly_shaded(d, [(an[0] - sx * 0.8, an[1] - 8 * s), (an[0] + sx, an[1] - 4 * s),
-                        (an[0] + sx * 1.05, an[1] + 22 * s), (an[0] - sx * 0.9, an[1] + 22 * s)],
-                    ch["shoe"], ow=max(4, int(7 * s)), shift=(5 * s, 6 * s))
+        ank = p["ankle_l"] if sgn < 0 else p["ankle_r"]
+        pts = [(an[0] - sx * 0.8, an[1] - 8 * s), (an[0] + sx, an[1] - 4 * s),
+               (an[0] + sx * 1.05, an[1] + 22 * s), (an[0] - sx * 0.9, an[1] + 22 * s)]
+        if abs(ank) > 0.01:
+            ca, sa = math.cos(math.radians(ank)), math.sin(math.radians(ank))
+            pts = [(an[0] + (x - an[0]) * ca - (y - an[1]) * sa,
+                    an[1] + (x - an[0]) * sa + (y - an[1]) * ca) for x, y in pts]
+        poly_shaded(d, pts, ch["shoe"], ow=max(4, int(7 * s)), shift=(5 * s, 6 * s))
 
     # ---------------- গলা
     capsule(d, (x + p["turn"] * 8 * s, sh_y - 14 * s), (x + p["turn"] * 10 * s, head_y + hr * 0.6),
@@ -130,9 +167,9 @@ def draw(im, ch, **kw):
               el[1] + math.cos(math.radians(ua + fa)) * 86 * s)
         capsule(d, (shx, shy), el, 44 * s, ch["shirt"], ow=max(4, int(7 * s)), shadow=False)
         capsule(d, el, wr, 38 * s, ch["shirt"], ow=max(4, int(7 * s)), shadow=False)
-        r = 22 * s
-        ellipse_shaded(d, [wr[0] - r, wr[1] - r, wr[0] + r, wr[1] + r], ch["skin"],
-                       ow=max(3, int(6 * s)), shift=(4 * s, 5 * s))
+        ang = math.degrees(math.atan2(wr[1] - el[1], wr[0] - el[0]))
+        hand(d, wr, ang, s, ch["skin"], ow=max(3, int(6 * s)),
+             fist=p["fist_l"] if side == "l" else p["fist_r"])
         LAST["wr_" + side] = wr
 
     # ---------------- পোশাক (টরসো)
@@ -176,16 +213,21 @@ def draw(im, ch, **kw):
 
     # ---------------- মাথা
     hx = x + p["turn"] * 24 * s
+    if ch["style"] == "long":
+        poly_shaded(d, [(hx - hr * 1.02, head_y - hr * 0.30), (hx - hr * 0.92, head_y + hr * 1.55),
+                        (hx - hr * 0.66, head_y + hr * 2.15), (hx + hr * 0.66, head_y + hr * 2.15),
+                        (hx + hr * 0.92, head_y + hr * 1.55), (hx + hr * 1.02, head_y - hr * 0.30)],
+                   ch["hair"], ow=max(5, int(8 * s)), shift=(9 * s, 11 * s))
     ellipse_shaded(d, [hx - hr, head_y - hr, hx + hr, head_y + hr], ch["skin"],
                    ow=max(5, int(9 * s)), shift=(9 * s, 11 * s))
     # চুল (ফ্ল্যাট ক্যাপ + এক শ্যাডো)
     if ch["style"] == "long":
-        hair_pts = [(hx - hr * 1.06, head_y + hr * 0.10), (hx - hr * 1.0, head_y - hr * 0.55),
-                    (hx - hr * 0.55, head_y - hr * 1.10), (hx, head_y - hr * 1.17),
-                    (hx + hr * 0.55, head_y - hr * 1.10), (hx + hr * 1.0, head_y - hr * 0.55),
-                    (hx + hr * 1.06, head_y + hr * 0.10), (hx + hr * 0.92, head_y + hr * 1.70),
-                    (hx + hr * 0.55, head_y + hr * 1.32), (hx - hr * 0.55, head_y + hr * 1.32),
-                    (hx - hr * 0.92, head_y + hr * 1.70)]
+        hair_pts = [(hx - hr * 1.05, head_y - hr * 0.06), (hx - hr * 1.0, head_y - hr * 0.62),
+                    (hx - hr * 0.62, head_y - hr * 1.06), (hx, head_y - hr * 1.15),
+                    (hx + hr * 0.62, head_y - hr * 1.06), (hx + hr * 1.0, head_y - hr * 0.62),
+                    (hx + hr * 1.05, head_y - hr * 0.06), (hx + hr * 0.78, head_y - hr * 0.30),
+                    (hx + hr * 0.30, head_y - hr * 0.46), (hx - hr * 0.34, head_y - hr * 0.44),
+                    (hx - hr * 0.80, head_y - hr * 0.26)]
     else:
         hair_pts = [(hx - hr * 1.05, head_y - hr * 0.06), (hx - hr * 1.0, head_y - hr * 0.62),
                     (hx - hr * 0.62, head_y - hr * 1.06), (hx, head_y - hr * 1.15),
@@ -226,11 +268,57 @@ def draw(im, ch, **kw):
     ImageDraw.Draw(sh).ellipse([x - 150 * s, g - 16 * s, x + 150 * s, g + 18 * s],
                                fill=(0, 0, 0, 70))
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
+    if abs(p["rot"]) > 0.01:
+        lay = lay.rotate(p["rot"], center=(x, g), resample=Image.BICUBIC)
     im.alpha_composite(lay)
     return im
 
 
 def face(d, hx, hy, hr, s, ch, p):
+    mode = ch.get("face_mode")
+    if mode == "web":                       # জাল-মুখোশ: সাদা লেন্স
+        for i in range(5):
+            yy = hy - hr * 0.7 + i * hr * 0.34
+            d.line([(hx - hr * 0.95, yy), (hx, yy + hr * 0.12), (hx + hr * 0.95, yy)],
+                   fill=(30, 26, 34), width=max(2, int(3 * s)))
+        for i in range(-2, 3):
+            d.line([(hx + i * hr * 0.42, hy - hr * 0.9), (hx + i * hr * 0.30, hy + hr * 0.9)],
+                   fill=(30, 26, 34), width=max(2, int(3 * s)))
+        for sgn in (-1, 1):
+            cx = hx + sgn * hr * 0.36 + p["turn"] * 10 * s
+            ey = hy + hr * 0.02
+            ew = 31 * s
+            eh = 23 * s * max(0.22, min(1.2, p["eyes"]))
+            pts = [(cx - ew, ey + eh * 0.2), (cx - ew * 0.7, ey - eh),
+                   (cx + ew * 0.7, ey - eh * 0.55), (cx + ew, ey + eh * 0.5),
+                   (cx + ew * 0.2, ey + eh * 0.95)]
+            d.polygon(pts, fill=(250, 248, 246), outline=OUT, width=max(3, int(5 * s)))
+        return
+    if mode == "metal":                     # ধাতব মুখোশ: ফসফর-সবুজ চোখ
+        d.polygon([(hx - hr * 1.0, hy - hr * 0.25), (hx - hr * 0.86, hy + hr * 0.55),
+                   (hx - hr * 0.42, hy + hr * 1.02), (hx, hy + hr * 1.12),
+                   (hx + hr * 0.42, hy + hr * 1.02), (hx + hr * 0.86, hy + hr * 0.55),
+                   (hx + hr * 1.0, hy - hr * 0.25), (hx + hr * 0.6, hy + hr * 0.1),
+                   (hx - hr * 0.6, hy + hr * 0.1)],
+                  fill=(146, 152, 158), outline=OUT, width=max(4, int(7 * s)))
+        d.line([(hx, hy - hr * 0.1), (hx, hy + hr * 1.05)], fill=(96, 102, 108),
+               width=max(3, int(5 * s)))
+        eo = max(0.25, min(1.25, p["eyes"]))
+        for sgn in (-1, 1):                 # চোখের ফাটল (eyes-এর সাথে বদলায়)
+            ex0 = hx + sgn * hr * 0.18
+            ex1 = hx + sgn * hr * 0.72
+            th = hr * 0.12 * eo
+            d.polygon([(ex0, hy - th * 0.2), (ex1, hy - th * 1.7),
+                       (ex1, hy + th), (ex0, hy + th * 1.8)],
+                      fill=(18, 16, 20), outline=OUT, width=max(2, int(4 * s)))
+            gl = (140, 255, 170)
+            d.line([(ex0 + sgn * 6 * s, hy + hr * 0.10), (ex1 - sgn * 10 * s, hy - hr * 0.06)],
+                   fill=gl, width=max(3, int(6 * s)))
+        for i in range(4):                  # গ্রিল
+            yy = hy + hr * (0.62 + i * 0.11)
+            d.line([(hx - hr * 0.34, yy), (hx + hr * 0.34, yy)], fill=(96, 102, 108),
+                   width=max(3, int(4 * s)))
+        return
     ey = hy + hr * 0.10
     ex = hr * 0.36
     eyes = max(0.08, min(1.25, p["eyes"]))
