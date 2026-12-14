@@ -340,8 +340,8 @@ def shot_hook(im, t, d):
         if a < 1:
             im = fade(im.convert("RGB"), 1 - a).convert("RGBA")
         return im
-    z = 1.0 + 0.075 * clamp((t - 0.7) / max(0.3, d - 0.7))
-    im = cam(im, z, 540, 1480)
+    z = 1.34 + 0.26 * clamp((t - 0.7) / max(0.3, d - 0.7))
+    im = cam(im, z, 540, 1600)
     if t < 1.55:                                   # ব্যাজের ঝিলিক
         k = clamp((t - 1.05) / 0.5)
         if 0 < k < 1:

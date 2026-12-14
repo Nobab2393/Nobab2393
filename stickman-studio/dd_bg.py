@@ -75,18 +75,23 @@ def bg_void():
     ImageDraw.Draw(pool).ellipse([cx - 420, cy - 150, cx + 420, cy + 190], fill=(60, 56, 58))
     im = Image.blend(im, Image.blend(im, pool.filter(ImageFilter.GaussianBlur(70)), 0.85), 1.0)
     d = ImageDraw.Draw(im)
-    se(d, [cx - 240, cy - 120, cx + 240, cy + 120], (132, 136, 144), ow=9, sh=(18, 12))
-    se(d, [cx - 176, cy - 84, cx + 176, cy + 84], (82, 88, 100), ow=7, sh=(10, 8))
+    se(d, [cx - 240, cy - 120, cx + 240, cy + 120], (186, 190, 200), ow=9, sh=(18, 12))
+    se(d, [cx - 176, cy - 84, cx + 176, cy + 84], (118, 124, 140), ow=7, sh=(10, 8))
     # ভেতরের তারা (ব্র্যান্ড নয়, সাধারণ তারা)
     star = []
     for i in range(10):
         ang = -math.pi / 2 + i * math.pi / 5
         r = 92 if i % 2 == 0 else 38
         star.append((cx + math.cos(ang) * r, cy + math.sin(ang) * r * 0.98))
-    sp(d, star, (196, 200, 210), ow=6, sh=(6, 6))
+    sp(d, star, (238, 240, 248), ow=6, sh=(6, 6))
     # ফাটল
     line(d, [(cx - 210, cy - 34), (cx - 84, cy + 8), (cx - 14, cy - 42), (cx + 96, cy + 16)], (18, 16, 22), 8)
     line(d, [(cx + 20, cy + 60), (cx + 96, cy + 44), (cx + 168, cy + 76)], (18, 16, 22), 6)
+    # ব্যাজের নিচে আলোর পুল (একটাই হার্ড পুল + নরম আভা)
+    pool = Image.new("RGB", (W, H), (0, 0, 0))
+    ImageDraw.Draw(pool).ellipse([cx - 330, cy - 60, cx + 330, cy + 170], fill=(120, 116, 108))
+    im = Image.blend(im, pool.filter(ImageFilter.GaussianBlur(56)), 0.55)
+    d = ImageDraw.Draw(im)
     # ছোট টুকরা
     for (ox, oy, s2) in ((210, 60, 16), (-190, 90, 12), (150, -80, 9)):
         sp(d, [(cx + ox, cy + oy), (cx + ox + s2 * 2, cy + oy + s2), (cx + ox + s2, cy + oy + s2 * 2)],
