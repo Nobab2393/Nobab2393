@@ -326,6 +326,83 @@ def push(im, t, d, z1=1.06, cx=540, cy=1000):
     return cam(im, z, cx, cy)
 
 
+
+# ------------------------------------------------------------------ অ্যাটমস্ফিয়ার
+_VIG = [None]
+
+
+def vignette(im, k=0.62):
+    if _VIG[0] is None:
+        m = Image.new("L", im.size, 0)
+        ImageDraw.Draw(m).ellipse([-im.size[0] * 0.26, -im.size[1] * 0.16,
+                                   im.size[0] * 1.26, im.size[1] * 1.16], fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(140))
+        _VIG[0] = m.point(lambda v: int((255 - v) * k))
+    black = Image.new("RGB", im.size, (4, 3, 6))
+    return Image.composite(black, im, _VIG[0])
+
+
+_DUST = {}
+
+
+def dust(im, t, n=46, seed=3, region=(0, 0, 1080, 1920), col=(255, 242, 214), alpha=90):
+    rng = np.random.default_rng(seed)
+    if seed not in _DUST:
+        _DUST[seed] = [(float(rng.uniform(region[0], region[2])),
+                        float(rng.uniform(region[1], region[3])),
+                        float(rng.uniform(4, 26)), float(rng.uniform(0, 6.28)),
+                        float(rng.uniform(2.0, 5.2)), float(rng.uniform(0.5, 1.0)))
+                       for _ in range(n)]
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    h = region[3] - region[1]
+    for (bx, by, sp, ph, sz, br) in _DUST[seed]:
+        x = bx + math.sin(t * 0.42 + ph) * 26
+        y = region[1] + ((by - region[1] - t * sp) % h)
+        a = int(alpha * br * (0.45 + 0.55 * math.sin(t * 1.15 + ph) ** 2))
+        d.ellipse([x - sz, y - sz, x + sz, y + sz], fill=col + (max(0, a),))
+    im.alpha_composite(layer.filter(ImageFilter.GaussianBlur(1.1)))
+    return im
+
+
+def ripples(im, t, y0=690, y1=1150, n=16):
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i in range(n):
+        y = y0 + (y1 - y0) * (i + 0.5) / n
+        span = 150 + (i * 61) % 210
+        x = ((t * (24 + i % 5 * 6) + i * 71) % (1140 + span)) - span
+        a = 40 + 26 * (i % 3)
+        d.line([(x, y), (x + span, y)], fill=(206, 232, 226, a), width=4)
+        d.line([(x + span * 0.25, y + 5), (x + span * 0.7, y + 5)],
+               fill=(232, 246, 240, a // 2), width=3)
+    im.alpha_composite(layer)
+    return im
+
+
+def scan(im, t, box=(150, 330, 930, 870)):
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    x0, y0, x1, y1 = box
+    yy = y0 + (t * 150) % (y1 - y0)
+    d.rectangle([x0, yy - 26, x1, yy], fill=(120, 240, 250, 26))
+    d.line([(x0, yy), (x1, yy)], fill=(150, 250, 255, 55), width=3)
+    if math.sin(t * 3.4) > 0:
+        d.rectangle([x1 - 60, y0 + 34, x1 - 30, y0 + 82], fill=(150, 250, 255, 180))
+    im.alpha_composite(layer)
+    return im
+
+
+def clouds(im, t):
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i, (y, w, hh, sp, a) in enumerate(((300, 620, 150, 9.0, 26), (170, 460, 110, 13.0, 20))):
+        x = ((t * sp + i * 520) % (1080 + w)) - w
+        d.ellipse([x, y, x + w, y + hh], fill=(255, 255, 255, a))
+    im.alpha_composite(layer.filter(ImageFilter.GaussianBlur(26)))
+    return im
+
+
 # ------------------------------------------------------------------ শট ১: HOOK
 def shot_hook(im, t, d):
     im = plate(dd_bg.bg_void)
@@ -342,6 +419,7 @@ def shot_hook(im, t, d):
         return im
     z = 1.34 + 0.26 * clamp((t - 0.7) / max(0.3, d - 0.7))
     im = cam(im, z, 540, 1600)
+    dust(im, t, n=38, seed=1, region=(120, 900, 960, 1820), alpha=70)
     if t < 1.55:                                   # ব্যাজের ঝিলিক
         k = clamp((t - 1.05) / 0.5)
         if 0 < k < 1:
@@ -366,6 +444,7 @@ def shot_street(im, t, d):
              sway=6 * math.sin(t * 1.6), tilt=0.10,
              eyes=1.15 * (1 - 0.9 * blink(t, 7, 2.2)), brow=-0.45,
              arm_l=(6, 10), arm_r=(24, -14), step=0.35 * step_ph)
+    clouds(im, t)
     # টনি: হাঁটা → থামা → বুকে হাত
     walking = t < 1.7
     st = 0.55 * step_ph * (1 - clamp((t - 1.5) / 0.5)) if walking else 0.0
@@ -376,6 +455,7 @@ def shot_street(im, t, d):
              eyes=0.92 - 0.25 * head_up + 0.0, brow=-0.15, head_drop=-3,
              arm_l=(6 + 4 * hold, 8), arm_r=tuple(L2(t, 2.1, 2.6, (8, 6), (134, -26))),
              step=st, turn=-0.25 * head_up, breath=0.5 + 0.5 * math.sin(t * 2.1))
+    dust(im, t, n=22, seed=2, region=(60, 620, 1020, 1400), alpha=44)
     return push(im, t, d, 1.045, 540, 1080)
 
 
@@ -412,12 +492,14 @@ def shot_room(im, t, d):
         im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(22)))
         d2 = ImageDraw.Draw(im)
         B.draw(im, (790, 706), "?", 92, (255, 255, 255), weight=800, anchor="ma")
+    dust(im, t, n=30, seed=4, region=(140, 300, 620, 1350), alpha=54)
     return push(im, t, d, 1.05, 540, 950)
 
 
 # ------------------------------------------------------------------ শট ৪: GHAT
 def shot_ghat(im, t, d):
     im = plate(dd_bg.bg_ghat)
+    ripples(im, t)
     d2 = ImageDraw.Draw(im)
     # স্মৃতির হিরো (স্বচ্ছ সাদা ফিগার) নৌকায়
     gm, gs = mouth_at("h1", t)
@@ -446,12 +528,14 @@ def shot_ghat(im, t, d):
              arm_l=(26, 52), arm_r=(-18, 62))
     wl = cel.LAST.get("wr_l", (600, 1200))
     notebook(im, (wl[0] - 14, wl[1] + 20), s=0.62, rot=-12, open_=page)
+    dust(im, t, n=26, seed=6, region=(80, 520, 1000, 1500), alpha=40)
     return push(im, t, d, 1.075, 520, 1020)
 
 
 # ------------------------------------------------------------------ শট ৫: LAB
 def shot_lab(im, t, d):
     im = plate(dd_bg.bg_lab)
+    scan(im, t)
     m, shp = mouth_at("n6", t)
     m7, shp7 = mouth_at("n7", t)
     if m7 > m:
@@ -463,6 +547,7 @@ def shot_lab(im, t, d):
              eyes=1.0 - 0.1 * point, brow=0.15 + 0.35 * point,
              mouth=m, mshape=shp, breath=0.5 + 0.5 * math.sin(t * 1.9),
              arm_l=(12, 16), arm_r=tuple(L2(t, 0.8, 1.5, (10, 8), (146, -18))))
+    dust(im, t, n=24, seed=8, region=(60, 500, 1020, 1500), alpha=34, col=(180, 240, 255))
     return push(im, t, d, 1.06, 520, 940)
 
 
@@ -504,7 +589,8 @@ def shot_doors(im, t, d):
         halo = Image.new("RGBA", im.size, (0, 0, 0, 0))
         ImageDraw.Draw(halo).ellipse([120, 260, 960, 1600], fill=(240, 220, 180, int(46 * open_)))
         im.alpha_composite(halo.filter(ImageFilter.GaussianBlur(90)))
-    z = 1.0 + 0.10 * open_
+    dust(im, t, n=34, seed=9, region=(120, 400, 960, 1600), alpha=80, col=(255, 246, 220))
+    z = 1.0 + 0.11 * open_
     return cam(im, z, 540, 1080)
 
 
@@ -528,15 +614,35 @@ def frame(t):
     tl = t - p["v0"]
     im = SHOT_FN[p["key"]](None, tl, p["vd"])
     a = 0.0
-    if tl < 0.16 and p["key"] not in ("hook", "end"):
-        a = 1 - tl / 0.16
+    if tl < 0.12 and p["key"] not in ("hook", "end"):
+        a = 1 - tl / 0.12
     if p["key"] == "end" and t > DUR - 0.4:
         a = clamp((t - (DUR - 0.4)) / 0.4) * 0.55
     im = fade(im.convert("RGB"), a)
-    return im
+    # দরজা খোলার মুহূর্তে ৩ ফ্রেমের সাদা ঝলক
+    if p["key"] == "doors" and 0.04 < tl < 0.04 + 3 / FPS:
+        k = 1 - (tl - 0.04) / (3 / FPS)
+        im = Image.blend(im, Image.new("RGB", im.size, (255, 248, 226)), 0.45 * k)
+    return vignette(im)
 
 
 # ------------------------------------------------------------------ অডিও
+
+def reverb(a, sr=SR, wet=0.16, decay=0.55):
+    """হালকা ঘর-রিভার্ব (FFT কনভোলিউশন, কৃত্রিম IR)।"""
+    rng = np.random.default_rng(9)
+    n_ir = int(decay * sr)
+    ir = (rng.standard_normal(n_ir).astype(np.float32)
+          * np.exp(-np.arange(n_ir) / (0.20 * sr)))
+    ir[:int(0.012 * sr)] = 0.0
+    ir /= (np.abs(ir).sum() or 1.0)
+    N = 1 << (len(a) + n_ir - 1).bit_length()
+    rev = np.fft.irfft(np.fft.rfft(a, N) * np.fft.rfft(ir, N), N)[:len(a)].astype(np.float32)
+    pk = float(np.abs(rev).max()) or 1.0
+    rev = rev / pk * (float(np.abs(a).max()) or 1.0)
+    return a + rev * wet
+
+
 def build_audio():
     n = int(DUR * SR)
     vo = np.zeros(n, dtype=np.float32)
@@ -548,6 +654,7 @@ def build_audio():
             m = min(len(a), n - i)
             if m > 0:
                 vo[i:i + m] += a[:m] * 0.95
+    vo = reverb(vo)                                # ভয়েসে হালকা রুম
     t = np.arange(n) / SR
 
     # ---- BGM: নিচু ড্রোন + ধীর নোট (কণ্ঠের নিচে)
@@ -629,7 +736,18 @@ def build_audio():
         boom = (np.sin(2 * np.pi * 52 * xx) * np.exp(-xx * 2.6) * 0.55).astype(np.float32)
         put(boom, at, 1.0)
 
-    mix = vo * 1.0 + music * 0.55 + sfx * 0.55
+    # ---- রাইজার + সাব-ড্রপ (দরজা খোলার মুহূর্তে)
+    door_v0 = [p["v0"] for p in TIMELINE if p["key"] == "doors"][0]
+    ln = int(1.55 * SR)
+    xx = np.arange(ln) / SR
+    riser = (noise(ln) * (xx / 1.55) ** 2.4 * 0.30).astype(np.float32)
+    put(riser, door_v0 - 1.45, 0.9)
+    ln = int(2.2 * SR)
+    xx = np.arange(ln) / SR
+    drop = (np.sin(2 * np.pi * (74 * np.exp(-xx * 1.1)) * xx) * np.exp(-xx * 1.6) * 0.6)
+    put(drop.astype(np.float32), door_v0, 1.0)
+
+    mix = vo * 1.0 + music * 0.5 + sfx * 0.62
     # নরম কম্প্রেশন
     mix = np.tanh(mix * 1.15) * 0.92
     peak = float(np.abs(mix).max()) or 1.0
