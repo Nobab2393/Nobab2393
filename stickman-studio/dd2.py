@@ -71,36 +71,45 @@ def bg_mist():
 
 
 def bg_alley():
-    """পুরান ঢাকার সরু গলি: ইটের দেয়াল, তার, রক্ত, ধ্বংস।"""
+    """পুরান ঢাকার সরু গলি: ইটের দেয়াল ওপরে, নিচে ভাঙা মেঝে, রক্ত।"""
     im = Image.new("RGB", (W, H), (34, 26, 24))
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, W, 1400], fill=(46, 34, 30))
-    # ইটের বন্ধন
-    for ry in range(0, 1400, 56):
+    WALL = 880
+    d.rectangle([0, 0, W, WALL], fill=(48, 35, 31))
+    for ry in range(-56, WALL, 56):                      # ইটের বন্ধন
         for rx in range(-40, W, 118):
             off = 58 if (ry // 56) % 2 else 0
             d.rectangle([rx + off, ry, rx + off + 108, ry + 48],
-                        fill=(58, 42, 36), outline=(30, 22, 20), width=4)
-    # দেয়ালে ফাটল ও আগুনের আভা
-    d.line([(820, 200), (760, 620), (800, 900), (720, 1380)], fill=(22, 16, 14), width=9)
+                        fill=(60, 43, 37), outline=(30, 22, 20), width=4)
+    d.line([(830, 60), (770, 420), (800, 640), (735, 880)], fill=(22, 16, 14), width=9)
     fire = Image.new("RGB", (W, H), (0, 0, 0))
-    ImageDraw.Draw(fire).ellipse([-140, 700, 420, 1340], fill=(190, 92, 34))
-    im = Image.blend(im, fire.filter(ImageFilter.GaussianBlur(110)), 0.5)
+    ImageDraw.Draw(fire).ellipse([-220, 380, 430, 1000], fill=(198, 96, 36))
+    im = Image.blend(im, fire.filter(ImageFilter.GaussianBlur(120)), 0.5)
     d = ImageDraw.Draw(im)
-    # বিদ্যুতের তার
-    for i in range(4):
-        pts = [(0, 180 + i * 90)] + [(x, 180 + i * 90 + 70 * math.sin(x / 220 + i))
+    for i in range(4):                                    # তার
+        pts = [(0, 120 + i * 80)] + [(x, 120 + i * 80 + 66 * math.sin(x / 230 + i))
                                      for x in range(0, W + 1, 120)]
         d.line(pts, fill=(16, 14, 14), width=5)
-    # মেঝে + রক্তের পুকুর
-    d.rectangle([0, 1400, W, H], fill=(40, 34, 32), outline=INK, width=8)
+    # মেঝে
+    d.rectangle([0, WALL, W, H], fill=(42, 36, 34), outline=INK, width=8)
+    for i in range(7):
+        d.line([(0, WALL + 20 + i * 150), (W, WALL + 20 + i * 150)], fill=(48, 42, 39), width=4)
+    # রক্তের পুকুর
     se = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(se).ellipse([300, 1560, 780, 1670], fill=(120, 26, 28, 220))
-    im = Image.alpha_composite(im.convert("RGBA"), se.filter(ImageFilter.GaussianBlur(3))).convert("RGB")
+    ImageDraw.Draw(se).ellipse([190, 1290, 830, 1480], fill=(124, 28, 30, 225))
+    im = Image.alpha_composite(im.convert("RGBA"), se.filter(ImageFilter.GaussianBlur(4))).convert("RGB")
     d = ImageDraw.Draw(im)
-    for (px, py, s2) in ((120, 1500, 70), (930, 1600, 54), (400, 1760, 40)):
+    rng2 = np.random.default_rng(13)
+    for _ in range(20):                                   # ইটের টুকরো
+        px, py = rng2.uniform(0, W), rng2.uniform(WALL + 20, 1900)
+        w2 = rng2.uniform(26, 96)
+        d.polygon([(px, py), (px + w2, py + w2 * 0.42), (px + w2 * 0.35, py + w2 * 0.8)],
+                  fill=(60, 48, 44), outline=(26, 20, 18), width=5)
+    d.ellipse([770, 1660, 950, 1840], outline=(30, 26, 24), width=18)   # ভাঙা চাকা
+    d.ellipse([810, 1700, 910, 1800], outline=(42, 36, 32), width=8)
+    for (px, py, s2) in ((120, 1560, 70), (930, 1500, 54), (400, 1800, 44)):
         d.polygon([(px, py), (px + s2, py + s2 * 0.5), (px + s2 * 0.4, py + s2)],
-                  fill=(52, 46, 42), outline=INK, width=5)
+                  fill=(54, 48, 44), outline=INK, width=5)
     return im
 
 
