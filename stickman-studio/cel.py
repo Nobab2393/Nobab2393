@@ -99,12 +99,25 @@ def pose(**kw):
     p = dict(x=540, ground=1500, scale=1.0, breath=0.0, sway=0.0, tilt=0.0, turn=0.0,
              eyes=1.0, brow=0.0, mouth=0.0, mshape="closed", lean=0.0,
              arm_l=(10, 8), arm_r=(-10, 8), step=0.0, head_drop=0.0, jaw=0.0, head=1.0,
-             fist_l=0.0, fist_r=0.0, ankle_l=0.0, ankle_r=0.0, rot=0.0)
+             fist_l=0.0, fist_r=0.0, ankle_l=0.0, ankle_r=0.0, rot=0.0,
+             crouch=0.0, sweat=0.0, sweat_ph=0.0)
     p.update(kw)
     return p
 
 
 LAST = {}
+
+
+def _ik(hip, tgt, l1, l2, sign=1.0):
+    """দুই-হাড়ের IK: নিতম্ব ও গোড়ালি থেকে হাঁটুর অবস্থান।"""
+    dx, dy = tgt[0] - hip[0], tgt[1] - hip[1]
+    dist = math.hypot(dx, dy)
+    dist = max(abs(l1 - l2) + 1e-3, min(l1 + l2 - 1e-3, dist))
+    a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+    h = math.sqrt(max(0.0, l1 * l1 - a * a))
+    ux, uy = dx / (dist or 1), dy / (dist or 1)
+    mx, my = hip[0] + ux * a, hip[1] + uy * a
+    return (mx - uy * h * sign, my + ux * h * sign)
 
 
 def draw(im, ch, **kw):
@@ -121,6 +134,10 @@ def draw(im, ch, **kw):
     br = p["breath"] * 7 * s                       # শ্বাসে কাঁধ ওঠে
     sh_y -= br
     hip_y = sh_y + torso_h
+    drop = p["crouch"] * 150 * s              # কুঁকড়ে বসা
+    if drop:
+        sh_y += drop
+        hip_y += drop
     head_y = sh_y - neck - hr + p["head_drop"] * s
 
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -136,11 +153,14 @@ def draw(im, ch, **kw):
         poly_shaded(d, cape_pts, cc, ow=max(5, int(8 * s)), shift=(10 * s, 12 * s))
 
     # ---------------- পা
-    for sgn, ang, knee in ((-1, p["arm_l"][0] * 0 + 6 + p["step"] * 12, 4),
-                           (1, -6 - p["step"] * 12, -4)):
+    for sgn, ang, knee in ((-1, 6 + p["step"] * 12, 4), (1, -6 - p["step"] * 12, -4)):
         hx = x + sgn * hip_w * 0.32
-        kn = (hx + math.sin(math.radians(ang)) * 118 * s, hip_y + math.cos(math.radians(ang)) * 118 * s)
-        an = (kn[0] + math.sin(math.radians(knee)) * 112 * s, kn[1] + math.cos(math.radians(knee)) * 112 * s)
+        if p["crouch"] > 0.02:
+            an = (hx + sgn * (34 + 46 * p["crouch"]) * s, g - 6 * s)
+            kn = _ik((hx, hip_y), an, 118 * s, 112 * s, sign=sgn * -1.0)
+        else:
+            kn = (hx + math.sin(math.radians(ang)) * 118 * s, hip_y + math.cos(math.radians(ang)) * 118 * s)
+            an = (kn[0] + math.sin(math.radians(knee)) * 112 * s, kn[1] + math.cos(math.radians(knee)) * 112 * s)
         capsule(d, (hx, hip_y), kn, 56 * s, ch["pant"], ow=max(4, int(7 * s)), shadow=False)
         capsule(d, kn, an, 46 * s, ch["pant"], ow=max(4, int(7 * s)), shift=(3 * s, 5 * s))
         sx = 26 * s
@@ -213,6 +233,12 @@ def draw(im, ch, **kw):
 
     # ---------------- মাথা
     hx = x + p["turn"] * 24 * s
+    if ch.get("hood"):
+        poly_shaded(d, [(hx - hr * 1.06, head_y + hr * 1.05), (hx - hr * 1.22, head_y - hr * 0.10),
+                        (hx - hr * 0.96, head_y - hr * 0.95), (hx - hr * 0.34, head_y - hr * 1.26),
+                        (hx + hr * 0.34, head_y - hr * 1.26), (hx + hr * 0.96, head_y - hr * 0.95),
+                        (hx + hr * 1.22, head_y - hr * 0.10), (hx + hr * 1.06, head_y + hr * 1.05)],
+                   ch["hood"], ow=max(5, int(8 * s)), shift=(10 * s, 12 * s))
     if ch["style"] == "long":
         poly_shaded(d, [(hx - hr * 1.02, head_y - hr * 0.30), (hx - hr * 0.92, head_y + hr * 1.55),
                         (hx - hr * 0.66, head_y + hr * 2.15), (hx + hr * 0.66, head_y + hr * 2.15),
@@ -242,7 +268,20 @@ def draw(im, ch, **kw):
                                     fill=ch["hair"] + (255,), outline=OUT, width=max(4, int(7 * s)))
         lay.alpha_composite(bun)
         d = ImageDraw.Draw(lay)
-    poly_shaded(d, hair_pts, ch["hair"], ow=max(5, int(8 * s)), shift=(8 * s, 10 * s))
+    if ch.get("hood"):
+        hair_pts = [(hx - hr * 1.16, head_y - hr * 0.14), (hx - hr * 1.00, head_y - hr * 0.86),
+                    (hx - hr * 0.40, head_y - hr * 1.28), (hx + hr * 0.40, head_y - hr * 1.28),
+                    (hx + hr * 1.00, head_y - hr * 0.86), (hx + hr * 1.16, head_y - hr * 0.14),
+                    (hx + hr * 0.80, head_y - hr * 0.26), (hx + hr * 0.46, head_y - hr * 0.74),
+                    (hx + hr * 0.12, head_y - hr * 0.50), (hx - hr * 0.12, head_y - hr * 0.50),
+                    (hx - hr * 0.46, head_y - hr * 0.74), (hx - hr * 0.80, head_y - hr * 0.26)]
+        poly_shaded(d, hair_pts, ch["hood"], ow=max(5, int(8 * s)), shift=(8 * s, 10 * s))
+        # হুডির ফিতা
+        for sgn2 in (-1, 1):
+            d.line([(x + sgn2 * 16 * s, sh_y + 26 * s), (x + sgn2 * 22 * s, sh_y + 130 * s)],
+                   fill=_darker(ch["shirt"], 0.55), width=max(3, int(5 * s)))
+    else:
+        poly_shaded(d, hair_pts, ch["hair"], ow=max(5, int(8 * s)), shift=(8 * s, 10 * s))
 
     # ---------------- মুখ
     face(d, hx, head_y, hr, s, ch, p)
@@ -268,6 +307,18 @@ def draw(im, ch, **kw):
     ImageDraw.Draw(sh).ellipse([x - 150 * s, g - 16 * s, x + 150 * s, g + 18 * s],
                                fill=(0, 0, 0, 70))
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
+    if p["sweat"] > 0.02:                       # ঘামের ফোঁটা
+        n = int(2 + 3 * p["sweat"])
+        for i in range(n):
+            ph = p["sweat_ph"] + i * 1.7
+            px = hx + math.sin(ph) * hr * 0.86
+            py = head_y - hr * 0.42 + ((ph * 26) % (hr * 1.15))
+            r = (5 + 3 * p["sweat"]) * s
+            d.ellipse([px - r, py - r * 1.25, px + r, py + r * 1.25],
+                      fill=(214, 238, 246), outline=OUT, width=max(2, int(2.6 * s)))
+            d.polygon([(px - r * 0.7, py - r), (px, py - r * 2.1), (px + r * 0.7, py - r)],
+                      fill=(214, 238, 246), outline=OUT, width=max(2, int(2.4 * s)))
+
     if abs(p["rot"]) > 0.01:
         lay = lay.rotate(p["rot"], center=(x, g), resample=Image.BICUBIC)
     im.alpha_composite(lay)
