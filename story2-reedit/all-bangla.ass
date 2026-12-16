@@ -1,0 +1,61 @@
+[Script Info]
+Title: Story 2 — Proofread Bangla overlays
+ScriptType: v4.00+
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Scene,Hind Siliguri,36,&H00F9FCFF,&H0000FFFF,&H0010141D,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,8,30,30,0,1
+Style: Card,Hind Siliguri,48,&H00F9FCFF,&H0000FFFF,&H0010141D,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,30,30,0,1
+Style: Clue,Hind Siliguri,36,&H0062DAFF,&H0000FFFF,&H0010141D,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,10,10,0,1
+Style: Main,Hind Siliguri,46,&H00F9FCFF,&H0000FFFF,&H0010141D,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,2,68,68,69,1
+Style: Title,Hind Siliguri,45,&H00F9FCFF,&H0000FFFF,&H0010141D,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,8,44,44,0,1
+Style: Pill,Hind Siliguri,35,&H00F9FCFF,&H0000FFFF,&H0010141D,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,8,30,30,0,1
+Style: Phone,Hind Siliguri,30,&H0010141D,&H0000FFFF,&H00F8F4E9,&H00F8F4E9,-1,0,0,0,100,100,0,0,1,0,0,7,8,8,8,1
+Style: Badge,Hind Siliguri,33,&H0062DAFF,&H0000FFFF,&H0010141D,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,10,10,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.80,Main,,0,0,0,,{\c&H0062DAFF&}“চট্টগ্রামে পৌঁছালাম।{\c&H00F9FCFF&}\Nখুব ক্লান্ত—ঘুমালাম।”
+Dialogue: 0,0:00:04.80,0:00:07.80,Main,,0,0,0,,রাত সাড়ে {\c&H0062DAFF&}৯টা{\c&H00F9FCFF&}। ঝুম বৃষ্টি।
+Dialogue: 0,0:00:07.80,0:00:13.20,Main,,0,0,0,,{\c&H0062DAFF&}টিএসসি{\c&H00F9FCFF&} থেকে মিরপুরগামী\Nফাঁকা শেষ মেট্রোরেল।
+Dialogue: 0,0:00:13.20,0:00:15.80,Main,,0,0,0,,স্বামীর মেসেজটা পড়েই নাবিলা মুখ তুলল—
+Dialogue: 0,0:00:15.80,0:00:17.40,Main,,0,0,0,,আর {\c&H0062DAFF&}জমে গেল{\c&H00F9FCFF&}!
+Dialogue: 0,0:00:17.40,0:00:19.30,Main,,0,0,0,,পাশের বগিতেই ওর স্বামী {\c&H0062DAFF&}রাফি{\c&H00F9FCFF&}!
+Dialogue: 0,0:00:19.30,0:00:21.40,Main,,0,0,0,,হাত ধরে—{\c&H0062DAFF&}আরেক নারীর{\c&H00F9FCFF&}!
+Dialogue: 0,0:00:21.40,0:00:24.20,Main,,0,0,0,,মিরপুর-১০-এ ওরা {\c&H0062DAFF&}রিকশায়{\c&H00F9FCFF&} উঠল।
+Dialogue: 0,0:00:24.20,0:00:29.40,Main,,0,0,0,,নাবিলাও পিছু নিল, {\c&H0062DAFF&}লোডশেডিংয়ে{\c&H00F9FCFF&}\Nডোবা অন্ধকার গলিতে।
+Dialogue: 0,0:00:30.10,0:00:32.30,Main,,0,0,0,,নামার পর মেয়েটা {\c&H0062DAFF&}ছাতা সরাতেই{\c&H00F9FCFF&}—
+Dialogue: 0,0:00:32.30,0:00:34.20,Main,,0,0,0,,নাবিলার নিশ্বাস {\c&H0062DAFF&}আটকে গেল{\c&H00F9FCFF&}!
+Dialogue: 0,0:00:34.20,0:00:36.60,Main,,0,0,0,,ওটা ওরই সেরা বান্ধবী {\c&H0062DAFF&}তিশা{\c&H00F9FCFF&}!
+Dialogue: 0,0:00:36.60,0:00:38.30,Main,,0,0,0,,নাবিলা কাঁপা হাতে লিখল—\N“{\c&H0062DAFF&}কোথায় তুমি{\c&H00F9FCFF&}?”
+Dialogue: 0,0:00:38.30,0:00:40.10,Main,,0,0,0,,তিশার হাত ধরেই {\c&H0062DAFF&}রাফির রিপ্লাই{\c&H00F9FCFF&}—
+Dialogue: 0,0:00:40.10,0:00:43.60,Main,,0,0,0,,“{\c&H0062DAFF&}চট্টগ্রামে{\c&H00F9FCFF&}! সন্দেহ করো কেন?”
+Dialogue: 0,0:00:43.60,0:00:47.70,Main,,0,0,0,,নাবিলার বাবা-মা নেই, আয় নেই—\Nপেটে {\c&H0062DAFF&}সাত মাসের বাচ্চা{\c&H00F9FCFF&}।
+Dialogue: 0,0:00:47.70,0:00:50.00,Main,,0,0,0,,তুমি হলে {\c&H0062DAFF&}কী করতে{\c&H00F9FCFF&}?
+Dialogue: 0,0:00:50.00,0:00:54.40,Main,,0,0,0,,{\c&H0062DAFF&}A—{\c&H00F9FCFF&}ঘর ছাড়ো; আত্মসম্মান বাঁচাও,\Nএই অবস্থায় রাস্তায় নামো।
+Dialogue: 0,0:00:54.40,0:01:00.60,Main,,0,0,0,,নাকি {\c&H0062DAFF&}B—{\c&H00F9FCFF&}চুপ থাকো; প্রতারকের ঘরে\Nবেঁচে থেকেই মরো?
+Dialogue: 0,0:01:00.60,0:01:04.75,Main,,0,0,0,,{\c&H0062DAFF&}কমেন্টে লেখো{\c&H00F9FCFF&}! কারণ ওর ফোনে\Nএখনো ভেসে আছে—
+
+; Corrected title and the two short in-scene labels.
+Dialogue: 1,0:00:00.00,0:00:04.80,Title,,0,0,0,,{\pos(540,207)}স্বামী বলল {\c&H0062DAFF&}“চট্টগ্রামে”{\c&H00F9FCFF&}—\Nকিন্তু {\c&H0062DAFF&}পাশের বগিতে{\c&H00F9FCFF&} ওটা কে?!
+Dialogue: 1,0:01:00.60,0:01:04.75,Title,,0,0,0,,{\pos(540,207)}স্বামী বলল {\c&H0062DAFF&}“চট্টগ্রামে”{\c&H00F9FCFF&}—\Nকিন্তু {\c&H0062DAFF&}পাশের বগিতে{\c&H00F9FCFF&} ওটা কে?!
+Dialogue: 1,0:00:00.00,0:00:13.20,Pill,,0,0,0,,{\pos(540,75)}শেষ মেট্রোরেল · {\c&H0062DAFF&}রাত সাড়ে ৯টা{\c&H00F9FCFF&}
+Dialogue: 1,0:01:00.60,0:01:04.75,Pill,,0,0,0,,{\pos(540,75)}শেষ মেট্রোরেল · {\c&H0062DAFF&}রাত সাড়ে ৯টা{\c&H00F9FCFF&}
+Dialogue: 1,0:00:36.60,0:00:43.60,Pill,,0,0,0,,{\pos(540,75)}একই সময়ে, {\c&H0062DAFF&}দুই ফোনে{\c&H00F9FCFF&}
+Dialogue: 1,0:00:36.60,0:00:43.60,Phone,,0,0,0,,{\pos(99,510)}কোথায় তুমি?
+Dialogue: 1,0:00:36.60,0:00:43.60,Phone,,0,0,0,,{\pos(570,655)}চট্টগ্রামে!\Nসন্দেহ করো কেন?
+Dialogue: 1,0:00:00.00,0:00:13.20,Phone,,0,0,0,,{\pos(810,970)}চট্টগ্রামে\Nপৌঁছালাম।\Nখুব ক্লান্ত—ঘুমালাম।
+Dialogue: 1,0:00:57.00,0:01:04.75,Phone,,0,0,0,,{\pos(810,970)}চট্টগ্রামে\Nপৌঁছালাম।\Nখুব ক্লান্ত—ঘুমালাম।
+
+; Replacement copy for all baked scene labels, clue card, and the truth card.
+Dialogue: 1,0:00:13.20,0:00:21.40,Scene,,0,0,0,,{\pos(540,110)}পাশের বগিতে — অপ্রত্যাশিত মুখ!
+Dialogue: 1,0:00:13.20,0:00:21.40,Clue,,0,0,0,,{\pos(805,1580)}পাশের বগিতেই রাফি!
+Dialogue: 1,0:00:21.40,0:00:34.20,Scene,,0,0,0,,{\pos(540,110)}মিরপুর-১০ · লোডশেডিং
+Dialogue: 1,0:00:34.20,0:00:36.60,Scene,,0,0,0,,{\pos(540,110)}ঝড়ের রাত
+Dialogue: 1,0:00:34.20,0:00:37.00,Clue,,0,0,0,,{\pos(295,310)}ওটা তিশা!
+Dialogue: 1,0:00:43.60,0:00:47.70,Scene,,0,0,0,,{\pos(540,110)}একটি কঠিন সত্য
+Dialogue: 1,0:00:43.60,0:00:47.70,Card,,0,0,0,,{\pos(540,390)}বাবা-মা নেই · আয় নেই\Nসাত মাসের অন্তঃসত্ত্বা নাবিলা
