@@ -191,9 +191,10 @@ def scene_choice(t):
     return im
 
 def scene_loop(t):
-    # Return to the exact opening setup before the dialogue hard-cuts to frame one.
+    # Replay the opening setup, then hard-cut on the final frame to frame one.
+    # The cut happens after the loop narration ends, with no frozen hold.
     if t>=47.8:
-        local=0.0 if t>=49.708 else t-47.8
+        local=t-47.8
         return scene_message(local)
     im=scene_message(t)
     d=ImageDraw.Draw(im);d.rounded_rectangle((65,1510,1015,1630),18,fill=(18,28,43,235));text(im,'কমেন্টে লেখো: A না B?',540,1540,54,(255,236,132,255),True)
@@ -210,6 +211,9 @@ def end_card(im,t):
     return im
 
 def frame(t,alternate=False):
+    # Exact frame-one return: picture and subtitles, with no added black/gap frame.
+    if t >= 49.94 and not alternate:
+        t = 0.0
     if t<3.0:im=scene_message(t)
     elif t<9.65:im=scene_bedroom(t)
     elif t<17.55:im=scene_clues(t)

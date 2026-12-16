@@ -1,0 +1,23 @@
+{
+  "canonical": {
+    "tania": "art/tania-base.png",
+    "meem": "art/meem-base.png"
+  },
+  "fixed_torso_sha256": {
+    "tania": "b9eda7824ab0b92a7a50663e9585df56f3d11ced9b381858a0f56ad5e76dbb7b",
+    "meem": "a209883a4cf3d010807b79f5ec90877140284da25b23bae701af8959846002a3"
+  },
+  "unique_torso_hashes": {
+    "tania": 1,
+    "meem": 1
+  },
+  "same_scene_lit_torso_mae": {
+    "tania": 0.0,
+    "meem": 0.0
+  },
+  "encoded_first_last_mae_rgb": [
+    0.8807908950617284,
+    0.7643171296296296,
+    1.0039973958333333
+  ]
+}

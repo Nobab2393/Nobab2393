@@ -45,3 +45,4 @@ bangla story, bangla shorts, moral story bangla, bangla horror story, tania meem
 - Upload `tania-2am-choice-bangla.srt` as the Bangla subtitle track.
 - Sound: original dark-horror mix with 0.8 seconds of true dead silence before the ringtone; do not normalize that beat away.
 - Phone number is masked as `017XX-XXXXXX`; brand names are used without copied logos.
+- Tania and Meem each use one locked character model in every shot; expression, mouth and arm layers provide the acting without identity swaps.

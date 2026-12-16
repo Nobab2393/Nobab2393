@@ -5,18 +5,17 @@ P=Path(__file__).resolve().parent
 BOLD='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';REG='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 im=Image.new('RGBA',(1800,1450),(237,232,218,255));d=ImageDraw.Draw(im)
 d.rectangle((0,0,1800,135),fill=(23,39,53,255));d.text((60,30),'TANIA — 2 AM CHOICE',font=ImageFont.truetype(BOLD,50),fill='white')
-d.text((62,91),'Polished 2D cel-shaded models • registered bodies, acting poses, expressions and visemes',font=ImageFont.truetype(REG,23),fill='#cad8dd')
+d.text((62,91),'One locked body per character • same face, proportions, hair, outfit and colours in every shot',font=ImageFont.truetype(REG,23),fill='#cad8dd')
 entries=[
-    ('tania','base',180,'TANIA','Teal kurta • low bun'),
-    ('tania','shocked',530,'TANIA — SHOCK','Same model • reaction pose'),
-    ('meem','base',880,'MEEM','Yellow outfit • braid • mehendi'),
-    ('meem','plead',1230,'MEEM — PLEA','Same model • folded-hand plea'),
+    ('tania','base',180,'TANIA — LOCKED MODEL','Teal kurta • low bun • fixed proportions'),
+    ('tania','base',530,'TANIA — SHOCK','Same body • expression and arm layers only'),
+    ('meem','base',880,'MEEM — LOCKED MODEL','Yellow outfit • braid • mehendi'),
+    ('meem','base',1230,'MEEM — PLEA','Same body • expression and arm layers only'),
 ]
 for name,pose,x,label,desc in entries:
-    if name=='meem' and pose=='plead':
-        art=art_rig.assemble(name,pose,'sad',0,0,'plead',0,t=5,test=True)
-    else:
-        art=art_rig.assemble(name,pose,'normal',0,0,'rest',0)
+    expression = 'shocked' if x in (530,) else ('sad' if x == 1230 else 'normal')
+    gesture = 'freeze' if x == 530 else ('plead' if x == 1230 else 'rest')
+    art=art_rig.assemble(name,'base',expression,0,0,gesture,0)
     art=art_rig.premul_resize(art,(round(art.width*580/art.height),580))
     im.alpha_composite(art,(round(x-art.width/2),155))
     d=ImageDraw.Draw(im);d.text((x-155,790),label,font=ImageFont.truetype(BOLD,23),fill=(27,43,54,255));d.text((x-165,830),desc,font=ImageFont.truetype(REG,18),fill=(65,74,78,255))

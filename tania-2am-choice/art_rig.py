@@ -2,10 +2,9 @@
 
 The character artwork is registered to one body model.  Faces are cleaned and
 redrawn from expression parameters, gestures use pivoted cutout limbs, and the
-composite is lit from the actual pixels of the background behind the character.
+composite uses a locked per-location background lighting sample.
 """
 from pathlib import Path
-from functools import lru_cache
 import math
 import cv2
 import numpy as np
@@ -16,25 +15,10 @@ CACHE = {}
 
 # Registered facial landmarks in the 1000px-high canonical body model.
 GEO = {
-    'tania-base':     {'eyes': ((260, 120), (318, 120)), 'mouth': (290, 170), 'ew': 39, 'eh': 22, 'neck': 310},
-    'tania-shocked':  {'eyes': ((259, 120), (321, 120)), 'mouth': (291, 172), 'ew': 39, 'eh': 23, 'neck': 310},
-    'tania-sad':      {'eyes': ((259, 120), (321, 120)), 'mouth': (290, 171), 'ew': 39, 'eh': 21, 'neck': 310},
-    'tania-thinking': {'eyes': ((260, 124), (321, 123)), 'mouth': (291, 171), 'ew': 39, 'eh': 21, 'neck': 310},
-    'tania-dial':     {'eyes': ((263, 128), (325, 129)), 'mouth': (295, 179), 'ew': 39, 'eh': 20, 'neck': 315},
-    'tania-gasp':     {'eyes': ((259, 117), (321, 117)), 'mouth': (291, 171), 'ew': 39, 'eh': 22, 'neck': 310},
-    'meem-base':      {'eyes': ((294, 146), (362, 146)), 'mouth': (330, 199), 'ew': 43, 'eh': 23, 'neck': 350},
-    'meem-plead':     {'eyes': ((292, 146), (366, 146)), 'mouth': (331, 210), 'ew': 43, 'eh': 23, 'neck': 350},
-    'meem-shock':     {'eyes': ((291, 145), (364, 145)), 'mouth': (329, 203), 'ew': 43, 'eh': 24, 'neck': 350},
-    'meem-sad':       {'eyes': ((290, 145), (366, 145)), 'mouth': (328, 201), 'ew': 43, 'eh': 22, 'neck': 350},
+    'tania-base': {'eyes': ((260, 120), (318, 120)), 'mouth': (290, 170), 'ew': 39, 'eh': 22, 'neck': 310},
+    'meem-base':  {'eyes': ((294, 146), (362, 146)), 'mouth': (330, 199), 'ew': 43, 'eh': 23, 'neck': 350},
 }
 
-TANIA_KEYS = [
-    (0.00, 'shocked', True), (3.05, 'base', False), (5.30, 'sad', False),
-    (9.65, 'shocked', True), (17.55, 'dial', True), (21.115, 'thinking', True),
-    (21.92, 'shocked', False), (23.00, 'gasp', False), (25.35, 'gasp', True),
-    (28.00, 'shocked', False), (31.00, 'sad', False), (33.45, 'sad', True),
-    (37.15, 'sad', True), (46.10, 'shocked', True),
-]
 TANIA_EXP = [
     (0.00, 'shocked'), (3.05, 'normal'), (5.30, 'sad'), (9.65, 'shocked'),
     (17.55, 'thinking'), (21.92, 'shocked'), (25.35, 'shocked'),
@@ -43,8 +27,6 @@ TANIA_EXP = [
 MEEM_EXP = [(0.00, 'normal'), (25.35, 'shocked'), (31.00, 'sad'), (37.15, 'sad')]
 MEEM_G_FILM = [(25.35, 'freeze', True), (28.50, 'drop', False), (35.35, 'plead', False), (37.15, 'rest', False)]
 MEEM_G_TEST = [(0.00, 'rest', True), (3.00, 'freeze', False), (4.00, 'plead', False)]
-MEEM_POSE_FILM = [(0.00, 'base', True), (25.35, 'shock', True), (31.00, 'sad', False), (35.35, 'plead', True), (37.15, 'sad', True)]
-MEEM_POSE_TEST = [(0.00, 'base', True), (3.00, 'shock', False), (4.00, 'plead', False)]
 
 PARAMS = {
     'normal':  dict(open=1.00, brow=0.00, sad=0.00, anger=0.00, smile=0.12, mouth=0.00, look=0.0, asym=0.0),
@@ -228,172 +210,113 @@ def _expr_at(name, t, fallback, test=False):
     return {k: a[k] + (b[k] - a[k]) * u for k in a}
 
 
-def _tania_state(t):
-    idx = 0
-    for i, (start, _, _) in enumerate(TANIA_KEYS):
-        if t >= start:
-            idx = i
-    start, pose, cut = TANIA_KEYS[idx]
-    im = _clean_face('tania-' + pose)
-    if idx and not cut:
-        prev = TANIA_KEYS[idx - 1][1]
-        if prev != pose and t - start < .48:
-            u = smooth((t - start) / .48)
-            im = morph('tania-' + prev, 'tania-' + pose, u)
-    return im, pose
-
-
-@lru_cache(maxsize=256)
-def _morph_cached(a, b, step):
-    A, B = _clean_face(a), _clean_face(b)
-    if A.size != B.size:
-        B = B.resize(A.size, Image.Resampling.LANCZOS)
-    aa = np.array(A).astype(np.float32)
-    bb = np.array(B).astype(np.float32)
-    # Optical flow on luminance; warp premultiplied colour to avoid dark fringes.
-    ga = cv2.cvtColor(aa[:, :, :3].astype(np.uint8), cv2.COLOR_RGB2GRAY)
-    gb = cv2.cvtColor(bb[:, :, :3].astype(np.uint8), cv2.COLOR_RGB2GRAY)
-    fab = cv2.calcOpticalFlowFarneback(ga, gb, None, .5, 4, 25, 4, 7, 1.5, 0)
-    fba = cv2.calcOpticalFlowFarneback(gb, ga, None, .5, 4, 25, 4, 7, 1.5, 0)
-    h, w = ga.shape
-    x, y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
-    u = step / 24.0
-    for z in (aa, bb):
-        z[:, :, :3] *= z[:, :, 3:4] / 255.0
-
-    def warp(src, mx, my):
-        return cv2.remap(src, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT,
-                         borderValue=(0, 0, 0, 0))
-
-    aw = warp(aa, x - u * fab[:, :, 0], y - u * fab[:, :, 1])
-    bw = warp(bb, x + (1 - u) * fba[:, :, 0], y + (1 - u) * fba[:, :, 1])
-    out = np.clip((1 - u) * aw + u * bw, 0, 255)
-    alpha = out[:, :, 3:4]
-    out[:, :, :3] = out[:, :, :3] * 255.0 / np.maximum(alpha, 1)
-    return Image.fromarray(out.astype(np.uint8), 'RGBA')
-
-
-def morph(a, b, u):
-    if u <= .001:
-        return _clean_face(a)
-    if u >= .999:
-        return _clean_face(b)
-    return _morph_cached(a, b, max(1, min(23, round(u * 24))))
-
-
-def _limb_masks(w, h, side):
-    mask_u = np.zeros((h, w), np.uint8)
-    mask_f = np.zeros((h, w), np.uint8)
-    if side == 'l':
-        up = [[75, 305], [218, 300], [232, 405], [202, 552], [102, 565], [70, 445]]
-        fo = [[102, 500], [207, 500], [182, 690], [139, 760], [71, 742], [61, 638]]
+def _arm_mask(name, w, h, side):
+    """One connected cutout arm, authored from the locked base artwork."""
+    mask = np.zeros((h, w), np.uint8)
+    if name == 'tania':
+        pts = [[120, 318], [205, 310], [213, 420], [198, 548], [183, 652],
+               [139, 681], [112, 590], [126, 430]]
     else:
-        up = [[w - 75, 305], [w - 218, 300], [w - 232, 405], [w - 202, 552], [w - 102, 565], [w - 70, 445]]
-        fo = [[w - 102, 500], [w - 207, 500], [w - 182, 690], [w - 139, 760], [w - 71, 742], [w - 61, 638]]
-    cv2.fillPoly(mask_u, [np.array(up, np.int32)], 255)
-    cv2.fillPoly(mask_f, [np.array(fo, np.int32)], 255)
-    return mask_u, mask_f
+        pts = [[69, 310], [222, 306], [231, 423], [207, 557], [178, 650],
+               [111, 657], [72, 548], [58, 432]]
+    if side == 'r':
+        pts = [[w - x, y] for x, y in pts]
+    cv2.fillPoly(mask, [np.array(pts, np.int32)], 255)
+    return mask
 
 
 def _arm_layers(name):
-    keyname = name + '-limbs-v2'
+    """The same torso, hair, face, outfit and colours are reused in every pose."""
+    keyname = name + '-locked-limbs-v2'
     if keyname in CACHE:
         return CACHE[keyname]
-    base = _clean_face(name + '-base') if name == 'meem' else _clean_face(name)
-    if name == 'tania':
-        # Tania's authored gesture poses are used instead of deforming her torso.
-        return base
+    base = _clean_face(name + '-base')
     w, h = base.size
     arr = np.array(base)
     torso = arr.copy()
     combined = np.zeros((h, w), np.uint8)
     limbs = {}
     for side in ('l', 'r'):
-        mu, mf = _limb_masks(w, h, side)
-        combined = np.maximum(combined, np.maximum(mu, mf))
-        for part, mask in (('u', mu), ('f', mf)):
-            z = arr.copy()
-            z[:, :, 3] = np.where(mask > 0, z[:, :, 3], 0)
-            limbs[side + part] = Image.fromarray(z, 'RGBA')
+        mask = _arm_mask(name, w, h, side)
+        combined = np.maximum(combined, mask)
+        z = arr.copy()
+        z[:, :, 3] = np.where(mask > 0, z[:, :, 3], 0)
+        limbs[side] = Image.fromarray(z, 'RGBA')
     torso[combined > 0, 3] = 0
     limbs['torso'] = Image.fromarray(torso, 'RGBA')
+    # Small shoulder caps hide the pivot seam without changing the body model.
+    yy, xx = np.mgrid[:h, :w]
+    caps = np.zeros((h, w), np.uint8)
+    for cx, cy, radius in ((180, 352, 52), (w - 180, 352, 52)) if name == 'tania' else ((169, 352, 57), (w - 169, 352, 57)):
+        caps[((xx - cx) / radius) ** 2 + ((yy - cy) / (radius * 1.15)) ** 2 <= 1] = 255
+    cap = arr.copy()
+    cap[:, :, 3] = np.where(caps > 0, cap[:, :, 3], 0)
+    limbs['caps'] = Image.fromarray(cap, 'RGBA')
     CACHE[keyname] = limbs
     return limbs
 
 
+TANIA_G_FILM = [
+    (0.00, 'freeze', True), (3.05, 'rest', False), (5.30, 'rest', False),
+    (9.65, 'freeze', True), (17.55, 'dial', True), (21.115, 'thinking', True),
+    (21.92, 'freeze', False), (23.00, 'hand_mouth', False),
+    (25.35, 'hand_mouth', True), (28.00, 'freeze', False),
+    (31.00, 'rest', False), (33.45, 'heart', True), (37.15, 'rest', True),
+    (46.10, 'freeze', True),
+]
+TANIA_G_TEST = [(0.00, 'rest', True), (2.00, 'freeze', False), (3.00, 'hand_mouth', False)]
+
+
 def _gesture_state(name, t, gesture, test=False):
-    if name == 'meem':
+    if t is None:
+        return gesture, gesture, 1
+    if name == 'tania':
+        keys = TANIA_G_TEST if test else TANIA_G_FILM
+    else:
         keys = MEEM_G_TEST if test else MEEM_G_FILM
-        idx = 0
-        for i, (start, _, _) in enumerate(keys):
-            if t >= start:
-                idx = i
-        start, target, cut = keys[idx]
-        prev = keys[idx - 1][1] if idx else target
-        u = 1 if target == prev else smooth((t - start) / .48)
-        return prev, target, u
-    return gesture, gesture, 1
-
-
-ANGLES = {
-    'rest':   ((0, 0), (0, 0)),
-    'drop':   ((0, 0), (0, 0)),
-    'freeze': ((-11, -7), (11, 7)),
-    'shock':  ((-23, -10), (23, 10)),
-    'plead':  ((36, 48), (-36, -48)),
-    'heart':  ((28, 38), (-28, -38)),
-}
-
-
-def _meem_state(t, test=False):
-    keys = MEEM_POSE_TEST if test else MEEM_POSE_FILM
     idx = 0
     for i, (start, _, _) in enumerate(keys):
         if t >= start:
             idx = i
-    start, pose, cut = keys[idx]
-    im = _clean_face('meem-' + pose)
-    if idx and not cut:
-        prev = keys[idx - 1][1]
-        if prev != pose and t - start < .48:
-            im = morph('meem-' + prev, 'meem-' + pose, smooth((t - start) / .48))
-    return im, 'meem-' + pose
+    start, target, cut = keys[idx]
+    prev = keys[idx - 1][1] if idx else target
+    u = 1 if (cut or target == prev) else smooth((t - start) / .48)
+    return prev, target, u
 
 
-def _meem_assemble(t, gesture, test=False):
-    L = _arm_layers('meem')
+ANGLES = {
+    'rest':       (0, 0),
+    'drop':       (0, 0),
+    'freeze':     (-10, 10),
+    'shock':      (-20, 20),
+    'thinking':   (0, -46),
+    'dial':       (0, -46),
+    'hand_mouth': (0, -128),
+    'gasp':       (0, -128),
+    'plead':      (31, -31),
+    'heart':      (28, -28),
+}
+
+
+def _rig_assemble(name, t, gesture, test=False):
+    """Articulate only one-piece cutout arms; the locked body never changes model."""
+    L = _arm_layers(name)
     w, h = L['torso'].size
-    prev, target, u = _gesture_state('meem', t, gesture, test)
+    prev, target, u = _gesture_state(name, t, gesture, test)
     pa, ta = ANGLES.get(prev, ANGLES['rest']), ANGLES.get(target, ANGLES['rest'])
     vals = []
     for side in range(2):
-        for joint in range(2):
-            a, b = pa[side][joint], ta[side][joint]
-            value = a + (b - a) * u
-            if a != b:
-                value += math.sin(math.pi * u) * (1.4 if joint == 0 else 2.0) * (1 if b > a else -1)
-            vals.append(value)
-    (la, lf), (ra, rf) = (vals[0], vals[1]), (vals[2], vals[3])
+        a, b = pa[side], ta[side]
+        value = a + (b - a) * u
+        if a != b:
+            value += math.sin(math.pi * u) * 1.4 * (1 if b > a else -1)
+        vals.append(value)
     out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    pivots = {'l': ((169, 352), (158, 534)), 'r': ((w - 169, 352), (w - 158, 534))}
-    for side, upper, fore in (('l', la, lf), ('r', ra, rf)):
-        sh, el = pivots[side]
-        up = premul_rotate(L[side + 'u'], upper, sh)
-        tu, tf = math.radians(upper), math.radians(fore)
-        Ru = np.array([[math.cos(tu), math.sin(tu)], [-math.sin(tu), math.cos(tu)]])
-        Rf = np.array([[math.cos(tf), math.sin(tf)], [-math.sin(tf), math.cos(tf)]])
-        A = Rf @ Ru
-        elprime = Ru @ (np.array(el) - np.array(sh)) + np.array(sh)
-        trans = elprime - A @ np.array(sh)
-        M = np.hstack([A, trans.reshape(2, 1)]).astype(np.float32)
-        fa = np.array(L[side + 'f']).astype(np.float32)
-        fa[:, :, :3] *= fa[:, :, 3:4] / 255.0
-        wa = cv2.warpAffine(fa, M, (w, h), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
-        wa[:, :, :3] *= 255.0 / np.maximum(wa[:, :, 3:4], 1)
-        fr = Image.fromarray(np.clip(wa, 0, 255).astype(np.uint8), 'RGBA')
-        out.alpha_composite(up)
-        out.alpha_composite(fr)
+    pivots = {'l': (180, 352), 'r': (w - 180, 352)} if name == 'tania' else {'l': (169, 352), 'r': (w - 169, 352)}
+    for side, angle in zip(('l', 'r'), vals):
+        out.alpha_composite(premul_rotate(L[side], angle, pivots[side]))
     out.alpha_composite(L['torso'])
+    out.alpha_composite(L['caps'])
     return out
 
 
@@ -493,24 +416,13 @@ def _draw_face(im, name, pose, p, eyes, viseme, look, talking, t):
 
 
 def assemble(name, pose, expression, eyes, viseme, gesture, head_tilt, t=None, talking=False, test=False, look=0):
-    if name == 'tania':
-        if t is not None:
-            im, actual_pose = _tania_state(t)
-        else:
-            actual_pose = 'tania-' + pose
-            im = _clean_face(actual_pose)
-        p = _expr_at(name, t, expression, test) if t is not None else PARAMS[expression].copy()
-        im = _draw_face(im, name, actual_pose, p, eyes, viseme, look, talking, t or 0)
-        neck = GEO.get(actual_pose, GEO['tania-base'])['neck']
-    else:
-        if t is not None:
-            im, actual_pose = _meem_state(t, test)
-        else:
-            actual_pose = 'meem-base'
-            im = _clean_face(actual_pose)
-        p = _expr_at(name, t, expression, test) if t is not None else PARAMS[expression].copy()
-        im = _draw_face(im, name, actual_pose, p, eyes, viseme, look, talking, t or 0)
-        neck = GEO.get(actual_pose, GEO['meem-base'])['neck']
+    # One locked body model per character. `pose` is intentionally ignored:
+    # generated pose images used to change identity between shots.
+    actual_pose = name + '-base'
+    im = _rig_assemble(name, t, gesture, test)
+    p = _expr_at(name, t, expression, test) if t is not None else PARAMS[expression].copy()
+    im = _draw_face(im, name, actual_pose, p, eyes, viseme, look, talking, t or 0)
+    neck = GEO.get(actual_pose, GEO[name + '-base'])['neck']
     if head_tilt:
         # Small, eased head motion; the torso and planted feet never counter-rotate.
         angle = head_tilt * .22 + .30 * math.sin((t or 0) * .72)
@@ -536,34 +448,32 @@ SCENE = {
 }
 
 
+LIGHT_CACHE = {}
+
+
 def _lighting(im, bbox, scene):
+    # A location's grade is locked for the whole film. Sampling from a moving
+    # character box made the same kurta/sari change colour from frame to frame.
+    if scene in LIGHT_CACHE:
+        return LIGHT_CACHE[scene]
     W, H = im.size
-    x0, y0, x1, y1 = bbox
-    pad = 100
-    cx0, cy0 = max(0, round(x0 - pad)), max(0, round(y0 - pad))
-    cx1, cy1 = min(W, round(x1 + pad)), min(H, round(y1 + pad))
     base = im.convert('RGB')
-    crop = np.array(base.crop((cx0, cy0, cx1, cy1))).astype(np.float32)
+    # Fixed architectural sample; the actor has not been composited yet on the
+    # first call for a location. No character bounds enter this calculation.
+    box = (round(W * .05), round(H * .16), round(W * .95), round(H * .82))
+    crop = np.array(base.crop(box)).astype(np.float32)
+    fallback = SCENE.get(scene, SCENE['bedroom'])
     if not crop.size:
-        return np.array([55, 65, 70.]), np.array([130, 160, 170.]), SCENE.get(scene, SCENE['bedroom'])[2]
-    lum = crop.mean(axis=2)
-    cutoff = np.percentile(lum, 25)
-    lit = crop[lum >= cutoff]
-    amb = np.median(lit, axis=0)
-    hi = crop[lum >= np.percentile(lum, 82)]
-    key = np.mean(hi, axis=0) if len(hi) else np.array([150, 170, 180.])
-    # Compare the actual background on either side of the actor.
-    def strip(a, b):
-        a, b = max(0, round(a)), min(W, round(b))
-        if b <= a:
-            return 0
-        q = np.array(base.crop((a, max(0, round(y0)),
-                                             b, min(H, round(y1))))).astype(np.float32)
-        return float(q.mean()) if q.size else 0
-    left = strip(x0 - pad, x0 + 12)
-    right = strip(x1 - 12, x1 + pad)
-    side = 'right' if right > left + 3 else ('left' if left > right + 3 else SCENE.get(scene, SCENE['bedroom'])[2])
-    return amb, key, side
+        result = (np.array(fallback[0], dtype=float), np.array(fallback[1], dtype=float), fallback[2])
+    else:
+        lum = crop.mean(axis=2)
+        lit = crop[lum >= np.percentile(lum, 25)]
+        amb = np.median(lit, axis=0)
+        hi = crop[lum >= np.percentile(lum, 82)]
+        key = np.mean(hi, axis=0) if len(hi) else np.array(fallback[1], dtype=float)
+        result = (amb, key, fallback[2])
+    LIGHT_CACHE[scene] = result
+    return result
 
 
 def _integrate(art, im, bbox, scene):
@@ -583,7 +493,7 @@ def _integrate(art, im, bbox, scene):
     rgb *= factor
     # Ambient colour enters the fills without washing out the registered design.
     chroma = amb / max(amb_lum, 1)
-    rgb = rgb * .88 + (lum[..., None] * chroma) * .12
+    rgb = rgb * .92 + (lum[..., None] * chroma) * .08
     shadows = mask & (lum < 72)
     rgb[shadows] = rgb[shadows] * .78 + amb * .22
     highlights = mask & (lum > 155)

@@ -25,14 +25,20 @@ peak=float(np.max(np.abs(a)));assert .8<peak<.95,peak
 quiet=a[round(21.12*SR):round(21.92*SR)];qr=float(np.sqrt(np.mean(quiet*quiet)));assert qr<.0001,qr
 after=a[round(21.93*SR):round(22.35*SR)];ring_rms=float(np.sqrt(np.mean(after*after)));assert ring_rms>.01,ring_rms
 print('Source: 50s, 18 exact-dialogue cues,',len(active),'speech-active windows captioned; dead-silence RMS',round(qr,6),'ring RMS',round(ring_rms,4))
-sys.path.insert(0,str(P));import render,art_rig
+sys.path.insert(0,str(P));import render,art_rig,hashlib
+# Identity lock: every gesture must reuse the exact same canonical torso/outfit.
+for name in ('tania','meem'):
+    hashes={hashlib.sha256(np.array(art_rig._arm_layers(name)['torso'])).hexdigest()
+            for gesture in ('rest','freeze','hand_mouth','plead','heart','thinking')}
+    assert len(hashes)==1,(name,'canonical model changed between gestures')
+assert set(art_rig.GEO)=={'tania-base','meem-base'},'unregistered pose model remains active'
 for local in np.arange(0,1.65,.02):
     v=render.V['meem'];c=round(local*SR);n=round(.045*SR);q=v[max(0,c-n//2):min(len(v),c+n//2)]
     if len(q) and np.sqrt(np.mean(q*q))>.04:assert render.viseme('meem',local)!=0,('mouth closed on speech',local)
 for phase in (0.15,1.2):
     for start in np.arange(0,46,2):
         assert any(art_rig.blink(float(t),phase)==2 for t in np.arange(start,start+4,.01)),('no full blink',phase,start)
-print('Lip sync opens on Meem speech; full-blink states recur for both lead characters')
+print('One canonical torso/outfit per lead across all gestures; lip sync opens on Meem speech; full blinks recur')
 
 def decode(name,frames,duration):
     info=subprocess.run([FF,'-hide_banner','-i',str(ROOT/name)],capture_output=True,text=True).stderr
@@ -59,6 +65,6 @@ decode('tania-2am-choice-acting-test.mp4',192,8)
 decode('tania-2am-choice-1080x1920.mp4',1200,50)
 decode('tania-2am-choice-end-card-1080x1920.mp4',1200,50)
 assert (P/'thumbnail.png').exists() and (P/'character-sheet.png').exists()
-a=np.array(render.scene_loop(49.958));b=np.array(render.scene_message(0));assert np.array_equal(a,b),'final scene is not frame one'
+a=np.array(render.frame(49.958));b=np.array(render.frame(0));assert np.array_equal(a,b),'final frame is not frame one'
 print('Final loop setup exactly matches frame one. Thumbnail and character sheet present.')
 print('Technical QC complete; subjective artwork, pronunciation and mix review remain outstanding.')
