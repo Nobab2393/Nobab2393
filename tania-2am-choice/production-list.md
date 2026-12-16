@@ -2,7 +2,8 @@
 
 ## Confirmed choices
 
-- **Style:** flat 2D cel-shaded cartoon; bold outlines, flat fills, one hard-edged shadow shape, no 3D or realism.
+- **Style:** polished 2D cel-shaded cartoon artwork; bold outlines, flat fills, one hard-edged shadow shape, no 3D or realism.
+- **Rebuild:** the earlier shape-drawn prototype was rejected. Final character visuals use registered full-body cel artwork, cutout arm gestures, expression overlays, full blinks and audio-driven mouth shapes.
 - **Characters:** Tania (teal night kurta, bun), Meem (yellow pre-wedding outfit, braid, mehendi), husband (navy panjabi), father (white panjabi, grey hair).
 - **Language/voices:** Bangla; male narrator `voice-64`, separate Meem voice `voice-65`.
 - **Runtime:** 50.0 seconds, the approved upper limit; dialogue is trimmed only at silent edges and played at 1.1× to retain every story beat.

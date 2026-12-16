@@ -4,7 +4,7 @@ import json,math,subprocess,sys,wave
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter,ImageFont,ImageOps
 import imageio_ffmpeg,freetype,uharfbuzz as hb
-import celrig
+import art_rig
 P=Path(__file__).resolve().parent;ROOT=P.parent;W,H,FPS,D=1080,1920,24,50.0
 FF=imageio_ffmpeg.get_ffmpeg_exe();T=json.loads((P/'timing.json').read_text())
 FONT=ROOT/'303-cinematic-part1/HindSiliguri-Regular.ttf';BOLD='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -17,7 +17,7 @@ def clamp(x):return max(0.,min(1.,x))
 def smooth(x):
     x=clamp(x);return x*x*(3-2*x)
 def shade(im,a):im.alpha_composite(Image.new('RGBA',(W,H),(5,13,24,a)))
-def eyes(t,phase=0):return celrig.blink(t,phase)
+def eyes(t,phase=0):return art_rig.blink(t,phase)
 def viseme(name,t):
     if name not in V:return 0
     v=V[name];c=round(t*48000);n=round(.045*48000);q=v[max(0,c-n//2):min(len(v),c+n//2)]
@@ -94,13 +94,19 @@ def phone_card(im,mode='message',x=390,y=300,w=610,h=920):
         text(im,'কল দেওয়া হচ্ছে...',x+90,y+500,34,(45,55,58,255))
 
 def tania(im,t,x=400,g=1810,s=1.35,expr='normal',gesture='rest',look=0,prop=None,tilt=0):
-    celrig.draw(im,x,g,s,'Tania',t,expression=expr,eyes=eyes(t,.15),viseme=0,gesture=gesture,look=look,head_tilt=tilt,prop=prop)
+    if gesture in ('phone','dial'):pose=gesture
+    elif gesture=='hand_mouth' or gesture=='gasp':pose='gasp'
+    elif expr=='shocked':pose='shocked'
+    elif expr=='sad':pose='sad'
+    elif expr=='thinking':pose='thinking'
+    else:pose='base'
+    art_rig.draw(im,'tania',pose,x,g,900*s,t,expression=expr,eyes=eyes(t,.15),viseme=0,gesture=gesture,head_tilt=tilt)
 def meem(im,t,x=820,g=1810,s=1.35,expr='normal',gesture='rest',look=-1,speaking=False):
     v=viseme('meem',t-35.35) if speaking else 0
-    celrig.draw(im,x,g,s,'Meem',t,expression=expr,eyes=eyes(t,1.2),viseme=v,gesture=gesture,look=look,head_tilt=-2)
+    art_rig.draw(im,'meem','base',x,g,900*s,t,expression=expr,eyes=eyes(t,1.2),viseme=v,gesture=gesture,head_tilt=-2)
 
 def scene_message(t):
-    im=bg('bedroom');shade(im,42);celrig.sleeping(im,805,1190,1.05,'Husband',t)
+    im=bg('bedroom');shade(im,42);art_rig.sleeping(im,'husband-sleep',805,1190,500,t)
     tania(im,t,320,1975,1.58,'shocked','freeze',1,None,3)
     d=ImageDraw.Draw(im);d.polygon([(440,0),(1080,0),(1080,1250),(570,980)],fill=(91,160,147,35))
     phone_card(im,'message',492,330,520,730)
@@ -110,7 +116,7 @@ def scene_message(t):
     return im
 
 def scene_bedroom(t):
-    im=bg('bedroom');celrig.sleeping(im,795,1190,1.12,'Husband',t);tania(im,t,385,1815,1.38,'sad' if t>5.3 else 'normal','rest',1,None,2)
+    im=bg('bedroom');art_rig.sleeping(im,'husband-sleep',795,1190,530,t);tania(im,t,385,1815,1.38,'sad' if t>5.3 else 'normal','rest',1,None,2)
     d=ImageDraw.Draw(im);d.rounded_rectangle((50,76,785,156),16,fill=(8,16,28,225));text(im,'রাত ২টা | মিরপুর | লোডশেডিং',417,92,43,(239,238,218,255),True)
     return im
 
@@ -145,7 +151,7 @@ def scene_reveal(t):
     return im
 
 def scene_father(t):
-    im=bg('father-room');celrig.sleeping(im,810,1180,1.16,'Father',t);tania(im,t,370,1825,1.34,'sad','heart',1,None,4)
+    im=bg('father-room');art_rig.sleeping(im,'father-sleep',810,1180,550,t);tania(im,t,370,1825,1.34,'sad','heart',1,None,4)
     return im
 
 def scene_meem(t):
@@ -221,7 +227,7 @@ def render_file(seconds,name,test=False,alternate=False,audio_path=None):
 def test_frame(t):
     im=bg('meem-room');expr='normal' if t<2 else ('shocked' if t<4 else 'sad');gesture='rest' if t<3 else ('freeze' if t<4 else 'plead');speaking=4.8<=t<6.5
     v=viseme('meem',t-4.8) if speaking else 0
-    celrig.draw(im,620,1930,1.55,'Meem',t,expression=expr,eyes=eyes(t,1.2),viseme=v,gesture=gesture,look=0,head_tilt=-2)
+    art_rig.draw(im,'meem','base',620,1930,1395,t,expression=expr,eyes=eyes(t,1.2),viseme=v,gesture=gesture,head_tilt=-2)
     if speaking:
         c={'start':0,'end':0,'text':'আপা, বাবা মরে যাবে!'};p=CAP[c['text']];im.alpha_composite(p,(0,H-120-p.height))
     return im.convert('RGB')

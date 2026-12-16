@@ -24,13 +24,13 @@ with wave.open(str(P/'mix.wav'),'rb') as w:
 peak=float(np.max(np.abs(a)));assert .8<peak<.95,peak
 quiet=a[round(21.12*SR):round(21.92*SR)];qr=float(np.sqrt(np.mean(quiet*quiet)));assert 0<qr<.08,qr
 print('Source: 50s, 18 exact-dialogue cues,',len(active),'speech-active windows captioned; quiet-beat RMS',round(qr,5))
-sys.path.insert(0,str(P));import render,celrig
+sys.path.insert(0,str(P));import render,art_rig
 for local in np.arange(0,1.65,.02):
     v=render.V['meem'];c=round(local*SR);n=round(.045*SR);q=v[max(0,c-n//2):min(len(v),c+n//2)]
     if len(q) and np.sqrt(np.mean(q*q))>.04:assert render.viseme('meem',local)!=0,('mouth closed on speech',local)
 for phase in (0.15,1.2):
     for start in np.arange(0,46,2):
-        assert any(celrig.blink(float(t),phase)==2 for t in np.arange(start,start+4,.01)),('no full blink',phase,start)
+        assert any(art_rig.blink(float(t),phase)==2 for t in np.arange(start,start+4,.01)),('no full blink',phase,start)
 print('Lip sync opens on Meem speech; full-blink states recur for both lead characters')
 
 def decode(name,frames,duration):
