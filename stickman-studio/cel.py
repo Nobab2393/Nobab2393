@@ -240,9 +240,11 @@ def draw(im, ch, **kw):
                         (hx + hr * 1.22, head_y - hr * 0.10), (hx + hr * 1.06, head_y + hr * 1.05)],
                    ch["hood"], ow=max(5, int(8 * s)), shift=(10 * s, 12 * s))
     if ch["style"] == "long":
-        poly_shaded(d, [(hx - hr * 1.02, head_y - hr * 0.30), (hx - hr * 0.92, head_y + hr * 1.55),
-                        (hx - hr * 0.66, head_y + hr * 2.15), (hx + hr * 0.66, head_y + hr * 2.15),
-                        (hx + hr * 0.92, head_y + hr * 1.55), (hx + hr * 1.02, head_y - hr * 0.30)],
+        poly_shaded(d, [(hx - hr * 0.90, head_y - hr * 0.24), (hx - hr * 0.86, head_y + hr * 1.02),
+                        (hx - hr * 0.58, head_y + hr * 1.42), (hx - hr * 0.30, head_y + hr * 1.06),
+                        (hx - hr * 0.16, head_y + hr * 0.72), (hx + hr * 0.16, head_y + hr * 0.72),
+                        (hx + hr * 0.30, head_y + hr * 1.06), (hx + hr * 0.58, head_y + hr * 1.42),
+                        (hx + hr * 0.86, head_y + hr * 1.02), (hx + hr * 0.90, head_y - hr * 0.24)],
                    ch["hair"], ow=max(5, int(8 * s)), shift=(9 * s, 11 * s))
     ellipse_shaded(d, [hx - hr, head_y - hr, hx + hr, head_y + hr], ch["skin"],
                    ow=max(5, int(9 * s)), shift=(9 * s, 11 * s))
