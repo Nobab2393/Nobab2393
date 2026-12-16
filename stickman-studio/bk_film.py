@@ -128,7 +128,7 @@ def enw(txt, size, sp=0):
     return (bb[2] - bb[0]) if bb else 0
 
 
-def phone(im, x, y, s=1.0, screen=None, glow=0.9, angle=0.0):
+def phone(im, x, y, s=1.0, screen=None, glow=0.9, angle=0.0, rim=0.0):
     """ফোনের বডি + স্ক্রিন (screen: RGBA)"""
     w, h = 620 * s, 1240 * s
     lay = Image.new("RGBA", (int(w + 80 * s), int(h + 80 * s)), (0, 0, 0, 0))
@@ -143,6 +143,9 @@ def phone(im, x, y, s=1.0, screen=None, glow=0.9, angle=0.0):
                                                radius=int(48 * s), fill=255)
         lay.paste(scr, (int(62 * s), int(62 * s)), mask)
         d = ImageDraw.Draw(lay)
+    if rim > 0.02:
+        d.rounded_rectangle([40 * s, 40 * s, 40 * s + w, 40 * s + h], radius=int(56 * s),
+                            outline=(150, 192, 236, int(200 * rim)), width=max(3, int(6 * s)))
     # নচ
     d.rounded_rectangle([40 * s + w / 2 - 70 * s, 66 * s, 40 * s + w / 2 + 70 * s, 100 * s],
                         radius=int(18 * s), fill=(10, 10, 12))
@@ -371,15 +374,15 @@ def shot_ma(t):
     im = plate(bg_room)
     im = candle_glow(im, 920, 1030, 420, 1.0)
     # মা (বাঁয়ে, হাত নেড়ে বলছেন)
-    im = cel.draw(im, cel.CHAR["ma"], x=300, ground=1900, scale=1.50, crouch=0.0,
-                  tilt=0.10, turn=-0.20, eyes=0.75, brow=-0.35, mouth=0.35, mshape="AA",
-                  arm_l=(40, 46), arm_r=(-52, 62), fist_r=0.6, breath=0.5)
+    im = cel.draw(im, cel.CHAR["ma"], x=285, ground=1840, scale=1.45, crouch=0.0,
+                  tilt=0.14, turn=-0.24, eyes=0.75, brow=-0.35, mouth=0.35, mshape="AA",
+                  arm_l=(22, 34), arm_r=(-38, 48), fist_r=0.6, breath=0.5)
     # নিশা (ডানে, মাথা নাড়ছে)
-    im = cel.draw(im, cel.CHAR["nisha"], x=790, ground=1925, scale=1.45, crouch=0.0,
+    im = cel.draw(im, cel.CHAR["nisha"], x=845, ground=1862, scale=1.40, crouch=0.0,
                   tilt=0.06, turn=0.22, eyes=0.85, brow=0.25, mouth=0.0,
                   head_drop=4 * math.sin(t * 3.4), arm_l=(30, 40), arm_r=(-26, 34),
                   sway=2 * math.sin(t * 1.2))
-    return cam(im, 1.05, 540, 1425)
+    return cam(im, 1.0, 540, 960)
 
 
 def shot_unlock(t):
@@ -387,13 +390,13 @@ def shot_unlock(t):
     im = plate(bg_room)
     im = Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (4, 4, 7)), 0.62).convert("RGBA")
     scr = screen_notif(t, show_banner=0.0)
-    im = phone(im, 770, 1060, s=0.70, screen=scr, glow=0.9)
-    im = face_glow(im, 300, 1080, 560, (170, 205, 255), 0.9)
-    im = cel.draw(im, cel.CHAR["nisha"], x=280, ground=1990, scale=1.45,
+    im = phone(im, 705, 985, s=0.94, screen=scr, glow=0.9, angle=-3.0, rim=1.0)
+    im = face_glow(im, 280, 940, 580, (170, 205, 255), 0.9)
+    im = cel.draw(im, cel.CHAR["nisha"], x=215, ground=1890, scale=1.46,
                   tilt=0.22, turn=0.05, eyes=0.9, brow=0.15, mouth=0.0,
                   arm_l=(34, 62), arm_r=(-30, 58), fist_l=0.7, fist_r=0.7,
                   breath=0.5 + 0.5 * math.sin(t * 2.0))
-    return cam(im, 1.02 + 0.05 * (tt / 5.5), 540, 1400)
+    return cam(im, 1.0, 540, 960)
 
 
 def shot_notif(t):
@@ -480,7 +483,7 @@ def shot_loop(t):
     im = plate(bg_room).convert("RGBA")
     im = Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (8, 8, 10)), 0.55).convert("RGBA")
     scr = screen_notif(t, show_banner=clamp((tt - 0.18) / 0.35))
-    im = phone(im, 540, 1080, s=1.02, screen=scr, glow=0.9 + 0.4 * (1 - clamp(tt / 0.6)))
+    im = phone(im, 540, 1080, s=1.02, screen=scr, glow=0.9 + 0.4 * (1 - clamp(tt / 0.6)), rim=0.8)
     # প্রথম ফ্রেমে ফিরে কাট (হুবহু ফ্রেম ০ — নিখুঁত লুপ)
     if tt >= 1.20:
         return shot_sms(tt - 1.20)   # শুরুর ফ্রেমগুলোই আবার — লুপে সেলাই অদৃশ্য
