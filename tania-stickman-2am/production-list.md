@@ -4,7 +4,7 @@
 
 - **Separate adaptation:** simple jointed cinematic stick figures over newly painted cinematic backgrounds. The earlier polished-human film remains a separate project.
 - **Runtime:** natural pacing, **50.0 seconds maximum**, 24 fps, vertical 1080×1920. No dialogue, story beat or the 0.8-second silence was removed.
-- **Bodies/faces:** thin black line bodies, round black heads and large white eyes. The same procedural rig is used in the sheet, test and every shot.
+- **Bodies/faces/hair:** thin black line bodies, round black heads and large white eyes. Tania has long side-swept hair, Meem has long centre-parted hair and a segmented braid, the husband has short hair under his cap, and the father has grey hair and beard. The same procedural rig is used in the sheet, test and every shot.
 - **Permanent identifiers:** Tania — **blue hair ribbon**; Meem — **pink ribbon and braid**; husband — **orange cap**; father — **white/grey beard**. Identifiers never change colour or design.
 - **Voices:** user-approved reuse of the existing male narrator `voice-64` and separate Meem `voice-65` performances. No new voice casting was assumed.
 - **Sound:** newly composed original dark-horror score and sound design; yellow subtitle key words; 0.8-second digital silence before the distant ringtone.
@@ -48,7 +48,7 @@ All five were generated as hand-painted cinematic plates before animation. Each 
 - `tania-stickman-acting-test.mp4` — eight-second motion/acting test
 - `tania-stickman-2am-bangla.srt` — 18 exact-dialogue cues
 - `character-sheet.png`, `background-list.png`, `thumbnail.png`, `end-card.png`
-- `acting-test-contact.png`, `film-contact.png`, `loop-audit.json`
+- `acting-test-contact.png`, `film-contact.png`, `walking-contact.png`, `loop-audit.json`, `motion-audit.json`
 - `on-screen-guide.md`, `publishing.md`
 
 Technical checks do not constitute subjective approval of the artwork, motion feel, pronunciation or mix.

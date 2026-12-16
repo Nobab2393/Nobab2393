@@ -1,0 +1,12 @@
+{
+  "hair_styles": {
+    "tania": "long side-swept hair + blue ribbon",
+    "meem": "long centre-parted hair + segmented braid + pink ribbon",
+    "husband": "short hair + orange cap",
+    "father": "grey hair + beard"
+  },
+  "stride_rig_units": 200,
+  "stance_runs_checked": 2,
+  "maximum_stance_foot_excursion_px": 1.1368683772161603e-13,
+  "both_knees_forward_both_directions": true
+}

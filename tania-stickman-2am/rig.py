@@ -9,9 +9,12 @@ from PIL import Image, ImageDraw
 SS = 2
 CANVAS_W, CANVAS_H = 560, 1000
 GROUND = 950
-STRIDE = 105
+STRIDE = 200
 BLACK = (7, 9, 13, 255)
 DARK = (19, 23, 29, 255)
+HAIR = (15, 21, 27, 255)
+HAIR_SHADE = (31, 42, 50, 255)
+HAIR_SHINE = (69, 88, 99, 255)
 WHITE = (248, 250, 246, 255)
 ACCENT = {
     'tania': (40, 157, 255, 255),   # fixed blue hair ribbon
@@ -63,17 +66,29 @@ def walk_root(start, height, cycles, u):
     return start + STRIDE * (height / 1000.0) * cycles * clamp(u)
 
 
-def foot_pose(phase, walking, height_scale):
-    """Contact → down → passing → up; stance foot stays fixed in world."""
+def foot_pose(phase, walking, height_scale=1):
+    """Anatomical step: planted stance, heel-off, swing, then soft heel strike.
+
+    The stance foot is stationary in world space because the root advances at
+    exactly STRIDE units per cycle. A Hermite swing matches the stance foot's
+    velocity at both lift-off and touchdown, avoiding the skating/teleporting
+    look of an ease-in/ease-out foot.
+    """
     if not walking:
         return 0.0, 0.0
     q = phase % 1.0
     if q < .62:
-        # Root advances 0.62 stride during stance; the relative foot moves
-        # the same distance backward, leaving its world position planted.
-        return STRIDE * .31 - STRIDE * q, 0.0
+        return STRIDE * (.31 - q), 0.0
     u = (q - .62) / .38
-    return -STRIDE * .31 + STRIDE * .62 * smooth(u), math.sin(math.pi * u) * 95
+    # Local foot travel from -0.31 to +0.31 stride. Endpoint derivatives are
+    # -STRIDE per cycle, so world-space foot velocity is zero at both contacts.
+    h00 = 2 * u**3 - 3 * u**2 + 1
+    h10 = u**3 - 2 * u**2 + u
+    h01 = -2 * u**3 + 3 * u**2
+    h11 = u**3 - u**2
+    x = (-.31 * h00 - .38 * h10 + .31 * h01 - .38 * h11) * STRIDE
+    lift = 96 * (math.sin(math.pi * u) ** 1.12)
+    return x, lift
 
 
 def _expression(draw, name, head, r, look, eyes, expression, viseme, tilt, accent, P, width):
@@ -138,6 +153,119 @@ def _expression(draw, name, head, r, look, eyes, expression, viseme, tilt, accen
             draw.line([P(ex - 7, hy + 27), P(ex - 10, hy + 55)], fill=(143, 211, 222, 210), width=width(4))
 
 
+def _hair_back(d, name, head, rim, P, W, sway=0):
+    """Fixed per-character hair silhouette, behind the facial disc."""
+    hx, hy = head
+
+    def shape(points, fill=HAIR, outline=rim, width=4):
+        p = [P(x, y) for x, y in points]
+        d.polygon(p, fill=fill)
+        d.line(p + [p[0]], fill=outline, width=W(width), joint='curve')
+
+    def strand(points, color=HAIR_SHINE, width=5):
+        d.line([P(x, y) for x, y in points], fill=color, width=W(width), joint='curve')
+
+    if name == 'tania':
+        # Long back mass with a separate moving ponytail; blue ribbon is added
+        # later as her one permanent colour identifier.
+        shape([
+            (hx + 50, hy - 83), (hx + 92 + sway * .18, hy - 67),
+            (hx + 111 + sway * .45, hy - 15), (hx + 108 + sway * .72, hy + 49),
+            (hx + 88 + sway, hy + 108), (hx + 63 + sway * .85, hy + 132),
+            (hx + 48 + sway * .35, hy + 67), (hx + 42, hy - 24),
+        ])
+        shape([
+            (hx - 78, hy - 65), (hx - 47, hy - 103), (hx - 4, hy - 118),
+            (hx + 43, hy - 112), (hx + 76, hy - 84), (hx + 91, hy - 39),
+            (hx + 95, hy + 33), (hx + 86 + sway * .30, hy + 95),
+            (hx + 63 + sway * .55, hy + 143), (hx + 28, hy + 127),
+            (hx - 3, hy + 148), (hx - 26, hy + 113), (hx - 70, hy + 126),
+            (hx - 91, hy + 79), (hx - 96, hy + 14), (hx - 91, hy - 34),
+        ])
+        strand([(hx - 50, hy - 82), (hx - 60, hy - 17), (hx - 48, hy + 49), (hx - 65, hy + 102)])
+        strand([(hx + 48, hy - 89), (hx + 72, hy - 31), (hx + 69 + sway * .35, hy + 40),
+                (hx + 59 + sway * .65, hy + 110)])
+        strand([(hx + 79, hy - 55), (hx + 94 + sway * .45, hy + 13),
+                (hx + 82 + sway * .80, hy + 76)], width=4)
+    elif name == 'meem':
+        shape([
+            (hx - 79, hy - 63), (hx - 46, hy - 103), (hx - 3, hy - 117),
+            (hx + 45, hy - 108), (hx + 77, hy - 79), (hx + 91, hy - 30),
+            (hx + 92, hy + 42), (hx + 72, hy + 94), (hx + 38, hy + 106),
+            (hx + 5, hy + 90), (hx - 36, hy + 108), (hx - 73, hy + 87),
+            (hx - 93, hy + 39), (hx - 94, hy - 24),
+        ])
+        # One visibly segmented braid, tied with Meem's pink ribbon.
+        braid = [(hx + 64, hy + 52), (hx + 79 + sway * .22, hy + 86),
+                 (hx + 73 + sway * .48, hy + 119), (hx + 83 + sway * .72, hy + 151),
+                 (hx + 71 + sway, hy + 180)]
+        for i in range(len(braid) - 1):
+            a, b = braid[i], braid[i + 1]
+            d.line([P(*a), P(*b)], fill=rim, width=W(21), joint='curve')
+            d.line([P(*a), P(*b)], fill=HAIR, width=W(15), joint='curve')
+        for i, (bx, by) in enumerate(braid[1:-1], 1):
+            rr = 13 if i < 3 else 11
+            d.ellipse([P(bx - rr, by - rr), P(bx + rr, by + rr)], fill=HAIR_SHADE,
+                      outline=rim, width=W(3))
+        tx, ty = braid[-1]
+        d.ellipse([P(tx - 12, ty - 12), P(tx + 12, ty + 12)], fill=ACCENT['meem'])
+        d.polygon([P(tx, ty), P(tx + 27 + sway * .35, ty + 23),
+                   P(tx + 8, ty + 35)], fill=ACCENT['meem'])
+        strand([(hx - 47, hy - 79), (hx - 57, hy - 12), (hx - 39, hy + 48)])
+        strand([(hx + 44, hy - 84), (hx + 65, hy - 23), (hx + 53, hy + 43)], width=4)
+    elif name == 'husband':
+        shape([
+            (hx - 82, hy - 40), (hx - 88, hy + 9), (hx - 78, hy + 56),
+            (hx - 50, hy + 81), (hx - 56, hy + 33), (hx - 65, hy - 22),
+        ], fill=HAIR)
+        strand([(hx - 72, hy - 18), (hx - 66, hy + 31), (hx - 48, hy + 59)], width=6)
+    elif name == 'father':
+        grey = (137, 145, 141, 255)
+        shape([
+            (hx - 82, hy - 48), (hx - 86, hy + 8), (hx - 73, hy + 52),
+            (hx - 43, hy + 72), (hx - 53, hy + 22), (hx - 61, hy - 31),
+        ], fill=grey, outline=(197, 205, 197, 255))
+        strand([(hx - 69, hy - 14), (hx - 62, hy + 28), (hx - 45, hy + 52)],
+               color=(213, 218, 208, 255), width=6)
+
+
+def _hair_front(d, name, head, rim, P, W):
+    """Hairline and fixed accessories on top of the head, never over eyes."""
+    hx, hy = head
+    if name in ('tania', 'meem'):
+        d.chord([P(hx - 86, hy - 108), P(hx + 86, hy + 30)], 180, 360, fill=HAIR)
+        d.arc([P(hx - 78, hy - 99), P(hx + 76, hy + 9)], 202, 333,
+              fill=HAIR_SHINE, width=W(7))
+        if name == 'tania':
+            # Side-swept fringe and two narrow side locks.
+            d.polygon([P(hx - 78, hy - 49), P(hx - 58, hy - 89), P(hx + 4, hy - 101),
+                       P(hx + 62, hy - 81), P(hx + 79, hy - 48),
+                       P(hx + 31, hy - 65), P(hx + 4, hy - 41), P(hx - 31, hy - 68)],
+                      fill=HAIR)
+            d.polygon([P(hx - 82, hy - 47), P(hx - 73, hy + 21),
+                       P(hx - 54, hy + 47), P(hx - 52, hy - 34)], fill=HAIR)
+            d.polygon([P(hx + 78, hy - 48), P(hx + 72, hy + 17),
+                       P(hx + 55, hy + 43), P(hx + 53, hy - 35)], fill=HAIR)
+        else:
+            # Centre part keeps Meem's face shape distinct from Tania's.
+            d.polygon([P(hx - 79, hy - 50), P(hx - 55, hy - 89), P(hx - 7, hy - 104),
+                       P(hx - 18, hy - 65), P(hx - 46, hy - 42)], fill=HAIR)
+            d.polygon([P(hx + 79, hy - 50), P(hx + 55, hy - 89), P(hx + 7, hy - 104),
+                       P(hx + 18, hy - 65), P(hx + 46, hy - 42)], fill=HAIR)
+            d.line([P(hx, hy - 102), P(hx, hy - 72)], fill=HAIR_SHINE, width=W(4))
+    elif name == 'husband':
+        # Short hair remains visible below the permanent orange cap.
+        d.arc([P(hx - 82, hy - 57), P(hx + 82, hy + 62)], 18, 158,
+              fill=HAIR_SHINE, width=W(9))
+        d.line([P(hx - 77, hy - 24), P(hx - 72, hy + 29)], fill=HAIR, width=W(13))
+        d.line([P(hx + 77, hy - 24), P(hx + 72, hy + 29)], fill=HAIR, width=W(13))
+    elif name == 'father':
+        d.chord([P(hx - 85, hy - 104), P(hx + 85, hy + 17)], 180, 360,
+                fill=(157, 165, 160, 255))
+        d.arc([P(hx - 76, hy - 94), P(hx + 76, hy + 5)], 202, 333,
+              fill=(224, 226, 218, 255), width=W(7))
+
+
 def draw_character(im, name, x, ground, height, t, expression='normal', eyes=None,
                    viseme=0, gesture='rest', look=0, walking=False, phase=0,
                    walk_blend=1.0, facing=1, tilt=0, rim=(135, 196, 211, 255),
@@ -159,38 +287,48 @@ def draw_character(im, name, x, ground, height, t, expression='normal', eyes=Non
     def W(v):
         return max(1, round(v * s))
 
-    def line(points, core, width):
+    def line(points, core, width, rim_color=None):
         pts = [P(px, py) for px, py in points]
-        d.line(pts, fill=rim, width=W(width + 10), joint='curve')
+        d.line(pts, fill=rim_color or rim, width=W(width + 10), joint='curve')
         d.line(pts, fill=DARK, width=W(width + 5), joint='curve')
         d.line(pts, fill=core, width=W(width), joint='curve')
 
-    def joint(p, radius, core=BLACK):
+    def joint(p, radius, core=BLACK, rim_color=None):
         px, py = P(*p)
         rr = radius * s
-        d.ellipse((px - rr - W(4), py - rr - W(4), px + rr + W(4), py + rr + W(4)), fill=rim)
+        d.ellipse((px - rr - W(4), py - rr - W(4), px + rr + W(4), py + rr + W(4)),
+                  fill=rim_color or rim)
         d.ellipse((px - rr, py - rr, px + rr, py + rr), fill=core)
 
     phase = (phase or 0) % 1.0
     walk = clamp(walk_blend) if walking else 0.0
     bob = (8 * math.cos(4 * math.pi * (phase - .1))) * walk + (1 + 2.2 * math.sin(t * 1.7)) * (1 - walk)
-    hip = (0.0, 600 + bob)
+    # Weight transfers over the supporting foot instead of leaving the pelvis
+    # on a perfectly straight vertical rail.
+    hip = (10 * math.sin(2 * math.pi * phase) * walk, 600 + bob)
     shoulder = (-8 * math.sin(2 * math.pi * phase) * walk + 2 * math.sin(t * .83) * (1 - walk), 350 + bob * .72)
     neck = (shoulder[0], 315 + bob * .72)
     head = (neck[0] + look * 9, neck[1] - 91 + 2 * math.sin(t * .91))
     if tilt:
         head = rot(head, neck, tilt)
-    lean = 0
+    lean = 5 * walk * facing
     if gesture in ('freeze', 'shock'):
         lean = -8
     shoulder = (shoulder[0] + lean, shoulder[1])
     neck = (neck[0] + lean * .65, neck[1])
     if tremble:
         head = (head[0] + math.sin(t * 41) * tremble, head[1] + math.cos(t * 37) * tremble * .6)
+    hair_sway = (8 * math.sin(2 * math.pi * phase) * walk +
+                 3 * math.sin(t * 1.7) * (1 - walk) + math.sin(t * 2.3) * tremble)
 
-    # Legs: fixed stance feet, bent passing knee, two body bobs per cycle.
+    # Legs: rear leg first, then the near leg. Both knees flex in the direction
+    # of travel; opposite bends were the cause of the old scissor/backward-knee
+    # silhouette. During stance the ankle stays planted while the pelvis moves
+    # over it; during swing the knee folds and the foot follows a clear arc.
     legs = []
-    for idx, offset in enumerate((0.0, .5)):
+    rear_rim = tuple(round(c * .68) if i < 3 else c for i, c in enumerate(rim))
+    for idx in (1, 0):
+        offset = (0.0, .5)[idx]
         walk_fx, lift = foot_pose(phase + offset, walking, scale)
         idle_fx = -28 if idx == 0 else 28
         fx = walk_fx * walk + idle_fx * (1 - walk)
@@ -198,10 +336,12 @@ def draw_character(im, name, x, ground, height, t, expression='normal', eyes=Non
         fx *= facing
         foot = (fx, GROUND - lift)
         hip_joint = (hip[0] + (-17 if idx == 0 else 17), hip[1])
-        knee = ik(hip_joint, foot, 190, 190, 1 if idx == 0 else -1)
-        line([hip_joint, knee], BLACK, 20)
-        line([knee, foot], BLACK, 17)
-        joint(knee, 9)
+        knee_bend = -facing if walk > .05 else (1 if idx == 0 else -1)
+        knee = ik(hip_joint, foot, 190, 190, knee_bend)
+        leg_rim = rear_rim if idx == 1 else rim
+        line([hip_joint, knee], BLACK, 20, leg_rim)
+        line([knee, foot], BLACK, 17, leg_rim)
+        joint(knee, 9, rim_color=leg_rim)
         q = (phase + offset) % 1.0
         heel_lift = toe_lift = 0.0
         if walking:
@@ -212,13 +352,14 @@ def draw_character(im, name, x, ground, height, t, expression='normal', eyes=Non
                     heel_lift = 18 * smooth((q - .45) / .17)
             else:
                 u = (q - .62) / .38
-                toe_lift = 8 * math.sin(math.pi * u)
+                toe_lift = (8 + 5 * u) * math.sin(math.pi * u)
                 heel_lift = 4 * math.sin(math.pi * u)
         heel_lift *= walk
         toe_lift *= walk
-        toe = (foot[0] + 30 * facing, foot[1] - toe_lift)
-        heel = (foot[0] - 22 * facing, foot[1] - heel_lift)
-        line([heel, toe], BLACK, 14)
+        toe = (foot[0] + 32 * facing, foot[1] - toe_lift)
+        heel = (foot[0] - 23 * facing, foot[1] - heel_lift)
+        line([heel, toe], BLACK, 14, leg_rim)
+        joint(toe, 7, rim_color=leg_rim)
         legs.append((knee, foot))
 
     # Torso and neck.
@@ -276,28 +417,26 @@ def draw_character(im, name, x, ground, height, t, expression='normal', eyes=Non
         joint(hand, 10)
         arm_data.append((elbow, hand))
 
-    # Head and fixed identity silhouette.
+    # Hair sits behind the face, then a clean facial disc and character-specific
+    # hairline keep the large white eyes unobstructed.
+    _hair_back(d, name, head, rim, P, W, hair_sway)
     joint(head, 82, BLACK)
-    # Re-draw a clean facial disc with a thin cinematic rim.
     hx, hy = head
     d.ellipse([P(hx - 82, hy - 82), P(hx + 82, hy + 82)], fill=BLACK, outline=rim, width=W(5))
+    _hair_front(d, name, head, rim, P, W)
     if name == 'tania':
-        # Blue ribbon at screen-right of her head; never recoloured.
-        ribbon = (hx + 70, hy - 58)
+        # Blue ribbon at screen-right of her long hair; never recoloured.
+        ribbon = (hx + 76, hy - 65)
         d.polygon([P(ribbon[0] - 9, ribbon[1]), P(ribbon[0] + 35, ribbon[1] - 25),
                    P(ribbon[0] + 26, ribbon[1] + 17)], fill=ACCENT[name])
         d.polygon([P(ribbon[0] - 8, ribbon[1] + 2), P(ribbon[0] + 29, ribbon[1] + 29),
                    P(ribbon[0] + 31, ribbon[1] - 9)], fill=ACCENT[name])
         d.ellipse([P(ribbon[0] - 10, ribbon[1] - 10), P(ribbon[0] + 10, ribbon[1] + 10)], fill=ACCENT[name])
-        d.arc([P(hx - 70, hy - 76), P(hx + 55, hy - 3)], 195, 330, fill=(38, 43, 50, 255), width=W(11))
     elif name == 'meem':
         ribbon = (hx + 65, hy - 62)
         d.ellipse([P(ribbon[0] - 14, ribbon[1] - 14), P(ribbon[0] + 14, ribbon[1] + 14)], fill=ACCENT[name])
         d.polygon([P(ribbon[0], ribbon[1]), P(ribbon[0] + 35, ribbon[1] - 23),
                    P(ribbon[0] + 26, ribbon[1] + 20)], fill=ACCENT[name])
-        braid = [(hx + 63, hy + 58), (hx + 77, hy + 104), (hx + 65, hy + 149)]
-        d.line([P(*p) for p in braid], fill=DARK, width=W(16))
-        d.line([P(*p) for p in braid], fill=ACCENT[name], width=W(6))
         # Mehndi marks remain on Meem's hands in every shot.
         for _, hand in arm_data:
             hx2, hy2 = hand
@@ -308,7 +447,8 @@ def draw_character(im, name, x, ground, height, t, expression='normal', eyes=Non
         d.line([P(hx - 86, hy - 42), P(hx + 86, hy - 42)], fill=ACCENT[name], width=W(10))
     elif name == 'father':
         d.chord([P(hx - 66, hy + 6), P(hx + 66, hy + 102)], 0, 180, fill=ACCENT[name])
-        d.arc([P(hx - 77, hy - 92), P(hx + 77, hy + 7)], 180, 350, fill=ACCENT[name], width=W(13))
+        d.arc([P(hx - 48, hy + 38), P(hx + 48, hy + 84)], 200, 340,
+              fill=(181, 187, 180, 255), width=W(7))
 
     if eyes is None:
         eyes = blink(t, {'tania': .6, 'meem': 1.2, 'husband': .2, 'father': 1.8}.get(name, 0))
@@ -321,6 +461,8 @@ def draw_character(im, name, x, ground, height, t, expression='normal', eyes=Non
     im.alpha_composite(sprite, (left, top))
     return {
         'head': (x + head[0] * scale, top + head[1] * scale),
+        'hip': (x + hip[0] * scale, top + hip[1] * scale),
+        'knees': [(x + k[0] * scale, top + k[1] * scale) for k, _ in legs],
         'feet': [(x + f[0] * scale, top + f[1] * scale) for _, f in legs],
         'hands': [(x + h[0] * scale, top + h[1] * scale) for _, h in arm_data],
         'scale': scale,
@@ -346,6 +488,22 @@ def sleeping(im, name, x, y, width, t, rim):
     d.line((x + width * .15, y, x + width * .36, y + h * .22), fill=BLACK, width=round(width * .04))
     head = (x - width * .37, y - h * .02)
     r = width * .115
+    if name == 'husband':
+        d.ellipse((head[0] - r * 1.10, head[1] - r * .70,
+                   head[0] + r * .45, head[1] + r * 1.03), fill=HAIR, outline=rim, width=3)
+        d.arc((head[0] - r * 1.05, head[1] - r * .58,
+               head[0] + r * .30, head[1] + r * .92), 95, 255,
+              fill=HAIR_SHINE, width=4)
+    elif name == 'father':
+        d.ellipse((head[0] - r * 1.10, head[1] - r * .82,
+                   head[0] + r * .50, head[1] + r * 1.00),
+                  fill=(144, 152, 148, 255), outline=rim, width=3)
+        d.arc((head[0] - r * .95, head[1] - r * 1.02,
+               head[0] + r * .88, head[1] + r * .18), 185, 350,
+              fill=ACCENT[name], width=6)
+    else:
+        d.ellipse((head[0] - r * 1.16, head[1] - r * .96,
+                   head[0] + r * .72, head[1] + r * 1.34), fill=HAIR, outline=rim, width=3)
     d.ellipse((head[0] - r, head[1] - r, head[0] + r, head[1] + r), fill=BLACK, outline=rim, width=4)
     # Closed eyes and quiet mouth.
     d.arc((head[0] - r * .62, head[1] - r * .28, head[0] - r * .08, head[1] + r * .16), 15, 165, fill=WHITE, width=3)
@@ -354,8 +512,13 @@ def sleeping(im, name, x, y, width, t, rim):
     if name == 'husband':
         d.pieslice((head[0] - r, head[1] - r * 1.15, head[0] + r, head[1]), 180, 355, fill=ACCENT[name])
         d.line((head[0] - r, head[1] - r * .15, head[0] + r, head[1] - r * .15), fill=ACCENT[name], width=5)
-    else:
+        d.arc((head[0] - r * .90, head[1] - r * .18,
+               head[0] - r * .45, head[1] + r * .52), 80, 210,
+              fill=HAIR_SHINE, width=4)
+    elif name == 'father':
         d.chord((head[0] - r * .72, head[1] + r * .12, head[0] + r * .72, head[1] + r * 1.05), 0, 180, fill=ACCENT[name])
+    else:
+        d.chord((head[0] - r * .72, head[1] + r * .12, head[0] + r * .72, head[1] + r * 1.05), 0, 180, fill=ACCENT.get(name, ACCENT['father']))
     # Breathing is visible even while the supporting character sleeps.
     chest = (x + width * .02, y)
     breath = 1 + .16 * math.sin(t * 1.45)

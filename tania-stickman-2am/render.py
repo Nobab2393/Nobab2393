@@ -343,7 +343,7 @@ def test_frame(t):
     im = gfx.background(scene)
     tania(im, t, 220, 1760, 1220, scene, 'shocked' if t >= 2 else 'normal',
           'freeze' if t >= 2 else 'rest', 1, tremble=.4 if t >= 2 else 0, test=True)
-    x, walking, phase, blend = enter_to(790, 1370, 2, t, 0.15, 1.8, facing=-1)
+    x, walking, phase, blend = enter_to(790, 1370, 1, t, 0.15, 1.8, facing=-1)
     speaking = 4.8 <= t < 6.55
     expr = 'normal' if t < 2 else ('shocked' if t < 4 else 'sad')
     gesture = 'rest' if t < 2.8 else ('freeze' if t < 4 else 'plead')

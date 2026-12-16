@@ -26,9 +26,9 @@ im = Image.new('RGBA', (1800, 1480), BG)
 d = ImageDraw.Draw(im)
 d.rectangle((0, 0, 1800, 116), fill=(20, 31, 42, 255))
 label(d, (50, 22), 'TANIA — 2 AM CHOICE | CINEMATIC STICKMAN', 43, 'white')
-label(d, (52, 73), 'Thin black bodies • large white eyes • one permanent accent per character', 22, (197, 215, 220))
-entries = [('tania', 'TANIA', 'Blue hair ribbon'), ('meem', 'MEEM', 'Pink ribbon + braid'),
-           ('husband', 'HUSBAND', 'Orange cap'), ('father', 'FATHER', 'White / grey beard')]
+label(d, (52, 73), 'Thin black bodies • large white eyes • fixed hair styles and accents', 22, (197, 215, 220))
+entries = [('tania', 'TANIA', 'Blue ribbon • long hair'), ('meem', 'MEEM', 'Pink ribbon + braid • long hair'),
+           ('husband', 'HUSBAND', 'Orange cap • short hair'), ('father', 'FATHER', 'Grey hair + beard')]
 for i, (name, title, desc) in enumerate(entries):
     x = 220 + i * 455
     rig.shadow(im, x, 900, 650, .20)
