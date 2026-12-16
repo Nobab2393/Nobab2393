@@ -169,14 +169,18 @@ def vault(im, cx, cy, s=1.0, dial=(2, 1, 3, 0), turn=0, glow=0.0, tremble=0.0, l
 
 def gas(im, t, k=1.0):
     """দেয়ালের ফাটল থেকে সবুজ বিষাক্ত ধোঁয়া।"""
+    k = max(0.0, float(k))
+    if k <= 0.03:
+        return im
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     rng = np.random.default_rng(12)
     for i in range(9):
         base_y = 1350 - i * 40
         cx = 120 + i * 105
-        rr = (150 + 90 * math.sin(t * 0.9 + i)) * k
-        d.ellipse([cx - rr, base_y - rr * 0.9 + math.sin(t + i) * 30,
+        rr = max(6.0, (150 + 90 * math.sin(t * 0.9 + i)) * k)
+        oy = math.sin(t + i) * min(24.0, rr * 0.7)
+        d.ellipse([cx - rr, base_y - rr * 0.9 + oy,
                    cx + rr, base_y + rr * 0.9], fill=(66, 210, 120, int(90 * k)))
     im.alpha_composite(lay.filter(ImageFilter.GaussianBlur(46)))
     return im

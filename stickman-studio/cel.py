@@ -100,7 +100,7 @@ def pose(**kw):
              eyes=1.0, brow=0.0, mouth=0.0, mshape="closed", lean=0.0,
              arm_l=(10, 8), arm_r=(-10, 8), step=0.0, head_drop=0.0, jaw=0.0, head=1.0,
              fist_l=0.0, fist_r=0.0, ankle_l=0.0, ankle_r=0.0, rot=0.0,
-             crouch=0.0, sweat=0.0, sweat_ph=0.0)
+             crouch=0.0, sweat=0.0, sweat_ph=0.0, blood=0.0)
     p.update(kw)
     return p
 
@@ -307,6 +307,20 @@ def draw(im, ch, **kw):
     ImageDraw.Draw(sh).ellipse([x - 150 * s, g - 16 * s, x + 150 * s, g + 18 * s],
                                fill=(0, 0, 0, 70))
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
+    if p["blood"] > 0.02:                       # রক্তের সরু ধারা
+        bh = p["blood"]
+        bx = hx + hr * 0.52
+        d.line([(bx, head_y - hr * 0.62), (bx + 6 * s, head_y - hr * 0.10),
+                (bx + 2 * s, head_y + hr * 0.34)],
+               fill=(186, 26, 30), width=max(3, int((5 + 4 * bh) * s)))
+        d.line([(hx + hr * 0.52, head_y + hr * 0.30), (hx + hr * 0.60, head_y + hr * 0.52)],
+               fill=(206, 40, 40), width=max(3, int(5 * s)))
+        if bh > 0.45:                            # নাক-ঠোঁটে রক্ত
+            d.line([(hx + hr * 0.10, head_y + hr * 0.42), (hx + hr * 0.02, head_y + hr * 0.66)],
+                   fill=(178, 24, 28), width=max(3, int(5 * s)))
+            d.ellipse([hx + hr * 0.18 - 5 * s, head_y + hr * 0.66 - 4 * s,
+                       hx + hr * 0.18 + 5 * s, head_y + hr * 0.66 + 5 * s], fill=(178, 24, 28))
+
     if p["sweat"] > 0.02:                       # ঘামের ফোঁটা
         n = int(2 + 3 * p["sweat"])
         for i in range(n):
