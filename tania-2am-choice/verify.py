@@ -22,8 +22,9 @@ with wave.open(str(P/'mix.wav'),'rb') as w:
     assert (w.getframerate(),w.getnchannels(),w.getnframes())==(SR,2,SR*50)
     a=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').reshape(-1,2).astype('float32')/32768
 peak=float(np.max(np.abs(a)));assert .8<peak<.95,peak
-quiet=a[round(21.12*SR):round(21.92*SR)];qr=float(np.sqrt(np.mean(quiet*quiet)));assert 0<qr<.08,qr
-print('Source: 50s, 18 exact-dialogue cues,',len(active),'speech-active windows captioned; quiet-beat RMS',round(qr,5))
+quiet=a[round(21.12*SR):round(21.92*SR)];qr=float(np.sqrt(np.mean(quiet*quiet)));assert qr<.0001,qr
+after=a[round(21.93*SR):round(22.35*SR)];ring_rms=float(np.sqrt(np.mean(after*after)));assert ring_rms>.01,ring_rms
+print('Source: 50s, 18 exact-dialogue cues,',len(active),'speech-active windows captioned; dead-silence RMS',round(qr,6),'ring RMS',round(ring_rms,4))
 sys.path.insert(0,str(P));import render,art_rig
 for local in np.arange(0,1.65,.02):
     v=render.V['meem'];c=round(local*SR);n=round(.045*SR);q=v[max(0,c-n//2):min(len(v),c+n//2)]
@@ -36,6 +37,13 @@ print('Lip sync opens on Meem speech; full-blink states recur for both lead char
 def decode(name,frames,duration):
     info=subprocess.run([FF,'-hide_banner','-i',str(ROOT/name)],capture_output=True,text=True).stderr
     assert '1080x1920' in info and '24 fps' in info and f'Duration: 00:00:{duration:05.2f}' in info,info
+    raw_a=subprocess.check_output([FF,'-v','error','-i',str(ROOT/name),'-map','0:a:0','-f','f32le','-ac','2','-ar',str(SR),'-'])
+    aa=np.frombuffer(raw_a,dtype='<f4').reshape(-1,2)
+    srms=rrms=0.0
+    if duration>=22:
+        silence=aa[round(21.12*SR):round(21.92*SR)]
+        srms=float(np.sqrt(np.mean(silence*silence)));assert srms<.0002,(name,'silence not preserved',srms)
+        ring=aa[round(21.93*SR):round(22.35*SR)];rrms=float(np.sqrt(np.mean(ring*ring)));assert rrms>.008,(name,'ring missing',rrms)
     raw=subprocess.check_output([FF,'-v','error','-i',str(ROOT/name),'-map','0:v:0','-vf','scale=64:64','-pix_fmt','gray','-f','rawvideo','-'])
     assert len(raw)==frames*4096,(name,len(raw),frames*4096)
     ar=np.frombuffer(raw,dtype=np.uint8).reshape(-1,64,64).astype('float32')
@@ -46,9 +54,11 @@ def decode(name,frames,duration):
     for value in check:
         run=run+1 if value<.005 else 0;best=max(best,run)
     assert best<=36,(name,'frozen run exceeds 1.5s',best)
-    print(name,':',frames,'frames decoded; moving-frame ratio',round(moving,3),'longest still run',best)
+    print(name,':',frames,'frames decoded; moving-frame ratio',round(moving,3),'longest still run',best,'silence RMS',round(srms,6),'ring RMS',round(rrms,4))
 decode('tania-2am-choice-acting-test.mp4',192,8)
 decode('tania-2am-choice-1080x1920.mp4',1200,50)
 decode('tania-2am-choice-end-card-1080x1920.mp4',1200,50)
 assert (P/'thumbnail.png').exists() and (P/'character-sheet.png').exists()
-print('Thumbnail and character sheet present. Listening review remains outstanding.')
+a=np.array(render.scene_loop(49.958));b=np.array(render.scene_message(0));assert np.array_equal(a,b),'final scene is not frame one'
+print('Final loop setup exactly matches frame one. Thumbnail and character sheet present.')
+print('Technical QC complete; subjective artwork, pronunciation and mix review remain outstanding.')

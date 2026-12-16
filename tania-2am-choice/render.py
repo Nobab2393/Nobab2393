@@ -58,7 +58,7 @@ def text(im,s,x,y,size=46,color=(255,255,255,255),center=False,outline=0):
     im.alpha_composite(p,(round(x),round(y)));return p
 
 def caption(c):
-    words=c['text'].split();key=('অফিস','৫০','টাকা','মীম','বিয়ে','বাবা','A—সব','B—চুপ','কমেন্টে')
+    words=c['text'].split();key=('কবুল','দেখা','অফিস','৫০','টাকা','বিকাশ','মীম','বিয়ে','বাবা','A—সব','B—চুপ','কমেন্টে')
     rows=[[]];width=[0]
     for w in words:
         col=(255,222,72,255) if any(k in w for k in key) else (255,255,255,255)
@@ -93,6 +93,14 @@ def phone_card(im,mode='message',x=390,y=300,w=610,h=920):
         text(im,'017XX-XXXXXX',x+66,y+172,48,(28,45,51,255));d.ellipse((x+w/2-58,y+330,x+w/2+58,y+446),fill=(48,154,89,255));d.polygon([(x+w/2-20,y+352),(x+w/2+30,y+388),(x+w/2-20,y+424)],fill=(250,250,240,255))
         text(im,'কল দেওয়া হচ্ছে...',x+90,y+500,34,(45,55,58,255))
 
+def scene_for_t(t):
+    if t<21.115:return 'bedroom'
+    if t<25.35:return 'corridor'
+    if t<33.45:return 'meem-room'
+    if t<35.35:return 'father-room'
+    if t<37.15:return 'meem-room'
+    if t<46.10:return 'choice-room'
+    return 'bedroom'
 def tania(im,t,x=400,g=1810,s=1.35,expr='normal',gesture='rest',look=0,prop=None,tilt=0):
     if gesture in ('phone','dial'):pose=gesture
     elif gesture=='hand_mouth' or gesture=='gasp':pose='gasp'
@@ -100,34 +108,35 @@ def tania(im,t,x=400,g=1810,s=1.35,expr='normal',gesture='rest',look=0,prop=None
     elif expr=='sad':pose='sad'
     elif expr=='thinking':pose='thinking'
     else:pose='base'
-    art_rig.draw(im,'tania',pose,x,g,900*s,t,expression=expr,eyes=eyes(t,.15),viseme=0,gesture=gesture,head_tilt=tilt)
+    art_rig.draw(im,'tania',pose,x,g,900*s,t,expression=expr,eyes=eyes(t,.6),viseme=0,gesture=gesture,head_tilt=tilt,scene=scene_for_t(t),timeline=True,look=look)
 def meem(im,t,x=820,g=1810,s=1.35,expr='normal',gesture='rest',look=-1,speaking=False):
     v=viseme('meem',t-35.35) if speaking else 0
-    art_rig.draw(im,'meem','base',x,g,900*s,t,expression=expr,eyes=eyes(t,1.2),viseme=v,gesture=gesture,head_tilt=-2)
+    art_rig.draw(im,'meem','base',x,g,900*s,t,expression=expr,eyes=eyes(t,1.2),viseme=v,gesture=gesture,head_tilt=-2,scene=scene_for_t(t),talking=speaking,timeline=True,look=look)
 
 def scene_message(t):
-    im=bg('bedroom');shade(im,42);art_rig.sleeping(im,'husband-sleep',805,1190,500,t)
-    tania(im,t,320,1975,1.58,'shocked','freeze',1,None,3)
-    d=ImageDraw.Draw(im);d.polygon([(440,0),(1080,0),(1080,1250),(570,980)],fill=(91,160,147,35))
+    im=bg('bedroom');shade(im,42);art_rig.sleeping(im,'husband-sleep',805,1190,500,t,'bedroom')
     phone_card(im,'message',492,330,520,730)
-    d.rounded_rectangle((48,70,805,160),18,fill=(8,16,28,230));text(im,'রাত ২টা | স্বামীর ফোন',510,90,47,(255,238,196,255),True)
-    text(im,'কাল কবুল বলার পরও',520,1120,52,(255,255,255,255),True,3)
-    text(im,'আগের মতোই দেখা হবে তো?',520,1190,44,(255,222,72,255),True,3)
+    tania(im,t,320,1975,1.58,'shocked','freeze',1,None,3)
+    light=Image.new('RGBA',(W,H),(0,0,0,0));ld=ImageDraw.Draw(light);ld.polygon([(440,0),(1080,0),(1080,1250),(570,980)],fill=(91,160,147,30));im.alpha_composite(light)
+    phone_card(im,'message',492,330,520,730)
+    d=ImageDraw.Draw(im);d.rounded_rectangle((48,70,805,160),18,fill=(8,16,28,230));text(im,'রাত ২টা | স্বামীর ফোন',510,90,47,(255,238,196,255),True)
+    text(im,'কাল কবুল বলার পরও',520,1120,52,(255,222,72,255),True,3)
+    text(im,'আগের মতোই দেখা হবে তো?',520,1190,44,(255,255,255,255),True,3)
     return im
 
 def scene_bedroom(t):
-    im=bg('bedroom');art_rig.sleeping(im,'husband-sleep',795,1190,530,t);tania(im,t,385,1815,1.38,'sad' if t>5.3 else 'normal','rest',1,None,2)
+    im=bg('bedroom');art_rig.sleeping(im,'husband-sleep',795,1190,530,t,'bedroom');tania(im,t,385,1650,1.38,'sad' if t>5.3 else 'normal','rest',1,None,2)
     d=ImageDraw.Draw(im);d.rounded_rectangle((50,76,785,156),16,fill=(8,16,28,225));text(im,'রাত ২টা | মিরপুর | লোডশেডিং',417,92,43,(239,238,218,255),True)
     return im
 
 def scene_clues(t):
-    im=bg('bedroom');shade(im,78);tania(im,t,215,1835,1.25,'shocked','freeze',1,None,2);phone_card(im,'clues',420,285,600,900)
+    im=bg('bedroom');shade(im,78);phone_card(im,'clues',420,285,600,900);tania(im,t,215,1650,1.25,'shocked','freeze',1,None,2);phone_card(im,'clues',420,285,600,900)
     d=ImageDraw.Draw(im);d.rounded_rectangle((54,1320,680,1430),16,fill=(219,62,83,235));text(im,'৫০,০০০ টাকা বিকাশ',367,1341,45,(255,255,255,255),True)
     text(im,'“টাকা লাগবে না।”',390,1460,47,(255,232,117,255),True,2)
     return im
 
 def scene_call(t):
-    im=bg('bedroom');shade(im,55);tania(im,t,220,1835,1.24,'thinking','dial',1,'phone',3);phone_card(im,'dial',440,350,560,780)
+    im=bg('bedroom');shade(im,55);phone_card(im,'dial',440,350,560,780);tania(im,t,220,1650,1.24,'thinking','dial',1,'phone',3);phone_card(im,'dial',440,350,560,780)
     return im
 
 def scene_corridor(t):
@@ -135,7 +144,7 @@ def scene_corridor(t):
     if open_k:
         d=ImageDraw.Draw(im);d.polygon([(758,360),(758+round(240*open_k),390),(758+round(240*open_k),1360),(758,1360)],fill=(4,10,16,255));d.line((758,360,758,1360),fill=(128,100,65,255),width=9)
     expr='shocked' if t>21.92 else 'thinking';gesture='freeze' if t<23.0 else 'hand_mouth'
-    tania(im,t,370,1815,1.38,expr,gesture,1,None,2)
+    tania(im,t,370,1650,1.38,expr,gesture,1,None,2)
     if 21.12<=t<25.3:
         d=ImageDraw.Draw(im)
         for i in range(3):d.arc((690-i*28,620-i*28,830+i*28,760+i*28),285,340,fill=(183,224,198,170),width=5)
@@ -143,21 +152,24 @@ def scene_corridor(t):
     return im
 
 def scene_reveal(t):
-    zoom=1.07 if t>=28.0 else 1.0;im=bg('meem-room',zoom)
-    tania(im,t,255,1840,1.32,'shocked','hand_mouth' if t<28.0 else 'drop',1,None,3)
-    meem(im,t,840,1840,1.38,'shocked' if t<31 else 'sad','freeze' if t<28.5 else 'drop',-1)
+    im=bg('meem-room')
+    tania(im,t,255,1640,1.32,'shocked','hand_mouth' if t<28.0 else 'drop',1,None,3)
+    meem(im,t,840,1640,1.38,'shocked' if t<31 else 'sad','freeze' if t<28.5 else 'drop',-1)
     if 28.0<=t<33.34:
         d=ImageDraw.Draw(im);d.rounded_rectangle((45,90,1035,205),18,fill=(105,26,43,230));text(im,'নিজের ছোট বোন মীম! কালই ওর বিয়ে!',540,116,48,(255,244,212,255),True)
     return im
 
 def scene_father(t):
-    im=bg('father-room');art_rig.sleeping(im,'father-sleep',810,1180,550,t);tania(im,t,370,1825,1.34,'sad','heart',1,None,4)
+    im=bg('father-room');art_rig.sleeping(im,'father-sleep',810,1180,550,t,'father-room');tania(im,t,370,1650,1.34,'sad','heart',1,None,4)
     return im
 
 def scene_meem(t):
-    # The film's single slow push-in lands on Meem's emotional line.
-    k=smooth((t-35.35)/1.67);im=bg('meem-room',1.0+0.07*k)
+    # The single slow push-in moves character and set together, so there is no cutout sliding.
+    k=smooth((t-35.35)/1.67);im=bg('meem-room')
     meem(im,t,650,1930,1.58,'sad','plead',0,True)
+    if k:
+        z=1.0+0.035*k;cw=round(W/z);ch=round(H/z);x=(W-cw)//2;y=(H-ch)//2
+        im=im.crop((x,y,x+cw,y+ch)).resize((W,H),Image.Resampling.BILINEAR)
     d=ImageDraw.Draw(im);d.rounded_rectangle((85,110,995,230),18,fill=(105,26,43,230));text(im,'আপা, বাবা মরে যাবে!',540,140,57,(255,244,212,255),True)
     return im
 
@@ -175,10 +187,14 @@ def choice_cards(im,t,end=False):
     d.rounded_rectangle((115,140,965,240),18,fill=(15,25,38,235));text(im,'তুমি হলে কী করতে?',540,160,58,(255,238,170,255),True)
 
 def scene_choice(t):
-    im=bg('choice-room');tania(im,t,540,1840,1.28,'sad','drop',0,None,0);choice_cards(im,t)
+    im=bg('choice-room');tania(im,t,540,1910,1.12,'sad','drop',0,None,0);choice_cards(im,t)
     return im
 
 def scene_loop(t):
+    # Return to the exact opening setup before the dialogue hard-cuts to frame one.
+    if t>=47.8:
+        local=0.0 if t>=49.708 else t-47.8
+        return scene_message(local)
     im=scene_message(t)
     d=ImageDraw.Draw(im);d.rounded_rectangle((65,1510,1015,1630),18,fill=(18,28,43,235));text(im,'কমেন্টে লেখো: A না B?',540,1540,54,(255,236,132,255),True)
     return im
@@ -208,15 +224,15 @@ def frame(t,alternate=False):
     subtitles(im,t)
     return im.convert('RGB')
 
-def render_file(seconds,name,test=False,alternate=False,audio_path=None):
+def render_file(seconds,name,test=False,alternate=False,audio_path=None,start=0.0):
     out=ROOT/name;cmd=[FF,'-y','-v','warning','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-']
     if audio_path:cmd+=['-i',str(audio_path)]
-    cmd+=['-t',str(seconds),'-c:v','libx264','-preset','medium','-crf','22','-pix_fmt','yuv420p']
+    cmd+=['-t',str(seconds),'-c:v','libx264','-preset','medium','-crf','22','-g','48','-keyint_min','48','-sc_threshold','0','-pix_fmt','yuv420p']
     if audio_path:cmd+=['-c:a','aac','-b:a','192k','-ar','48000']
     cmd+=['-movflags','+faststart',str(out)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     for i in range(round(seconds*FPS)):
-        t=i/FPS
+        t=start+i/FPS
         im=frame(t,alternate) if not test else test_frame(t)
         proc.stdin.write(im.tobytes())
         if i%(FPS*2)==0:print(name,'rendered',i/FPS,'/',seconds,flush=True)
@@ -227,7 +243,7 @@ def render_file(seconds,name,test=False,alternate=False,audio_path=None):
 def test_frame(t):
     im=bg('meem-room');expr='normal' if t<2 else ('shocked' if t<4 else 'sad');gesture='rest' if t<3 else ('freeze' if t<4 else 'plead');speaking=4.8<=t<6.5
     v=viseme('meem',t-4.8) if speaking else 0
-    art_rig.draw(im,'meem','base',620,1930,1395,t,expression=expr,eyes=eyes(t,1.2),viseme=v,gesture=gesture,head_tilt=-2)
+    art_rig.draw(im,'meem','base',620,1930,1395,t,expression=expr,eyes=eyes(t,1.2),viseme=v,gesture=gesture,head_tilt=-2,scene='meem-room',talking=speaking,test=True)
     if speaking:
         c={'start':0,'end':0,'text':'আপা, বাবা মরে যাবে!'};p=CAP[c['text']];im.alpha_composite(p,(0,H-120-p.height))
     return im.convert('RGB')

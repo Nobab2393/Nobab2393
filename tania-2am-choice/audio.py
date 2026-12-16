@@ -100,19 +100,23 @@ def make_audio():
         add(sfx,float(at),tone(3900+rng.uniform(-250,250),.055,.005,12),1)
     for at in np.arange(9.65,21.12,.5):add(sfx,float(at),tone(1550,.035,.014,18))
     add(sfx,0,pop());add(sfx,.08,kick(.28));add(sfx,49.75,pop())
-    for at in np.arange(21.92,37.0,.72):
+    for at in np.arange(25.35,37.0,.72):
         add(sfx,float(at),kick(.075));add(sfx,float(at+.18),kick(.052))
     ring=tone(860,.16,.035,8)+tone(1180,.16,.018,8)
-    for at in np.arange(21.14,21.92,.22):add(sfx,float(at),ring)
+    for at in np.arange(21.92,25.30,.22):add(sfx,float(at),ring)
     add(sfx,24.25,creak());add(sfx,28.48,kick(.36));add(sfx,28.50,noise(.45,.12,7,8))
     add(sfx,35.35,kick(.18));add(sfx,37.15,kick(.22))
-    # Dialogue-first mix. No sound is removed during the scripted 0.8-second music silence.
+    # Dialogue-first mix, then the scripted 0.8 seconds of true dead silence.
     sm=np.zeros(N,dtype='float32')
     for c in clips:
         j=round(c['start']*SR);k=min(N,round(c['end']*SR)+SR//4);sm[j:k]=1
     sm=np.convolve(sm,np.ones(2401,dtype='float32')/2401,mode='same')
     mix=voice+(music+sfx)*(1-.42*sm)
     mix*=.88/max(.10,float(np.max(np.abs(mix))))
+    j0,j1=round(21.115*SR),round(21.92*SR);fade=round(.02*SR)
+    mix[j0-fade:j0]*=np.linspace(1,0,fade,dtype='float32')
+    mix[j1:j1+fade]*=np.linspace(0,1,fade,dtype='float32')
+    mix[j0:j1]=0
     stereo=np.column_stack([mix,mix])
     with wave.open(str(P/'mix.wav'),'wb') as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((stereo*32767).astype('<i2').tobytes())
     def stamp(x):
