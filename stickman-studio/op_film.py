@@ -53,25 +53,25 @@ def span(a, thr=0.012):
 
 
 # ------------------------------------------------------------------ সময়রেখা
-BASE = {"o1": 0.35, "o2": 6.45, "o3": 15.75, "o4": 24.35, "o5": 31.35, "o6": 39.55}
+BASE = {"o1": 0.15, "o2": 5.52, "o3": 13.96, "o4": 22.82, "o5": 29.36, "o6": 36.50}
 ORDER = ["o1", "o2", "o3", "o4", "o5", "o6"]
 AUD = {c: load(os.path.join(WAV, c + ".wav")) for c in ORDER}
-LEN = {c: span(AUD[c])[1] for c in ORDER}
+SPAN = {c: span(AUD[c]) for c in ORDER}
+LEN = {c: SPAN[c][1] - SPAN[c][0] for c in ORDER}
 
 VO, _prev = {}, 0.0
 for c in ORDER:
-    st = max(BASE[c], _prev + 0.22)
+    st = max(BASE[c], _prev + 0.10)
     VO[c] = st
     _prev = st + LEN[c]
 VEND = {c: VO[c] + LEN[c] for c in ORDER}
 TAIL = _prev + 1.15
 DUR_REAL = max(DUR, TAIL)
 
-SHOTS = [(0.00, "hook"), (VO["o2"] - 0.25, "dubai"), (VO["o2"] + 3.35, "hospital"),
-         (VO["o3"] - 0.30, "bank"), (VO["o3"] + 3.55, "balcony"),
-         (VO["o4"] - 0.30, "peek"), (VO["o4"] + 1.10, "trace"),
-         (VO["o5"] - 0.30, "dilemma"), (VO["o6"] - 0.30, "choice"),
-         (DUR - 2.60, "loop")]
+SHOTS = [(0.0, "hook"), (VO["o2"] - 0.10, "dubai"), (7.80, "hospital"),
+         (10.90, "bank"), (VO["o3"] - 0.10, "balcony"), (17.60, "peek"),
+         (20.60, "trace"), (25.30, "dilemma"), (30.41, "fiancee"),
+         (34.21, "choice"), (DUR - 2.00, "loop")]
 
 
 def shot_at(t):
@@ -201,10 +201,10 @@ def s_bkash50(t, ref="কালকের রাতটা দারুণ ছি�
     d.ellipse([sw / 2 - 74, 286, sw / 2 + 74, 434], fill=(34, 160, 96, 255))
     d.line([(sw / 2 - 32, 362), (sw / 2 - 6, 390), (sw / 2 + 36, 334)], fill=(255, 255, 255), width=14)
     en(scr, (sw / 2, 486), amt, 60, (28, 26, 32), 0)
-    B.draw(scr, (sw / 2, 556), "সফলভাবে পাঠানো হয়েছে", 32, (90, 86, 92), weight=700, anchor="ma")
-    rows = [("To", "01XXX-XXXXXX"), ("Reference", None), ("Date", "Today, 11:52 PM"),
+    B.draw(scr, (sw / 2, 552), "সফলভাবে পাঠানো হয়েছে", 30, (90, 86, 92), weight=700, anchor="ma")
+    rows = [("To", "01XXX-XXXXXX"), ("Reference", None), ("Date", "Today, 11:50 PM"),
             ("From", "01XXX-XXXXXX")]
-    y = 600
+    y = 632
     for k2, v2 in rows:
         d.line([(54, y - 14), (sw - 54, y - 14)], fill=(228, 224, 220), width=3)
         K.enl(scr, 54, y, k2, 28, (120, 116, 122), 0)
@@ -212,19 +212,18 @@ def s_bkash50(t, ref="কালকের রাতটা দারুণ ছি�
             q = "“" + ref + "”"
             words, lines, cur = q.split(), [], []
             for wd in words:
-                if B.width(" ".join(cur + [wd]), 23) > sw - 250 and cur:
+                if B.width(" ".join(cur + [wd]), 24) > sw - 150 and cur:
                     lines.append(" ".join(cur)); cur = [wd]
                 else:
                     cur.append(wd)
             if cur:
                 lines.append(" ".join(cur))
             for li, ln in enumerate(lines[:2]):
-                wd2 = B.width(ln, 23)
-                B.draw(scr, (sw - 46 - wd2, y + li * 30), ln, 23, (176, 30, 80),
+                B.draw(scr, (54, y + 36 + li * 32), ln, 24, (176, 30, 80),
                        weight=700, anchor="la")
         elif v2:
-            K.enr(scr, sw - 54, y, v2, 30, (34, 32, 38), 0)
-        y += 112
+            K.enr(scr, sw - 54, y, v2, 28, (34, 32, 38), 0)
+        y += 116
     return scr
 
 
@@ -251,8 +250,8 @@ def s_bank(t, bal="BDT 10,00,000"):
     yy = 440
     for lab, amt2, col in items:
         d.line([(30, yy), (sw - 30, yy)], fill=(34, 58, 88), width=2)
-        B.draw(scr, (40, yy + 22), lab, 30, (222, 232, 244), weight=700, anchor="la")
-        en(scr, (sw - 60, yy + 22), amt2, 30, col, 0)
+        B.draw(scr, (40, yy + 24), lab, 27, (222, 232, 244), weight=700, anchor="la")
+        K.enr(scr, sw - 40, yy + 22, amt2, 26, col, 0)
         yy += 104
     return scr
 
@@ -418,8 +417,33 @@ def shot_hook(t):
 
 
 def shot_dubai(t):
-    tt = t - SHOTS[1][0]
+    tt = t - S0["dubai"]
     im = plate(bg_dubai)
+    lay0 = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d0 = ImageDraw.Draw(lay0)
+    # দূরের দুবাই স্কাইলাইন
+    sk = [(0, 1560, 90, 300), (70, 1500, 70, 360), (130, 1600, 110, 260),
+          (230, 1470, 60, 390), (280, 1560, 120, 300), (390, 1520, 80, 340),
+          (455, 1440, 46, 420), (492, 1500, 96, 360), (580, 1560, 70, 300),
+          (640, 1490, 120, 370), (750, 1580, 90, 280), (830, 1520, 110, 340),
+          (930, 1560, 150, 300)]
+    for x, y, w, h in sk:
+        d0.rectangle([x, y, x + w, y + h], fill=(214, 186, 168, 255))
+    # বুর্জ খলিফা
+    d0.polygon([(430, 1440), (455, 1180), (470, 1290), (487, 1440)], fill=(206, 178, 162, 255))
+    # ক্রেন
+    d0.line([(1010, 1900), (1010, 980)], fill=(150, 116, 86, 255), width=14)
+    d0.line([(820, 1000), (1080, 1020)], fill=(150, 116, 86, 255), width=10)
+    d0.line([(1010, 980), (860, 1010)], fill=(150, 116, 86, 255), width=6)
+    d0.line([(900, 1006), (900, 1300)], fill=(130, 100, 76, 255), width=4)
+    d0.rectangle([880, 1300, 920, 1330], fill=(120, 92, 70, 255))
+    # ভারা (স্ক্যাফোল্ড)
+    for xx in (60, 250, 760, 980):
+        d0.line([(xx, 880), (xx, 1900)], fill=(150, 118, 88, 210), width=9)
+    for yy in (1020, 1240, 1460, 1680):
+        d0.line([(40, yy), (1010, yy)], fill=(150, 118, 88, 150), width=6)
+    im.alpha_composite(lay0)
+    im = K._glow_add(im.convert("RGB"), 700, 1500, 900, (255, 232, 190), 0.20).convert("RGBA")
     # তাপ কাঁপা
     im = im.filter(ImageFilter.GaussianBlur(0.6))
     im = K.dust(im, t, 0.6, (255, 236, 196))
@@ -446,7 +470,9 @@ def shot_dubai(t):
 
 
 def shot_hospital(t):
-    tt = t - SHOTS[2][0]
+    tt = t - S0["hospital"]
+    if tt > 2.00:
+        return shot_hospital_bed(t)
     im = plate(bg_hospital)
     im = K.dust(im, t, 0.35, (255, 255, 255))
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -454,27 +480,115 @@ def shot_hospital(t):
     d.rectangle([0, 1490, W, H], fill=(96, 104, 108, 255))
     d.line([(0, 1490), (W, 1490)], fill=(70, 78, 82, 255), width=8)
     im.alpha_composite(lay)
-    im = prescription(im, 540, 1000, s=1.02, reveal=clamp((tt - 0.25) / 1.1))
-    return cam(im, 1.02 + 0.08 * K.ease(tt / 3.2), 540, 1000)
+    im = prescription(im, 540, 982, s=1.10, reveal=clamp((tt - 0.10) / 0.55))
+    return cam(im, 1.03 + 0.05 * K.ease(tt / 1.8), 540, 1000)
+
+
+def shot_hospital_bed(t):
+    """মা — বিছানায় শুয়ে, অক্সিজেন, মনিটর (ক্লোজ)।"""
+    tt = t - (S0["hospital"] + 2.00)
+    im = plate(bg_hospital)
+    im = im.filter(ImageFilter.GaussianBlur(5.0))
+    im = K._glow_add(im.convert("RGB"), 540, 760, 660, (198, 226, 240), 0.30).convert("RGBA")
+    # মাথার পেছনের বালিশ
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([190, 590, 790, 1120], radius=120, fill=(240, 246, 250),
+                        outline=(186, 198, 210), width=6)
+    im.alpha_composite(lay)
+    im = K.actor(im, cel.CHAR["ma"], x=470, ground=1500, scale=1.62,
+                 tint=(206, 228, 240), tint_k=0.22, hit_at=(540, 800), cool=(156, 168, 192),
+                 eyes=0.38 * K.blink(t, 1.6, 4.4), brow=-0.18, mouth=0.04, mshape="OO",
+                 tilt=0.17, turn=0.06, head_drop=10 + 1.6 * math.sin(t * 1.3),
+                 breath=0.35 + 0.35 * math.sin(t * 1.5), sway=0.6 * math.sin(t * 0.6),
+                 arm_l=(6, 12), arm_r=(-6, 12), fist_l=0.15, fist_r=0.15, shadow=0.0)
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    # কম্বল (বুকের নিচ থেকে ফ্রেমের নিচ পর্যন্ত)
+    d.rounded_rectangle([-40, 1360, W + 40, H + 40], radius=36, fill=(206, 222, 234),
+                        outline=(158, 176, 190), width=7)
+    d.rounded_rectangle([-20, 1364, W + 20, 1436], radius=30, fill=(232, 241, 247))
+    for k3 in range(9):
+        d.line([(70 + k3 * 128, 1440), (40 + k3 * 128, 1930)], fill=(190, 208, 222), width=5)
+    # অক্সিজেন ক্যানুলা
+    d.line([(470 - 30, 930), (470 - 92, 1000), (470 - 60, 1080)], fill=(206, 240, 236), width=7)
+    d.line([(470 - 92, 1000), (470 - 150, 1012)], fill=(206, 240, 236), width=7)
+    im.alpha_composite(lay)
+    # মনিটর (ডান-উপরে)
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([700, 470, 1040, 690], radius=18, fill=(10, 16, 22), outline=(92, 112, 126), width=6)
+    for k3 in range(32):
+        x = 716 + k3 * 9
+        y = 588 - (62 if k3 % 8 in (1, 2) else 0)
+        d.line([(x, 588), (x + 9, y)], fill=(120, 240, 180), width=5)
+    B.draw(lay, (716, 492), "72 bpm", 28, (140, 240, 190), weight=700, anchor="la")
+    B.draw(lay, (716, 636), "SpO2  94", 28, (150, 210, 250), weight=700, anchor="la")
+    im.alpha_composite(lay)
+    return cam(im, 1.06 + 0.07 * K.ease(tt / 1.4), 500, 980)
+
+
+def shot_shoshur(t):
+    """হবু শ্বশুর — নিজের ঘরে, ফোনে ভাবীর মেসেজ পড়ে হাসছে।"""
+    tt = t - (VO["o4"] + 1.9)
+    im = K.room(t, dark=0.55, lamp_k=0.0, rain_k=0.4, dust_k=0.8).convert("RGBA")
+    im = K._glow_add(im.convert("RGB"), 520, 1000, 620, (120, 168, 236), 0.20).convert("RGBA")
+    im = K.actor(im, cel.CHAR["shoshur"], x=470, ground=1930, scale=1.52,
+                 tint=(150, 186, 240), tint_k=0.16, hit_at=(520, 1000), cool=(112, 132, 186),
+                 eyes=0.55 * K.blink(t, 2.2, 3.4), brow=0.25, mouth=0.35, mshape="EE",
+                 tilt=-0.13, turn=-0.16, head_drop=15,
+                 breath=0.5 + 0.5 * math.sin(t * 2.0), sway=1.6 * math.sin(t * 1.1),
+                 arm_l=(10, 18), arm_r=(-56, 74), fist_l=0.3, fist_r=0.7, shadow=0.45)
+    # হাতের ফোন
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([608, 1180, 792, 1440], radius=22, fill=(14, 14, 18),
+                        outline=(78, 82, 94), width=6)
+    d.rounded_rectangle([622, 1198, 778, 1422], radius=14, fill=(244, 244, 246))
+    d.rectangle([622, 1198, 778, 1268], fill=(226, 19, 110))
+    B.draw(lay, (700, 1212), "bKash", 28, (255, 255, 255), weight=800, anchor="ma")
+    B.draw(lay, (700, 1292), "৫০,০০০", 34, (30, 28, 34), weight=800, anchor="ma")
+    B.draw(lay, (700, 1356), "পাঠানো হয়েছে", 20, (110, 106, 112), weight=700, anchor="ma")
+    im.alpha_composite(lay)
+    return cam(im, 1.05 + 0.05 * K.ease(tt / 1.0), 520, 1120)
+
+
+def shot_fiancee(t):
+    """হবু স্ত্রী — বিয়ের কার্ড হাতে, কিছুই জানে না।"""
+    tt = t - (VO["o5"] + 1.05)
+    im = K.room(t, dark=0.42, lamp_k=0.9, rain_k=0.4, dust_k=0.9).convert("RGBA")
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rectangle([0, 1520, W, H], fill=(64, 46, 36, 255))
+    d.line([(0, 1520), (W, 1520)], fill=(34, 24, 20, 255), width=8)
+    im.alpha_composite(lay)
+    im = K.actor(im, cel.CHAR["fiancee"], x=486, ground=1770, scale=1.34,
+                 tint=(255, 206, 160), tint_k=0.18, hit_at=(813, 1150), cool=(150, 150, 176),
+                 eyes=0.9 * K.blink(t, 0.4, 3.2), brow=0.1, mouth=0.28, mshape="EE",
+                 tilt=0.12, turn=-0.10, head_drop=8,
+                 breath=0.5 + 0.5 * math.sin(t * 1.8), sway=2.0 * math.sin(t * 0.9),
+                 arm_l=(30, 40), arm_r=(-26, 56), fist_l=0.5, fist_r=0.45, shadow=0.5)
+    im = wedding_card(im, 700, 1470, s=0.54)
+    return cam(im, 1.04 + 0.05 * K.ease(tt / 2.5), 540, 1240)
 
 
 def shot_bank(t):
-    tt = t - SHOTS[3][0]
+    tt = t - S0["bank"]
     im = darkroom(t, 0.50)
     im = K._glow_add(im.convert("RGB"), 690, 1000, 700, (110, 160, 230), 0.20).convert("RGBA")
-    im = K.actor(im, cel.CHAR["bhabi"], x=222, ground=1960, scale=1.44,
+    im = K.actor(im, cel.CHAR["bhabi"], x=352, ground=1960, scale=1.30,
                  tint=(140, 178, 238), tint_k=0.14, hit_at=(690, 1000), cool=(114, 134, 188),
                  eyes=0.92 * K.blink(t, 2.1, 3.5), brow=0.1, mouth=0.16, mshape="OO",
                  tilt=0.10, turn=0.22, sway=2.2 * math.sin(t * 0.7),
                  breath=0.5 + 0.5 * math.sin(t * 1.8),
                  arm_l=(14, 24), arm_r=(-22, 40), fist_l=0.32, fist_r=0.4,
                  shadow=0.5, shadow_w=320, back_shadow=0.16)
-    im = K.phone(im, 762, 1010, s=0.76, screen=s_bank(t), glow=0.95, angle=-3.0, rim=0.9)
+    im = K.phone(im, 792, 1010, s=0.70, screen=s_bank(t), glow=0.95, angle=-3.0, rim=0.9)
     return cam(im, 1.03 + 0.06 * K.ease(tt / 3.4), 540, 1120)
 
 
 def shot_balcony(t):
-    tt = t - SHOTS[4][0]
+    tt = t - S0["balcony"]
     im = plate(bg_balcony)
     im = K.dust(im, t, 0.7, (210, 224, 255))
     # ভাবী — ফোন কানে, ফিসফিস
@@ -501,10 +615,10 @@ def shot_balcony(t):
 
 
 def shot_peek(t):
-    tt = t - SHOTS[5][0]
+    tt = t - S0["peek"]
     im = darkroom(t, 0.66)
     im = K._glow_add(im.convert("RGB"), 470, 960, 760, (110, 160, 230), 0.26).convert("RGBA")
-    im = K.phone(im, 470, 940, s=0.98, screen=s_bkash50(t), glow=1.0, angle=-2.0, rim=1.0)
+    im = K.phone(im, 452, 928, s=0.84, screen=s_bkash50(t), glow=1.0, angle=-2.0, rim=1.0)
     im = K.actor(im, cel.CHAR["riyad"], x=852, ground=2080, scale=1.50,
                  tint=(150, 186, 240), tint_k=0.16, hit_at=(470, 960), cool=(112, 132, 186),
                  eyes=0.5 * K.blink(t, 2.6, 2.4), brow=0.55, mouth=0.20, mshape="OO",
@@ -516,7 +630,9 @@ def shot_peek(t):
 
 
 def shot_trace(t):
-    tt = t - SHOTS[6][0]
+    tt = t - S0["trace"]
+    if tt > 1.90:
+        return shot_shoshur(t)
     im = darkroom(t, 0.66)
     im = K._glow_add(im.convert("RGB"), 700, 980, 760, (110, 160, 230), 0.24).convert("RGBA")
     im = K.actor(im, cel.CHAR["riyad"], x=210, ground=2040, scale=1.54,
@@ -532,7 +648,7 @@ def shot_trace(t):
 
 
 def shot_dilemma(t):
-    tt = t - SHOTS[7][0]
+    tt = t - S0["dilemma"]
     im = darkroom(t, 0.58)
     im = K._glow_add(im.convert("RGB"), 300, 900, 560, (255, 186, 120), 0.16).convert("RGBA")
     # টেবিল
@@ -554,6 +670,19 @@ def shot_dilemma(t):
                  breath=0.6 + 0.4 * math.sin(t * 2.8),
                  arm_l=(20, 40), arm_r=(-38, 70), fist_l=0.4, fist_r=0.8,
                  shadow=0.45, shadow_w=280)
+    # ১/২ চিপ
+    ca = clamp((tt - 3.0) / 0.5)
+    if ca > 0:
+        lay2 = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        d2 = ImageDraw.Draw(lay2)
+        for i2, (lab, col) in enumerate((("১", (176, 52, 48)), ("২", (54, 92, 150)))):
+            x0 = 92 + i2 * 470
+            d2.rounded_rectangle([x0, 300, x0 + 420, 392], radius=18, fill=(12, 10, 14, 220),
+                                 outline=col + (255,), width=5)
+            B.draw(lay2, (x0 + 210, 314), lab, 52, (250, 246, 244), weight=800, anchor="ma")
+        if ca < 0.999:
+            lay2.putalpha(lay2.getchannel("A").point(lambda v: int(v * ca)))
+        im.alpha_composite(lay2)
     # ঘড়ির টিক
     a = clamp((tt - 0.6) / 0.5)
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -565,7 +694,7 @@ def shot_dilemma(t):
 
 
 def shot_choice(t):
-    tt = t - SHOTS[8][0]
+    tt = t - S0["choice"]
     im = darkroom(t, 0.70)
     im = K.actor(im, cel.CHAR["riyad"], x=540, ground=1960, scale=1.55,
                  tint=(150, 180, 220), tint_k=0.10, hit_at=(540, 700), cool=(110, 126, 170),
@@ -573,7 +702,7 @@ def shot_choice(t):
                  tilt=0.02, turn=0.0, head_drop=2, sway=1.0 * math.sin(t * 0.6),
                  breath=0.5 + 0.5 * math.sin(t * 1.6),
                  arm_l=(10, 16), arm_r=(-10, 16), fist_l=0.3, fist_r=0.3, shadow=0.5)
-    im = im.convert("RGB")
+    im = im.convert("RGBA")
     a = clamp((tt - 0.2) / 0.6)
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
@@ -581,12 +710,12 @@ def shot_choice(t):
     cards = [("১", "ভাইকে সব বলে দেওয়া", "ভাই মরবে, বিয়ে ভাঙবে", (176, 52, 48), 0),
              ("২", "চুপ থেকে ব্যবস্থা", "টাকা নিয়ে পালাবে দুজন", (54, 92, 150), 1)]
     for tag, head, sub, col, i in cards:
-        y0 = 940 + i * 400
+        y0 = 760 + i * 352
         ap = clamp((tt - (0.5 + i * 0.4)) / 0.45)
         if ap <= 0:
             continue
         off = int(24 * (1 - K.ease(ap)))
-        d.rounded_rectangle([70, y0 + off, W - 70, y0 + 320 + off], radius=26,
+        d.rounded_rectangle([70, y0 + off, W - 70, y0 + 292 + off], radius=26,
                             fill=(18, 17, 22, 244), outline=col + (245,), width=6)
         d.rounded_rectangle([100, y0 + 30 + off, 210, y0 + 140 + off], radius=18, fill=col + (255,))
         B.draw(lay, (155, y0 + 46 + off), tag, 62, (255, 250, 250), weight=800, anchor="ma")
@@ -600,38 +729,41 @@ def shot_choice(t):
 
 
 def shot_loop(t):
-    tt = t - (DUR - 2.60)
+    tt = t - (DUR - 2.00)
     im = Image.new("RGBA", (W, H), (255, 255, 255, 255))
     if tt < 0.16:
         return im
-    if tt >= 0.62:
-        return shot_hook(max(0.0, tt - 0.62))
+    if tt >= 0.40:
+        return shot_hook(0.0)
     return cam(im, 1.05, 540, 1000)
 
 
+S0 = {k: v for v, k in SHOTS}
 SHOT_FN = {"hook": shot_hook, "dubai": shot_dubai, "hospital": shot_hospital,
-           "bank": shot_bank, "balcony": shot_balcony, "peek": shot_peek,
-           "trace": shot_trace, "dilemma": shot_dilemma, "choice": shot_choice,
+           "hospital_bed": shot_hospital_bed, "bank": shot_bank, "balcony": shot_balcony,
+           "peek": shot_peek, "trace": shot_trace, "shoshur": shot_shoshur,
+           "dilemma": shot_dilemma, "fiancee": shot_fiancee, "choice": shot_choice,
            "loop": shot_loop}
 
 
 # ------------------------------------------------------------------ ক্যাপশন
 CAPS = [
-    (VO["o2"] - 0.20, VO["o2"] + 3.3, "দুবাইয়ে বড় ভাই — মায়ের হার্ট সার্জারির ১০ লাখ",
+    (S0["dubai"], S0["hospital"], "দুবাইয়ে বড় ভাই — অপারেশন ১০ লাখ টাকা",
      ["দুবাইয়ে", "১০ লাখ"], []),
-    (VO["o3"] - 0.15, VO["o3"] + 1.0, "ল্যাবএইড, ধানমন্ডি — ওপেন হার্ট সার্জারি", ["ল্যাবএইড"], []),
-    (VO["o3"] + 0.9, VO["o3"] + 3.4, "সব টাকা ছিল ভাবীর ব্যাংক একাউন্টে", ["ভাবীর"], []),
-    (VO["o3"] + 3.4, VO["o4"] - 0.35, "লোডশেডিংয়ের রাতে ভাবী বারান্দায় ফিসফিস…", ["ফিসফিস"], []),
-    (VO["o4"] - 0.30, VO["o4"] + 1.0, "৫০ হাজার গেল অচেনা এক নাম্বারে", ["অচেনা"], []),
-    (VO["o4"] + 1.0, VO["o5"] - 0.40, "ট্রেস করতেই নাম এল — রিয়াদের নিজের হবু শ্বশুর!",
+    (S0["hospital"], S0["bank"], "ল্যাবএইড, ধানমন্ডি — ওপেন হার্ট সার্জারি", ["ল্যাবএইড"], []),
+    (S0["bank"], S0["balcony"], "সব টাকা ছিল ভাবীর ব্যাংক একাউন্টে", ["ভাবীর"], []),
+    (S0["balcony"], S0["peek"], "লোডশেডিংয়ের রাতে ভাবী বারান্দায় ফিসফিস…", ["ফিসফিস"], []),
+    (S0["peek"], S0["trace"], "৫০ হাজার গেল অচেনা এক নাম্বারে", ["অচেনা"], []),
+    (S0["trace"], S0["dilemma"], "ট্রেস করতেই নাম এল — রিয়াদের নিজের হবু শ্বশুর!",
      ["হবু শ্বশুর"], []),
-    (VO["o5"] - 0.25, VO["o5"] + 4.6, "১ — ভাইকে বললে মরবে, বিয়ে ভাঙবে", ["মরবে"], []),
-    (VO["o5"] + 4.6, VO["o6"] - 0.25, "২ — চুপ থাকলে টাকা নিয়ে পালাবে", ["পালাবে"], []),
+    (S0["dilemma"], S0["fiancee"], "রাত ১২টা — ১ নাকি ২?", ["১ নাকি ২"], []),
+    (S0["fiancee"], S0["choice"], "হবু স্ত্রী বিয়ের কার্ড হাতে — কিছুই জানে না", [], []),
+    (S0["choice"], DUR - 2.1, "দুটোই ধ্বংস — তুমি কী করতে?", [], ["দুটোই ধ্বংস"]),
 ]
 
 
 def draw_caps(im, t):
-    if t > DUR - 2.7:
+    if t > DUR - 2.1:
         return im
     for (a, b, txt, yk, rk) in CAPS:
         if a <= t <= b:
@@ -640,7 +772,7 @@ def draw_caps(im, t):
                 al = (t - a) / 0.10
             if t > b - 0.12:
                 al = max(0.0, (b - t) / 0.12)
-            size = 52
+            size = 46
             words = txt.split()
             lines, cur = [], []
             for wd in words:
@@ -751,7 +883,10 @@ def build_audio():
         a = AUD[c]
         wet = np.convolve(a, np.ones(1200) / 1200, mode="same") * 0.4
         sig = (a + wet * 0.16).astype(np.float32)
-        j = int(VO[c] * SR)
+        j = int((VO[c] - SPAN[c][0]) * SR)
+        if j < 0:
+            sig = sig[-j:]
+            j = 0
         if j >= n:
             continue
         m = max(0, min(len(sig), n - j))
