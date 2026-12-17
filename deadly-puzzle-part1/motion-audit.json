@@ -1,0 +1,11 @@
+{
+  "character": "Orko",
+  "visible_characters": 1,
+  "walk_cycles_checked": 3,
+  "maximum_stance_foot_excursion_px": 8.526512829121202e-14,
+  "both_knees_forward_both_directions": true,
+  "impact_slow_motion_seconds": 0.5,
+  "timer_start_seconds": 27.0,
+  "timer_mode": "real-time countdown",
+  "villain_reveal": false
+}

@@ -1,0 +1,236 @@
+{
+  "duration": 50.0,
+  "fps": 24,
+  "sample_rate": 48000,
+  "voices": {
+    "narrator": "voice-66"
+  },
+  "clips": [
+    {
+      "name": "hook_a",
+      "source": "hook_a",
+      "offset": 0,
+      "start": 0.05,
+      "end": 2.53,
+      "text": "এই বাক্সটা যে খুলতে পারবে,"
+    },
+    {
+      "name": "hook_b",
+      "source": "hook_b",
+      "offset": 0,
+      "start": 2.55,
+      "end": 4.954,
+      "text": "সে পাবে বিশ্বের সবচেয়ে বড় গুপ্তধন!"
+    },
+    {
+      "name": "hook_c",
+      "source": "hook_c",
+      "offset": 0,
+      "start": 5.15,
+      "end": 9.23,
+      "text": "কিন্তু প্রথম ভুলেই... নিশ্চিত মৃত্যু!"
+    },
+    {
+      "name": "setup_a1",
+      "source": "setup_a",
+      "offset": 0,
+      "start": 9.55,
+      "end": 12.600000000000001,
+      "text": "বিশ্বের সেরা কোড-ব্রেকার অর্কর কাছে"
+    },
+    {
+      "name": "setup_a2",
+      "source": "setup_a",
+      "offset": 3.05,
+      "start": 12.68,
+      "end": 16.67,
+      "text": "আজ এসেছে এই ৩০০ বছরের পুরনো ‘টাইম-লক কিউব’।"
+    },
+    {
+      "name": "setup_b",
+      "source": "setup_b",
+      "offset": 0,
+      "start": 16.93,
+      "end": 22.09,
+      "text": "শর্ত একটাই—৩টি লজিক্যাল ধাঁধার সমাধান করতে হবে।"
+    },
+    {
+      "name": "action_a",
+      "source": "action_a",
+      "offset": 0,
+      "start": 22.4,
+      "end": 26.799999999999997,
+      "text": "অর্ক প্রথম ক্লু-টা মিলিয়ে ভাবলো সে জিতে গেছে!"
+    },
+    {
+      "name": "action_b1",
+      "source": "action_b",
+      "offset": 0,
+      "start": 27.05,
+      "end": 28.880000000000003,
+      "text": "কিন্তু ডায়ালটা ঘুরতেই"
+    },
+    {
+      "name": "action_b2",
+      "source": "action_b",
+      "offset": 1.83,
+      "start": 29.0,
+      "end": 32.13,
+      "text": "বাক্স থেকে বেরিয়ে এলো একটা ডিজিটাল টাইমার—"
+    },
+    {
+      "name": "action_c",
+      "source": "action_c",
+      "offset": 0,
+      "start": 32.4,
+      "end": 35.08,
+      "text": "আর সময় মাত্র ৬০ সেকেন্ড!"
+    },
+    {
+      "name": "cliff_a1",
+      "source": "cliff_a",
+      "offset": 0,
+      "start": 35.45,
+      "end": 37.400000000000006,
+      "text": "বাক্সে লেখা উঠলো—"
+    },
+    {
+      "name": "cliff_a2",
+      "source": "cliff_a",
+      "offset": 1.95,
+      "start": 37.55,
+      "end": 40.72,
+      "text": "‘তুমি প্রথম ভুলটি করে ফেলেছো!’"
+    },
+    {
+      "name": "cliff_b",
+      "source": "cliff_b",
+      "offset": 0,
+      "start": 40.95,
+      "end": 43.99,
+      "text": "অর্কর পেছনে আসলে কী দাঁড়িয়ে আছে?"
+    },
+    {
+      "name": "cliff_c",
+      "source": "cliff_c",
+      "offset": 0,
+      "start": 44.25,
+      "end": 48.769999999999996,
+      "text": "জানতে এখনই লাইক দিয়ে পার্ট-২ (Part 2) এর জন্য ফলো করুন!"
+    }
+  ],
+  "cues": [
+    {
+      "name": "hook_a",
+      "source": "hook_a",
+      "offset": 0,
+      "start": 0.05,
+      "end": 2.53,
+      "text": "এই বাক্সটা যে খুলতে পারবে,"
+    },
+    {
+      "name": "hook_b",
+      "source": "hook_b",
+      "offset": 0,
+      "start": 2.55,
+      "end": 4.954,
+      "text": "সে পাবে বিশ্বের সবচেয়ে বড় গুপ্তধন!"
+    },
+    {
+      "name": "hook_c",
+      "source": "hook_c",
+      "offset": 0,
+      "start": 5.15,
+      "end": 9.23,
+      "text": "কিন্তু প্রথম ভুলেই... নিশ্চিত মৃত্যু!"
+    },
+    {
+      "name": "setup_a1",
+      "source": "setup_a",
+      "offset": 0,
+      "start": 9.55,
+      "end": 12.600000000000001,
+      "text": "বিশ্বের সেরা কোড-ব্রেকার অর্কর কাছে"
+    },
+    {
+      "name": "setup_a2",
+      "source": "setup_a",
+      "offset": 3.05,
+      "start": 12.68,
+      "end": 16.67,
+      "text": "আজ এসেছে এই ৩০০ বছরের পুরনো ‘টাইম-লক কিউব’।"
+    },
+    {
+      "name": "setup_b",
+      "source": "setup_b",
+      "offset": 0,
+      "start": 16.93,
+      "end": 22.09,
+      "text": "শর্ত একটাই—৩টি লজিক্যাল ধাঁধার সমাধান করতে হবে।"
+    },
+    {
+      "name": "action_a",
+      "source": "action_a",
+      "offset": 0,
+      "start": 22.4,
+      "end": 26.799999999999997,
+      "text": "অর্ক প্রথম ক্লু-টা মিলিয়ে ভাবলো সে জিতে গেছে!"
+    },
+    {
+      "name": "action_b1",
+      "source": "action_b",
+      "offset": 0,
+      "start": 27.05,
+      "end": 28.880000000000003,
+      "text": "কিন্তু ডায়ালটা ঘুরতেই"
+    },
+    {
+      "name": "action_b2",
+      "source": "action_b",
+      "offset": 1.83,
+      "start": 29.0,
+      "end": 32.13,
+      "text": "বাক্স থেকে বেরিয়ে এলো একটা ডিজিটাল টাইমার—"
+    },
+    {
+      "name": "action_c",
+      "source": "action_c",
+      "offset": 0,
+      "start": 32.4,
+      "end": 35.08,
+      "text": "আর সময় মাত্র ৬০ সেকেন্ড!"
+    },
+    {
+      "name": "cliff_a1",
+      "source": "cliff_a",
+      "offset": 0,
+      "start": 35.45,
+      "end": 37.400000000000006,
+      "text": "বাক্সে লেখা উঠলো—"
+    },
+    {
+      "name": "cliff_a2",
+      "source": "cliff_a",
+      "offset": 1.95,
+      "start": 37.55,
+      "end": 40.72,
+      "text": "‘তুমি প্রথম ভুলটি করে ফেলেছো!’"
+    },
+    {
+      "name": "cliff_b",
+      "source": "cliff_b",
+      "offset": 0,
+      "start": 40.95,
+      "end": 43.99,
+      "text": "অর্কর পেছনে আসলে কী দাঁড়িয়ে আছে?"
+    },
+    {
+      "name": "cliff_c",
+      "source": "cliff_c",
+      "offset": 0,
+      "start": 44.25,
+      "end": 48.769999999999996,
+      "text": "জানতে এখনই লাইক দিয়ে পার্ট-২ (Part 2) এর জন্য ফলো করুন!"
+    }
+  ]
+}
