@@ -165,45 +165,43 @@ def actor(im,t,scene):
  return im
 
 # ---------- background set, props, camera, HUD ----------
-def background(t):
- im=Image.new('RGB',(W,H),(19,27,35));d=ImageDraw.Draw(im)
- # steel panels / depth layers
- for y in range(0,1320,220):
-  col=(30+int(2*math.sin(t*.7+y)),39,48);d.rectangle((0,y,W,y+216),fill=col,outline=(10,17,24),width=10)
-  for x in range(40,W,250):
-   d.line((x,y+8,x,y+208),fill=(16,24,31),width=6);d.ellipse((x+12,y+22,x+27,y+37),fill=(82,104,114),outline=INK,width=3)
- d.polygon([(0,0),(1080,0),(920,170),(160,170)],fill=(10,19,27),outline=INK);d.ellipse((380,45,700,165),fill=(56,205,230),outline=INK,width=10)
- # side window slots, cyan rim
- for x in (56,900):
-  d.polygon([(x,220),(x+90,220),(x+90,1150),(x,1080)],fill=(8,17,25),outline=INK)
-  d.polygon([(x+18,260),(x+70,260),(x+70,1050),(x+18,990)],fill=(24,126,157),outline=(25,66,81),width=6)
- # transparent box and rear plinth
- d.rounded_rectangle((318,535,762,1126),radius=18,fill=(17,60,74),outline=(6,12,18),width=18)
- d.rectangle((346,566,734,1087),fill=(18,63,76),outline=(111,222,235),width=10)
- d.line((373,592,373,1060),fill=(188,248,255),width=5);d.line((708,592,708,1060),fill=(100,222,244),width=5)
- d.polygon([(356,1087),(724,1087),(778,1160),(300,1160)],fill=(35,55,67),outline=INK);d.line((364,1102,717,1102),fill=(72,222,242),width=7)
- # console foreground
- d.polygon([(60,1250),(1020,1250),(950,1668),(130,1668)],fill=(37,48,57),outline=INK);d.line((80,1270,1000,1270),fill=(104,222,238),width=8)
- for i,(cx,label,col) in enumerate(((270,'FIRE',(200,40,52)),(540,'WATER',(32,116,220)),(810,'MIRROR',(14,16,23)))):
-  pulse=.6+.4*(.5+.5*math.sin(t*3+i))
-  if (i==0 and t<7) or (i==1 and 28<t<34) or (i==2 and t>35):
-   glow=Image.new('RGBA',(W,H),(0,0,0,0));ImageDraw.Draw(glow).ellipse((cx-100,1325,cx+100,1525),fill=col+(int(70*pulse),));im=Image.alpha_composite(im.convert('RGBA'),glow.filter(ImageFilter.GaussianBlur(36))).convert('RGB');d=ImageDraw.Draw(im)
-  d.ellipse((cx-84,1345,cx+84,1515),fill=(12,15,21),outline=(118,141,153),width=9)
-  d.ellipse((cx-64,1365,cx+64,1495),fill=col,outline=INK,width=7)
-  d.ellipse((cx-48,1379,cx+48,1487),fill=tuple(int(v*.78) for v in col))
-  if i==0:
-   d.polygon([(cx,1390),(cx-20,1430),(cx-8,1428),(cx-33,1471),(cx+4,1450),(cx+23,1474),(cx+18,1436),(cx+37,1442)],fill=(255,181,70),outline=INK)
-  elif i==1:
-   d.polygon([(cx,1390),(cx-27,1430),(cx-23,1457),(cx,1478),(cx+23,1457),(cx+27,1430)],fill=(139,229,255),outline=INK)
-  else:
-   for a in range(0,360,60):
-    r=52;ex=cx+int(math.cos(math.radians(a))*r);ey=1432+int(math.sin(math.radians(a))*r);d.line((cx,1432,ex,ey),fill=(165,210,220),width=3)
-  d.text((cx,1532),label,font=SMALL,fill=(232,242,244),anchor='mt',stroke_width=2,stroke_fill=INK)
- # floor tiles
- d.polygon([(0,1668),(1080,1668),(1080,1920),(0,1920)],fill=(24,32,39),outline=INK)
- for y in (1730,1810,1890):d.line((0,y,1080,y),fill=(9,17,23),width=5)
- for x in (100,330,540,750,980):d.line((540,1668,x,1920),fill=(9,17,23),width=5)
- return im.convert('RGBA')
+# Story-specific illustrated plates from the supplied art set. Kept at source aspect
+# and given distinct camera moves so narration beats have matching visual geography.
+_PLATES=[Image.open(D/n).convert('RGBA').resize((W,H),Image.Resampling.LANCZOS) for n in
+         ('bg-steel-room.png','bg-puzzle-console.png','bg-puzzle-console.png','bg-floor-clue.png','bg-puzzle-console.png')]
+def background(t,scene):
+    base=_PLATES[scene]
+    # Scene-by-scene camera language: establish, push to console, tighten on riddle,
+    # drop to the floor clue, then return to the unresolved controls.
+    local=t-SCENES[scene][0]
+    zooms=(1.03+.07*ease(local/6.5),1.04+.10*ease(local/10),1.12+.09*ease(local/11),1.15+.12*ease(local/7),1.08+.09*ease(local/6))
+    z=zooms[scene];cw=int(W/z);ch=int(H/z)
+    centers=((W*.50,H*.49),(W*.50,H*.54),(W*.51,H*.52),(W*.52,H*.55),(W*.50,H*.53))
+    cx,cy=centers[scene];cx+=int(12*math.sin(local*.42));cy+=int(7*math.sin(local*.31))
+    x0=max(0,min(W-cw,int(cx-cw/2)));y0=max(0,min(H-ch,int(cy-ch/2)))
+    im=base.crop((x0,y0,x0+cw,y0+ch)).resize((W,H),Image.Resampling.LANCZOS)
+    # Slow light sweep across steel and restrained warning pulses on the turning point.
+    if scene in (0,1,2,4):
+        veil=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(veil)
+        x=int((t*42)%(W+500))-250
+        d.polygon([(x,0),(x+170,0),(x+510,H),(x+340,H)],fill=(87,225,245,11 if scene!=3 else 0))
+        im=Image.alpha_composite(im,veil)
+    if scene==2:
+        # Poison gas collects at ankle height and rises through the riddle beat.
+        fx=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(fx)
+        for j in range(7):
+            xx=(j*193+int(local*24))%(W+160)-80
+            yy=1450-int((local*40+j*151)%650)
+            r=38+(j%3)*14
+            d.ellipse((xx-r,yy-r*.3,xx+r,yy+r*.3),fill=(64,208,161,22))
+        im=Image.alpha_composite(im,fx.filter(ImageFilter.GaussianBlur(24)))
+    if scene==3:
+        # Reveal beat: narrow warm light pools over the scratched clue.
+        glow=Image.new('RGBA',(W,H),(0,0,0,0));gd=ImageDraw.Draw(glow)
+        alpha=int(22+20*math.sin(local*2.3)**2)
+        gd.ellipse((175,850,960,1690),fill=(255,190,115,alpha))
+        im=Image.alpha_composite(im,glow.filter(ImageFilter.GaussianBlur(90)))
+    return im
 
 def draw_hud(im,t):
  d=ImageDraw.Draw(im,'RGBA'); timer=max(0,60-int(t*60/43.0))
@@ -259,14 +257,14 @@ ASS=write_ass()
 
 def raw_frame(t):
     scene=next((i for i,(a,b) in enumerate(SCENES) if a<=t<b),4)
-    im=background(t)
+    im=background(t,scene)
     d=ImageDraw.Draw(im,'RGBA')
     # Empty vector panels are reserved for libass-shaped Bangla/English text overlays.
     if scene==2:d.rounded_rectangle((190,390,890,555),radius=20,fill=(3,12,18,225),outline=CYAN+(240,),width=5)
     if scene==3:d.rounded_rectangle((190,390,890,540),radius=20,fill=(3,12,18,225),outline=GOLD+(240,),width=5)
     if scene==4 and t>SCENES[4][0]+6.0:d.rounded_rectangle((190,410,890,540),radius=20,fill=(3,12,18,230),outline=RED+(240,),width=5)
     if t<1.3:d.rounded_rectangle((330,375,750,475),radius=20,fill=(3,10,18,225),outline=GOLD+(230,),width=4)
-    actor(im,t,scene)
+    if scene!=3: actor(im,t,scene)
     im=draw_hud(im,t)
     z=1.02+.08*clamp(t/DUR);cw=int(W/z);ch=int(H/z);cx=W//2+int(7*math.sin(t*.37));cy=H//2+int(5*math.sin(t*.51));x0=max(0,min(W-cw,cx-cw//2));y0=max(0,min(H-ch,cy-ch//2))
     im=im.crop((x0,y0,x0+cw,y0+ch)).resize((W,H),Image.Resampling.LANCZOS)
