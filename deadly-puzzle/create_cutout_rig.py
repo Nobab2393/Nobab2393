@@ -24,6 +24,13 @@ while q:
  for nx,ny in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
   if 0<=nx<w and 0<=ny<h and not seen[ny*w+nx] and paper(nx,ny):
    seen[ny*w+nx]=1;q.append((nx,ny))
+# The source has enclosed paper-colored slivers between the arms and torso;
+# remove those neutral pixels in the garment/limb zone, preserving face and shoes.
+rgba=np.asarray(source).copy(); rgb=rgba[:,:,:3].astype('int16')
+neutral=(rgb.min(axis=2)>145)&((rgb.max(axis=2)-rgb.min(axis=2))<58)
+yy,xx=np.mgrid[0:h,0:w]
+inside=(xx>260)&(xx<780)&(yy>250)&(yy<920)
+rgba[neutral&inside,3]=0;source=Image.fromarray(rgba,'RGBA');p=source.load()
 # Each sub-part polygon follows the visible silhouette, with a short overlap at elbow/shoulder.
 parts={
  'armL_upper':[(402,281),(380,295),(356,316),(338,348),(326,397),(322,449),(329,485),(349,507),(375,496),(394,461),(410,410),(426,352)],
@@ -40,11 +47,16 @@ def poly_mask(points):
 union=Image.new('L',(w,h),0); layers={}
 for name,pts in parts.items():
  m=poly_mask(pts); layer=source.copy(); layer.putalpha(Image.fromarray(np.minimum(np.asarray(source.getchannel('A')),np.asarray(m)).astype('uint8')))
+ # Polygon cuts can enclose small islands of the pale source backdrop. Remove
+ # neutral light pixels inside limb crops too (eye whites are outside these masks).
+ rgba=np.asarray(layer).copy(); rgb=rgba[:,:,:3].astype('int16')
+ near_paper=(rgb[:,:,0]>155)&(rgb[:,:,1]>155)&(rgb[:,:,2]>145)&((rgb.max(axis=2)-rgb.min(axis=2))<48)
+ rgba[near_paper,3]=0;layer=Image.fromarray(rgba,'RGBA')
  layers[name]=layer; union=Image.fromarray(np.maximum(np.asarray(union),np.asarray(m)).astype('uint8'))
  layer.save(D/f'cutout-{name}.png')
-# Slightly expand the erased zones so moved pieces do not leave ghost-edge slivers behind.
-union=union.filter(ImageFilter.MaxFilter(7))
-# neutral base has arm zones erased so pieces can move independently.
+# Keep the erased alpha identical to the antialiased segment masks. Expanding it
+# creates transparent wedges around the outlines in the neutral reassembled pose.
+# Neutral base has arm zones erased so pieces can move independently.
 base=source.copy(); ba=np.asarray(source.getchannel('A')).astype('float32'); um=np.asarray(union).astype('float32')/255
 base.putalpha(Image.fromarray((ba*(1-um)).clip(0,255).astype('uint8')))
 base.save(D/'cutout-body-base.png')
