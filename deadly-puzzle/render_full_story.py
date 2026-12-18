@@ -89,22 +89,40 @@ def sprite(k,w):
 rigcache={}
 for f in range(int(DUR*FPS)): 
  t=f/FPS; scene=next((i for i in range(4,-1,-1) if t>=BOUNDS[i]),0); local=t-BOUNDS[scene]
- frame=bgs[scene].copy(); d=ImageDraw.Draw(frame,'RGBA')
+ frame=bgs[scene].copy()
+ # Alive environment: slow specular sweep on the glass box and pulsing button LEDs.
+ if scene in (1,2,4):
+  overlay=Image.new('RGBA',(W,H),(0,0,0,0));od=ImageDraw.Draw(overlay)
+  pulse=.5+.5*math.sin(local*3.0)
+  centers=[(360,1265),(540,1265),(720,1265)]
+  for (bx,by),col in zip(centers,[(255,42,52),(45,175,255),(212,231,255)]):
+   a=int((18 if scene==4 else 24)+20*pulse)
+   od.ellipse((bx-66,by-66,bx+66,by+66),fill=(*col,a))
+  sweep=(local%6.0)/6.0
+  sx=235+int(sweep*610)
+  od.polygon([(sx,690),(sx+35,690),(sx-95,1070),(sx-130,1070)],fill=(175,238,255,24))
+  frame=Image.alpha_composite(frame.convert('RGBA'),overlay.filter(ImageFilter.GaussianBlur(24))).convert('RGB')
+ elif scene==3:
+  overlay=Image.new('RGBA',(W,H),(0,0,0,0));od=ImageDraw.Draw(overlay)
+  a=int(18+20*(.5+.5*math.sin(local*3.7)))
+  od.ellipse((300,860,780,1100),fill=(255,28,42,a))
+  frame=Image.alpha_composite(frame.convert('RGBA'),overlay.filter(ImageFilter.GaussianBlur(36))).convert('RGB')
+ d=ImageDraw.Draw(frame,'RGBA')
  # moving environmental cues: pulsing alert and rising gas, fixed composition.
  if scene==0:
   pulse=int(120+100*(.5+.5*math.sin(t*5)));d.rounded_rectangle((370,110,710,230),radius=22,fill=(80,0,22,155),outline=(255,45,85,255),width=5)
   num=max(3,60-int(t));text=f'00:{num:02d}';d.text((425,132),text,font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',66),fill=(255,50,86,pulse))
  # Character acting: breathing and tiny sway. Expression/gesture changes motivated by line.
  if scene==0:
-  k='normal' if t<2.3 else ('shocked' if t<3.2 else ('blink' if t<3.34 else ('shocked' if t<5.0 else 'thinking')));w=390;cx=205;top=1010
+  k='normal' if t<2.3 else ('shocked' if t<3.2 else ('blink' if t<3.34 else ('shocked' if t<5.0 else 'thinking')));w=520;cx=240;top=990
  elif scene==1:
-  k='normal' if local<2.4 else ('blink' if 3.2<=local<3.34 else ('thinking' if local<9.0 else 'reach'));w=350 if k!='reach' else 420;cx=180 if k!='reach' else 240;top=1070 if k!='reach' else 900
+  k='normal' if local<2.4 else ('blink' if 3.2<=local<3.34 else ('thinking' if local<9.0 else 'reach'));w=500 if k!='reach' else 530;cx=250 if k!='reach' else 300;top=1050 if k!='reach' else 900
  elif scene==2:
-  k='thinking' if local<4.5 else ('blink' if local<4.62 else 'shocked');w=360;cx=185;top=1090
+  k='thinking' if local<4.5 else ('blink' if local<4.62 else 'shocked');w=510;cx=245;top=1050
  elif scene==3:
-  k='shocked' if local<2 else 'thinking';w=340;cx=825;top=670
+  k='shocked' if local<2 else 'thinking';w=485;cx=800;top=640
  else:
-  k='reach' if local<VOICE_DURS[4]*0.68 else 'shocked';w=445;cx=535;top=870
+  k='reach' if local<VOICE_DURS[4]*0.68 else 'shocked';w=560;cx=545;top=825
  # A two-frame blink about every 3.2 seconds, using the supplied closed-eye drawing.
  if (t % 3.2) < (2/FPS):k='blink'
  if w not in rigcache:rigcache[w]=ArifRig(w)

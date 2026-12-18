@@ -43,12 +43,12 @@ def _transform(layer,source_pivot,dest_pivot,degrees):
 class ArifRig:
     def __init__(self,width):
         self.width=width;self.scale=width/1024
-        cw=round((CROP[2]-CROP[0])*self.scale);ch=round((CROP[3]-CROP[1])*self.scale)
-        self.size=(cw,ch)
-        def load(path):return Image.open(D/path).convert('RGBA').crop(CROP).resize(self.size,Image.Resampling.LANCZOS)
-        self.base=load(Path('cutout-body-base.png'))
-        self.parts={k:load(Path(f'cutout-{k}.png')) for k in PART_NAMES}
-        self.piv={k:((v[0]-CROP[0])*self.scale,(v[1]-CROP[1])*self.scale) for k,v in RAW_PIVOTS.items()}
+        self.size=(round((CROP[2]-CROP[0])*self.scale),round((CROP[3]-CROP[1])*self.scale))
+        # Keep the rig at source resolution through alpha compositing; resizing each
+        # layer separately creates tiny transparent seams along the cel outlines.
+        self.base=Image.open(D/'cutout-body-base.png').convert('RGBA')
+        self.parts={k:Image.open(D/f'cutout-{k}.png').convert('RGBA') for k in PART_NAMES}
+        self.piv=RAW_PIVOTS.copy()
 
 
     def _paste(self,out,key,degrees,src,dst):
@@ -64,16 +64,16 @@ class ArifRig:
         if scene==0:
             u=self._smooth((local-2.1)/1.1);return -10*u,8*u,-2*u
         if scene==1:
-            u=self._smooth((local-(duration-4.0))/3.5);return -17*u,13*u,-4*u
+            u=self._smooth((local-(duration-4.0))/3.5);return -10*u,8*u,-3*u
         if scene==2:
-            return -14+1.3*math.sin(local*1.2),10+1.2*math.sin(local*1.6),-3
+            return -8+0.8*math.sin(local*1.2),6+0.8*math.sin(local*1.6),-2
         if scene==3:
             if local<duration*.52:
-                u=self._smooth(local/(duration*.52));return -22*u,18*u,-8*u
-            u=self._smooth((local-duration*.52)/(duration*.22));return -22*(1-u),18*(1-u),-8*(1-u)
+                u=self._smooth(local/(duration*.52));return -12*u,11*u,-5*u
+            u=self._smooth((local-duration*.52)/(duration*.22));return -12*(1-u),11*(1-u),-5*(1-u)
         if local<duration*.64:
-            u=self._smooth(local/(duration*.64));return -25*u,19*u,-10*u
-        u=self._smooth((local-duration*.64)/(duration*.20));return -25*(1-u),19*(1-u),-10*(1-u)
+            u=self._smooth(local/(duration*.64));return -13*u,11*u,-6*u
+        u=self._smooth((local-duration*.64)/(duration*.20));return -13*(1-u),11*(1-u),-6*(1-u)
 
     def frame(self,t,scene,local,duration,face='normal'):
         out=self.base.copy();p=self.piv
@@ -95,7 +95,7 @@ class ArifRig:
             d=ImageDraw.Draw(out)
             skin=(177,119,70,255);ink=(32,25,23,255)
             for ex in (455,520):
-                x=round((ex-CROP[0])*self.scale);y=round(161*self.scale)
-                d.rounded_rectangle((x-round(12*self.scale),y-round(4*self.scale),x+round(12*self.scale),y+round(4*self.scale)),radius=max(1,round(3*self.scale)),fill=skin)
-                d.line((x-round(9*self.scale),y,x+round(9*self.scale),y),fill=ink,width=max(1,round(2*self.scale)))
-        return out
+                x=ex;y=161
+                d.rounded_rectangle((x-12,y-4,x+12,y+4),radius=3,fill=skin)
+                d.line((x-9,y,x+9,y),fill=ink,width=2)
+        return out.crop(CROP).resize(self.size,Image.Resampling.LANCZOS)
