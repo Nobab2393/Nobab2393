@@ -3,6 +3,7 @@ from pathlib import Path
 import math,subprocess, wave,struct
 import imageio_ffmpeg
 import numpy as np
+from jointed_puppet import ArifRig
 D=Path('deadly-puzzle'); W,H,FPS=1080,1920,24
 FONT='deadly-puzzle/font/HindSiliguri-Regular.ttf'
 GAP=0.45
@@ -85,7 +86,8 @@ cache={}
 def sprite(k,w):
  if (k,w) not in cache:cache[k,w]=scale_sprite(k,w)
  return cache[k,w]
-for f in range(int(DUR*FPS)):
+rigcache={}
+for f in range(int(DUR*FPS)): 
  t=f/FPS; scene=next((i for i in range(4,-1,-1) if t>=BOUNDS[i]),0); local=t-BOUNDS[scene]
  frame=bgs[scene].copy(); d=ImageDraw.Draw(frame,'RGBA')
  # moving environmental cues: pulsing alert and rising gas, fixed composition.
@@ -105,7 +107,9 @@ for f in range(int(DUR*FPS)):
   k='reach' if local<VOICE_DURS[4]*0.68 else 'shocked';w=445;cx=535;top=870
  # A two-frame blink about every 3.2 seconds, using the supplied closed-eye drawing.
  if (t % 3.2) < (2/FPS):k='blink'
- im=sprite(k,w)
+ if w not in rigcache:rigcache[w]=ArifRig(w)
+ face_state=k if k in ('thinking','shocked') else 'normal'
+ im=rigcache[w].frame(t,scene,local,BOUNDS[scene+1]-BOUNDS[scene],face_state)
  breath=round(3*math.sin(2*math.pi*t/3.4));sway=round(2*math.sin(2*math.pi*t/4.1));top+=breath
  # one intentional emotional recoil at the clue; no random shaking.
  if scene==3 and 1.0<local<1.35: top-=5
