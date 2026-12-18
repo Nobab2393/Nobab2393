@@ -203,8 +203,12 @@ def finale_scene(t):
         p3.projection(world, (85, 265, 995, 755), t, round(255*smooth((u-.35)/1.2)), 46)
     rise = smooth((u-.45)/2.4)
     key_y = 1950 - 710*rise
-    p3.diamond_key(world, 800, key_y, 1.25, rise, t)
     props.draw_box(world, 800, 1480, 520, t, 'cyan', timer=None, rise=0)
+    key_layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    p3.diamond_key(key_layer, 800, key_y, 1.25, rise, t)
+    # The key emerges through the top plane; no diamonds leak below the cube.
+    key_layer.paste((0, 0, 0, 0), (0, 1370, W, H))
+    world.alpha_composite(key_layer)
     reunion = smooth((u-4.8)/1.5)
     if reunion > 0:
         gfx.shadow(world, -180+380*reunion, 1850, 155, .24)

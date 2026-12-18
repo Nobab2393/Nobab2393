@@ -1,0 +1,32 @@
+{
+  "file": "/home/user/Nobab2393/deadly-puzzle-part3-1080x1920.mp4",
+  "bytes": 38353542,
+  "decoded_av": true,
+  "frames": 1080,
+  "fps": 24.0,
+  "duration_seconds": 45.0,
+  "size": [
+    1080,
+    1920
+  ],
+  "codec": "h264",
+  "pixel_format": "yuv420p(progressive)",
+  "audio_codec": "aac",
+  "audio_mean_volume_db": -18.5,
+  "audio_peak_db": -1.1,
+  "blackout_verified": true,
+  "blackout_frame_count": 24,
+  "mean_adjacent_frame_difference": 1.152592065292208,
+  "minimum_adjacent_frame_difference": 0.0,
+  "maximum_adjacent_frame_difference": 247.5157620614035,
+  "subtitle_cards": 19,
+  "approvals": {
+    "scene1_visual_test": "approved",
+    "cipher_callback": "LOOK BEHIND YOU",
+    "red_button": "SAVE FAMILY",
+    "gold_button": "TAKE GOLD",
+    "family": "real reunion",
+    "prize": "diamond key only",
+    "projection": "Bangla"
+  }
+}
