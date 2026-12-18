@@ -1,0 +1,30 @@
+[Script Info]
+Title: Deadly Puzzle - Bengali Master Remake
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Sub,Hind Siliguri,50,&H00FFFFFF,&H0000FFFF,&H00040A10,&H00000000,-1,0,0,0,100,100,0,0,1,5,2,2,60,60,100,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 2,0:00:00.08,0:00:02.53,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}এই বন্ধ ঘরে ঢোকার\Nপর গত একশো বছরে
+Dialogue: 2,0:00:02.57,0:00:04.41,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}একজনও জীবিত বেরোয়নি!
+Dialogue: 2,0:00:04.45,0:00:06.39,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}সময় মাত্র {\c&H005CCBFF&}ষাট{\c&H00FFFFFF&} সেকেন্ড!
+Dialogue: 2,0:00:06.69,0:00:09.36,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}চারদিকে ইস্পাতের দেয়াল।
+Dialogue: 2,0:00:09.40,0:00:11.77,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}মাঝখানে কাঁচের বাক্স।
+Dialogue: 2,0:00:11.81,0:00:14.06,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}ভুল বোতাম চাপলেই ছাই—
+Dialogue: 2,0:00:14.10,0:00:16.85,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}ঠিকটি খুলবে {\c&H005CCBFF&}মুক্তির{\c&H00FFFFFF&} দরজা!
+Dialogue: 2,0:00:17.15,0:00:19.13,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}মুখ নেই, তবু {\c&H005CCBFF&}সত্য{\c&H00FFFFFF&} বলে;
+Dialogue: 2,0:00:19.17,0:00:21.58,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}ভাঙলে দ্বিগুণ হয়—সে কে?
+Dialogue: 2,0:00:21.62,0:00:24.37,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}ঘরে ছড়াচ্ছে\Nবিষাক্ত গ্যাস!
+Dialogue: 2,0:00:24.41,0:00:26.24,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}লাল আগুন, নীল পানি—
+Dialogue: 2,0:00:26.28,0:00:28.10,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}কালোয় ভাঙা আয়না।
+Dialogue: 2,0:00:28.40,0:00:31.34,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}আরিফ নীল বোতামে\Nহাত বাড়াতেই
+Dialogue: 2,0:00:31.38,0:00:33.12,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}মেঝেতে চোখ পড়ল—
+Dialogue: 2,0:00:33.16,0:00:35.80,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}ধাঁধার উত্তরটাই {\c&H005CCBFF&}মিথ্যা{\c&H00FFFFFF&}!
+Dialogue: 2,0:00:36.10,0:00:38.02,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}উত্তর জানতে কমেন্টে\Nলিখুন—পার্ট টু!
+Dialogue: 2,0:00:38.06,0:00:39.99,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}আপনার ধারণা কী—লাল, নীল, নাকি\N{\c&H005CCBFF&}কালো{\c&H00FFFFFF&}?
+Dialogue: 2,0:00:40.03,0:00:41.31,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}পরের পর্ব শিগগিরই আসছে—
+Dialogue: 2,0:00:41.35,0:00:42.95,Sub,,0,0,0,,{\pos(540,1770)\fad(90,110)}চ্যানেলটি\Nসাবস্ক্রাইব করুন!
