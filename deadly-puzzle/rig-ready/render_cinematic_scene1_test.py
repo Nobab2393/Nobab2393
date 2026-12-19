@@ -4,11 +4,11 @@ import imageio_ffmpeg
 
 HERE=os.path.dirname(os.path.abspath(__file__)); W,H,FPS=1080,1920,24; DUR=5.5; N=round(FPS*DUR)
 ff=imageio_ffmpeg.get_ffmpeg_exe()
-bg=Image.open(os.path.join(HERE,'cinematic-puzzle-room.png')).convert('RGB').resize((W,H),Image.Resampling.LANCZOS)
+bg=Image.open(os.path.join(HERE,'dhaka-puzzle-room-bg.png')).convert('RGB').resize((W,H),Image.Resampling.LANCZOS)
 fontpath=os.path.join(HERE,'../../303-cinematic-part1-test/HindSiliguri-Regular.ttf')
 font=ImageFont.truetype(fontpath,46)
 font2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',54)
-video=os.path.join(HERE,'scene1-hoodie-video-only.mp4'); out=os.path.join(HERE,'scene1-hoodie-test.mp4')
+video=os.path.join(HERE,'scene1-dhaka-video-only.mp4'); out=os.path.join(HERE,'scene1-dhaka-hoodie-test.mp4')
 proc=subprocess.Popen([ff,'-y','-f','rawvideo','-vcodec','rawvideo','-s',f'{W}x{H}','-pix_fmt','rgb24','-r',str(FPS),'-i','-','-an','-c:v','libx264','-preset','ultrafast','-crf','19','-pix_fmt','yuv420p',video],stdin=subprocess.PIPE,stderr=subprocess.DEVNULL)
 BLUE=(22,139,255,255); BLUEHI=(130,218,255,255); INK=(5,12,24,255); SKIN=(178,112,77,255)
 
@@ -25,6 +25,57 @@ def draw_frame(i):
     plate=bg.resize((bw,bh),Image.Resampling.LANCZOS).crop(((bw-W)//2,(bh-H)//2,(bw+W)//2,(bh+H)//2)).convert('RGBA')
     shade=Image.new('RGBA',(W,H),(2,9,20,42)); plate=Image.alpha_composite(plate,shade)
     d=ImageDraw.Draw(plate,'RGBA')
+    # Animated room layer: rotating fan, monsoon window, clock, flickering phone/lamp,
+    # TV static, a moving door gap, curtain sway, drip/ripple and moving actor shadow.
+    env=Image.new('RGBA',(W,H),(0,0,0,0)); e=ImageDraw.Draw(env,'RGBA')
+    # Fan rotor (centered over the painted fan; blades rotate at thriller pace).
+    fx,fy=526,206; ang=t*5.2
+    for k in range(3):
+        a=ang+k*2*math.pi/3; ux,uy=math.cos(a),math.sin(a); px,py=-uy,ux
+        points=[(fx+ux*22+px*11,fy+uy*22+py*11),(fx+ux*82+px*27,fy+uy*82+py*27),(fx+ux*164+px*18,fy+uy*164+py*18),(fx+ux*164-px*18,fy+uy*164-py*18),(fx+ux*82-px*27,fy+uy*82-py*27),(fx+ux*22-px*11,fy+uy*22-py*11)]
+        e.polygon(points,fill=(46,43,39,190),outline=(136,142,144,175))
+    e.ellipse((fx-25,fy-25,fx+25,fy+25),fill=(42,39,35,230),outline=(170,180,187,170),width=3)
+    # Monsoon rain moving down the window pane; curtain fabric lines sway subtly.
+    for k in range(40):
+        x=24+(k*83+int(t*105))%386; y=382+(k*131+int(t*250))%520
+        e.line((x,y,x-3,y+25+(k%3)*5),fill=(156,217,242,125),width=2)
+    for k in range(7):
+        x=36+k*16+int(5*math.sin(t*2.2+k*.4)); e.line((x,398,x+2*math.sin(t*2.2),900),fill=(145,163,173,80),width=3)
+    # Moonlight shifts gently across the wet pane; wall switch pulses with the load-shed flicker.
+    e.ellipse((167,551,229,613),fill=(2,12,23,220))
+    mx=198+8*math.sin(t*.42); my=582+4*math.sin(t*.31)
+    e.ellipse((mx-24,my-24,mx+24,my+24),fill=(107,190,231,38))
+    e.ellipse((mx-15,my-15,mx+15,my+15),fill=(220,239,244,205))
+    e.rounded_rectangle((1014,610,1052,680),radius=7,fill=(20,24,29,225),outline=(116,130,139,180),width=2)
+    switch=int(60+175*(.5+.5*math.sin(t*12)))
+    e.ellipse((1024,626,1042,644),fill=(255,182,66,switch))
+    # Animated clock hands, warm lamp flicker, phone screen pulse.
+    cx,cy=986,425
+    e.line((cx,cy,cx+30*math.cos(t*.08),cy+30*math.sin(t*.08)),fill=(226,218,188,230),width=5)
+    a=t*.012; e.line((cx,cy,cx+42*math.cos(a),cy+42*math.sin(a)),fill=(212,201,169,220),width=3)
+    flicker=.45+.55*(.5+.5*math.sin(t*17)+.18*math.sin(t*31))
+    e.ellipse((13,998,186,1210),fill=(255,177,70,int(18+26*flicker)))
+    phone_a=int(145+70*(.5+.5*math.sin(t*8)))
+    e.rounded_rectangle((174,985,226,1068),radius=8,fill=(2,8,16,240),outline=(90,142,170,220),width=3)
+    e.rectangle((181,994,219,1054),fill=(25,163,221,phone_a))
+    # TV static flickers inside the old screen.
+    e.rectangle((4,1144,120,1265),fill=(5,8,12,225))
+    for k in range(85):
+        x=7+(k*29+int(t*93))%108; y=1147+(k*47+int(t*137))%114
+        shade=100+(k*19+int(t*57))%145; e.point((x,y),fill=(shade,shade,shade,210))
+    # Door opens a crack, then eases shut; moving gap shadow stays at the right edge.
+    gap=int(3+23*(.5+.5*math.sin(t*1.3)))
+    e.polygon([(958,514),(958+gap,530),(958+gap,1008),(958,1020)],fill=(1,3,7,170))
+    e.ellipse((1002,740,1013,751),fill=(193,153,91,220))
+    # One water drip falls and makes a small floor ripple.
+    drip_y=1050+int((t*210)%500)
+    e.ellipse((854,drip_y,861,drip_y+17),fill=(122,205,224,200))
+    ripple=4+int((t*12)%34); e.ellipse((824-ripple,1583-ripple//3,824+ripple,1583+ripple//3),outline=(110,193,215,130),width=2)
+    # Soft moving shadow anchors the character to the floor.
+    shadow=Image.new('RGBA',(W,H),(0,0,0,0)); sd=ImageDraw.Draw(shadow)
+    sway_shadow=int(4*math.sin(t*2.3)); sd.ellipse((420+sway_shadow,1578,660+sway_shadow,1622),fill=(0,0,0,115))
+    shadow=shadow.filter(ImageFilter.GaussianBlur(15))
+    plate=Image.alpha_composite(plate,shadow); plate=Image.alpha_composite(plate,env); d=ImageDraw.Draw(plate,'RGBA')
     # Digital timer from 00:60, scene test clock accelerates to cover hook beat.
     remain=max(0,60-int(t*6))
     d.rounded_rectangle((66,78,1014,226),radius=35,fill=(3,7,17,230),outline=(35,201,244,230),width=5)
