@@ -92,7 +92,24 @@ def draw_sub(d,scene,local,duration):
   d.text((x,y),b,font=FONT,fill='white',anchor='lm',stroke_width=3,stroke_fill=(0,0,0,255))
  else:centered(d,line,1757,FONT)
 
+ARIF_ART=Image.open(D/'arif-fullbody-cutout.png').convert('RGBA')
+
 def draw_actor(scene,local,progress,gt):
+ # Use the consistent illustrated Arif character sheet as the hero asset rather than
+ # the rejected geometric stick-puppet. Gentle bob and turns keep the still artwork alive.
+ centers=[540,330,390,790,430]
+ cx=centers[scene]
+ bob=3*math.sin(gt*2.1)
+ target_h=900 if scene==3 else (980 if scene==4 else 1080)
+ art=ARIF_ART.resize((round(ARIF_ART.width*target_h/ARIF_ART.height),target_h),Image.Resampling.LANCZOS)
+ if scene in (1,2,4): art=art.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+ if scene==3:
+  target_x,top=825,655
+ elif scene==2:
+  target_x,top=cx,500+bob
+ else:
+  target_x,top=cx,430+bob
+ return art,(int(target_x-art.width/2),int(top)),target_x
  layer=Image.new('RGBA',(700,1320),(0,0,0,0));d=ImageDraw.Draw(layer,'RGBA')
  breath=3.2*math.sin(gt*2.0);shiver=2.1*math.sin(gt*27) if scene in (0,2,3,4) else 0; sway=2*math.sin(gt*1.2)
  if scene==0:cx=540;top=420;scale=.82;pose='fear';look='front'
@@ -253,16 +270,17 @@ for fi in range(N):
   centered(d,'“যার কোনো মুখ নেই কিন্তু সে সত্য বলে,',355,HEAD,'white',570)
   centered(d,'যাকে ভাঙলে সে দ্বিগুণ হয়— সে কে?”',425,HEAD,'white',570)
  if scene==3:
-  d.rounded_rectangle((113,1190,967,1390),radius=18,fill=(7,2,6,198),outline=(164,21,39,222),width=3)
-  centered(d,'“ধাঁধার উত্তরটা একটা মিথ্যা!”',1287,HEAD,(255,236,227,255),810)
+  d.rounded_rectangle((35,1180,610,1400),radius=18,fill=(7,2,6,218),outline=(164,21,39,222),width=3)
+  d.text((322,1290),'“ধাঁধার উত্তরটা',font=HEAD,fill=(255,236,227,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
+  d.text((322,1345),'একটা মিথ্যা!”',font=HEAD,fill=(255,236,227,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
  # timer: initial 00:60, final shot holds at 00:03
  remaining=max(3,60-int(min(t,40.5)*57/40.5))
  d.rounded_rectangle((350,64,730,202),radius=26,fill=(1,4,13,232),outline=(46,192,224,238),width=4)
  d.text((540,82),f'00:{remaining:02d}',font=BOLD,fill=(255,35,82,255),anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
  if scene==0:centered(d,'দ্য ডেডলি পাজল: পার্ট ১',265,TITLE,(244,248,253,255),950)
  if scene==4:
-  centered(d,'Next Part Coming in 2 Hours!',1450,EN,'white',990)
-  centered(d,'Comment your Guess!',1510,EN,(255,211,62,255),990)
+  centered(d,'পরের পর্ব আসছে ২ ঘণ্টা পরে!',1450,TITLE,'white',990)
+  centered(d,'তোমার অনুমান কমেন্টে লেখো!',1510,TITLE,(255,211,62,255),990)
  draw_sub(d,scene,local,dur)
  # 0.25s camera jolt only at the clue reveal; 0.5s slowed hand reveal follows.
  impact=scene==3 and abs(local-voice_durs[3]*.67)<.045
