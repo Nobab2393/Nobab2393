@@ -9,6 +9,7 @@ FF=imageio_ffmpeg.get_ffmpeg_exe()
 FONT=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),44)
 HEAD=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),42)
 TITLE=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),39)
+WARN=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),32)
 EN=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',34)
 BOLD=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',62)
 OUT=D/'the-deadly-puzzle-cinematic-stickman-part1.mp4'
@@ -16,12 +17,12 @@ SILENT=D/'dhaka-full-silent.mp4'; AUDIO=D/'dhaka-full-mix.wav'
 BG_PATH=D/'dhaka-puzzle-room-bg.png'
 VO=[D/f'vo-final-0{i}-{n}.wav' for i,n in enumerate(['hook','setup','puzzle','twist','cta'],1)]
 SUBS=[
- ['এই বন্ধ ঘরে ঢোকার পর','গত একশ বছরে একজন মানুষও','জীবিত বের হতে পারেনি!','আরিফের হাতে সময় মাত্র','ষাট সেকেন্ড!'],
- ['সামনে রাখা একটা চিরকুট,','যাতে লেখা— “একটি ভুল বোতাম','তোমাকে সঙ্গে সঙ্গে ছাই করে দেবে,','আর সঠিক বোতামটি খুলবে','মুক্তির দরজা!”'],
- ['ঘরটিতে ধীরে ধীরে','বিষাক্ত গ্যাস ছড়াতে শুরু করেছে।','লাল বোতামে আঁকা আগুন, নীলে পানি,','আর কালোতে আঁকা একটি ভাঙা আয়না!'],
- ['আরিফ নীল বোতাম চাপতে যাবে,','ঠিক তখনই সে মেঝের রক্তের দাগে','দেখতে পেল এক সাংঘাতিক সত্য—','“ধাঁধার উত্তরটা একটা মিথ্যা!”'],
- ['আরিফ কি বোতামটি চাপতে পারল?','নাকি সে-ও মারা গেল?','উত্তর জানতে এখনই ‘Part 2’ লিখে','কমেন্ট করুন এবং চ্যানেলটি','সাবস্ক্রাইব করুন!']]
-HIGHLIGHT=['ষাট সেকেন্ড','ভুল বোতাম','বিষাক্ত গ্যাস','মিথ্যা','Part 2']
+ ['এই বন্ধ ঘরে ঢোকার পর,','গত একশ বছরে কেউই','জীবিত ফিরে আসেনি!','আরিফের হাতে সময় মাত্র','ষাট সেকেন্ড!'],
+ ['সামনে রাখা একটি চিরকুটে লেখা—','“একটি ভুল বোতাম তোমাকে','মুহূর্তেই ছাই করে দেবে;','আর সঠিক বোতামটি খুলে দেবে','মুক্তির দরজা!”'],
+ ['ঘরটিতে ধীরে ধীরে','বিষাক্ত গ্যাস ছড়িয়ে পড়ছে।','লাল বোতামে আগুন, নীল বোতামে পানি,','আর কালো বোতামে ভাঙা আয়নার চিহ্ন!'],
+ ['আরিফ নীল বোতামটি চাপতে যাচ্ছিল।','ঠিক তখনই মেঝের রক্তের দাগে','সে দেখতে পেল এক ভয়ংকর সত্য—','“ধাঁধাটির উত্তরটাই মিথ্যা!”'],
+ ['আরিফ কি বোতামটি চাপতে পেরেছিল?','নাকি সেও মারা গেছে?','জানতে ‘পার্ট ২’ লিখে মন্তব্য করুন,','আর চ্যানেলটি সাবস্ক্রাইব করুন!']]
+HIGHLIGHT=['ষাট সেকেন্ড','ভুল বোতাম','বিষাক্ত গ্যাস','মিথ্যা','পার্ট ২']
 
 # Narration is kept verbatim from the supplied Bangla VO; modest tempo lift supports urgent thriller delivery.
 processed=[]; voice_durs=[]
@@ -262,25 +263,25 @@ for fi in range(N):
  # diegetic warning card, riddle screen and floor clue all match exact Bengali copy.
  if scene==1:
   d.rounded_rectangle((635,595,1040,1000),radius=18,fill=(3,8,18,218),outline=(208,187,138,220),width=4)
-  for y,line in zip((640,710,780,850,920),('“একটি ভুল বোতাম','তোমাকে সঙ্গে সঙ্গে','ছাই করে দেবে, আর','সঠিক বোতামটি খুলবে','মুক্তির দরজা!”')):
-   d.text((837,y),line,font=HEAD,fill=(255,237,196,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
+  for y,line in zip((640,710,780,850,920),('“একটি ভুল বোতাম','তোমাকে মুহূর্তেই','ছাই করে দেবে;','সঠিক বোতামটি খুলে','দেবে মুক্তির দরজা!”')):
+   d.text((837,y),line,font=WARN,fill=(255,237,196,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
  if scene==2:
   d.rounded_rectangle((238,250,842,500),radius=23,fill=(1,12,27,236),outline=(82,205,235,235),width=5)
   centered(d,'ধাঁধা',284,HEAD,(136,225,246,255),550)
-  centered(d,'“যার কোনো মুখ নেই কিন্তু সে সত্য বলে,',355,HEAD,'white',570)
-  centered(d,'যাকে ভাঙলে সে দ্বিগুণ হয়— সে কে?”',425,HEAD,'white',570)
+  centered(d,'“যার কোনো মুখ নেই, তবু সত্য বলে;',355,HEAD,'white',570)
+  centered(d,'যাকে ভাঙলে তা দ্বিগুণ হয়—সেটি কী?”',425,HEAD,'white',570)
  if scene==3:
   d.rounded_rectangle((35,1180,610,1400),radius=18,fill=(7,2,6,218),outline=(164,21,39,222),width=3)
-  d.text((322,1290),'“ধাঁধার উত্তরটা',font=HEAD,fill=(255,236,227,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
-  d.text((322,1345),'একটা মিথ্যা!”',font=HEAD,fill=(255,236,227,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
+  d.text((322,1290),'“ধাঁধাটির উত্তরটাই',font=HEAD,fill=(255,236,227,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
+  d.text((322,1345),'মিথ্যা!”',font=HEAD,fill=(255,236,227,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
  # timer: initial 00:60, final shot holds at 00:03
  remaining=max(3,60-int(min(t,40.5)*57/40.5))
  d.rounded_rectangle((350,64,730,202),radius=26,fill=(1,4,13,232),outline=(46,192,224,238),width=4)
  d.text((540,82),f'00:{remaining:02d}',font=BOLD,fill=(255,35,82,255),anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
- if scene==0:centered(d,'দ্য ডেডলি পাজল: পার্ট ১',265,TITLE,(244,248,253,255),950)
+ if scene==0:centered(d,'মৃত্যুর ধাঁধা: পর্ব ১',265,TITLE,(244,248,253,255),950)
  if scene==4:
   centered(d,'পরের পর্ব আসছে ২ ঘণ্টা পরে!',1450,TITLE,'white',990)
-  centered(d,'তোমার অনুমান কমেন্টে লেখো!',1510,TITLE,(255,211,62,255),990)
+  centered(d,'তোমার উত্তর মন্তব্যে জানাও!',1510,TITLE,(255,211,62,255),990)
  draw_sub(d,scene,local,dur)
  # 0.25s camera jolt only at the clue reveal; 0.5s slowed hand reveal follows.
  impact=scene==3 and abs(local-voice_durs[3]*.67)<.045
