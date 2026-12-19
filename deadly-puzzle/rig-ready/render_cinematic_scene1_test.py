@@ -8,7 +8,7 @@ bg=Image.open(os.path.join(HERE,'cinematic-puzzle-room.png')).convert('RGB').res
 fontpath=os.path.join(HERE,'../../303-cinematic-part1-test/HindSiliguri-Regular.ttf')
 font=ImageFont.truetype(fontpath,46)
 font2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',54)
-video=os.path.join(HERE,'scene1-cinematic-video-only.mp4'); out=os.path.join(HERE,'scene1-cinematic-test.mp4')
+video=os.path.join(HERE,'scene1-hoodie-video-only.mp4'); out=os.path.join(HERE,'scene1-hoodie-test.mp4')
 proc=subprocess.Popen([ff,'-y','-f','rawvideo','-vcodec','rawvideo','-s',f'{W}x{H}','-pix_fmt','rgb24','-r',str(FPS),'-i','-','-an','-c:v','libx264','-preset','ultrafast','-crf','19','-pix_fmt','yuv420p',video],stdin=subprocess.PIPE,stderr=subprocess.DEVNULL)
 BLUE=(22,139,255,255); BLUEHI=(130,218,255,255); INK=(5,12,24,255); SKIN=(178,112,77,255)
 
@@ -36,17 +36,25 @@ def draw_frame(i):
     # Cinematic stickman, recognizable tousled hair, brown face and fixed electric-blue jacket.
     breath=4*math.sin(t*2.3); recoil=max(0,min(1,(t-1.12)/.55)); recoil=math.sin(recoil*math.pi/2)
     cx=540; hy=590+breath+recoil*16
-    # Legs, hips, knees, ankles; planted shoes.
+    # Dark trousers with articulated hip, knee and ankle pivots; planted white shoes.
     for s in (-1,1):
         hip=(cx+s*48,1110+breath); knee=(cx+s*(54+3*math.sin(t*2)),1350); ankle=(cx+s*55,1565)
-        stroke(d,[hip,knee,ankle],INK,52); stroke(d,[hip,knee,ankle],BLUE,32)
-        for x,y in (knee,ankle): d.ellipse((x-12,y-12,x+12,y+12),fill=BLUEHI,outline=INK,width=4)
-        d.ellipse((ankle[0]-45,1555,ankle[0]+42,1600),fill=(8,17,30,255),outline=BLUEHI,width=4)
-    # Body and jacket, with an angular painted blue cel-shadow plane.
+        stroke(d,[hip,knee,ankle],INK,52); stroke(d,[hip,knee,ankle],(39,47,61,255),32)
+        for x,y in (hip,knee,ankle): d.ellipse((x-12,y-12,x+12,y+12),fill=BLUEHI,outline=INK,width=4)
+        d.polygon([(ankle[0]-48,1555),(ankle[0]+32,1555),(ankle[0]+54,1593),(ankle[0]-60,1593)],fill=(245,244,238,255),outline=INK)
+        d.line((ankle[0]-42,1585,ankle[0]+46,1585),fill=(142,149,157,255),width=5)
+    # Fixed electric-blue hoodie with hood, hard-shadow planes, drawstrings and kangaroo pocket.
+    d.ellipse((cx-69,669+breath,cx+69,790+breath),fill=(8,36,80,255),outline=INK,width=5)
     d.polygon([(cx-66,700+breath),(cx+66,700+breath),(cx+94,1120+breath),(cx-92,1120+breath)],fill=(8,19,37,255),outline=BLUEHI)
     d.polygon([(cx-58,710+breath),(cx-3,726+breath),(cx-15,1110+breath),(cx-89,1110+breath)],fill=BLUE)
     d.polygon([(cx+7,726+breath),(cx+60,710+breath),(cx+88,1110+breath),(cx+15,1110+breath)],fill=(12,77,160,255))
     stroke(d,[(cx,728+breath),(cx,1100+breath)],(6,25,50,255),6)
+    d.line((cx-18,730+breath,cx-10,835+breath),fill=(182,220,255,255),width=4)
+    d.line((cx+18,730+breath,cx+10,835+breath),fill=(182,220,255,255),width=4)
+    d.rounded_rectangle((cx-42,930+breath,cx+42,1015+breath),radius=18,fill=(10,57,122,255),outline=(5,22,48,255),width=4)
+    # Waist pivot line and central waist joint; paired hip joints are shown above.
+    d.line((cx-75,1110+breath,cx+75,1110+breath),fill=INK,width=8)
+    d.ellipse((cx-10,1100+breath,cx+10,1120+breath),fill=BLUEHI,outline=INK,width=4)
     # Arms with explicit shoulder / elbow / wrist pivots; neutral then protective recoil.
     for s in (-1,1):
         sh=(cx+s*63,740+breath)
@@ -60,6 +68,7 @@ def draw_frame(i):
         d.ellipse((wr[0]-19,wr[1]-17,wr[0]+20,wr[1]+20),fill=SKIN,outline=INK,width=3)
     # Neck and round head; fear response pulls the head back, hair silhouette remains fixed.
     d.rectangle((cx-23,660+breath,cx+23,726+breath),fill=SKIN)
+    d.ellipse((cx-12,711+breath,cx+12,735+breath),fill=BLUEHI,outline=INK,width=4)
     d.ellipse((cx-77,hy-100,cx+77,hy+91),fill=SKIN,outline=INK,width=7)
     # ears
     d.ellipse((cx-91,hy-15,cx-65,hy+29),fill=SKIN,outline=INK,width=4); d.ellipse((cx+65,hy-15,cx+91,hy+29),fill=SKIN,outline=INK,width=4)
@@ -75,6 +84,7 @@ def draw_frame(i):
             d.ellipse((ex-15,ey-12,ex+15,ey+13),fill=(255,245,230,255),outline=INK,width=3)
             d.ellipse((ex-4,ey-8,ex+5,ey+9),fill=(12,13,18,255))
         d.line((ex-16,ey-27,ex+13,ey-31),fill=INK,width=6)
+    d.ellipse((cx-3,hy+13,cx+3,hy+19),fill=(85,48,39,255))
     # speech mouth shapes during VO; open fear mouth during shock.
     if t<1.12: d.line((cx-13,hy+47,cx+13,hy+47),fill=(73,31,28,255),width=4)
     elif t<1.75: d.ellipse((cx-12,hy+35,cx+12,hy+70),fill=(50,18,20,255))
@@ -112,6 +122,6 @@ for sec in np.arange(.45,DUR,1.0):
 sfx=np.clip(sfx,-.5,.5)
 with wave.open(os.path.join(HERE,'scene1-test-sfx.wav'),'wb') as wf:
     wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((sfx*32767).astype('<i2').tobytes())
-subprocess.run([ff,'-y','-i',video,'-i',os.path.join(HERE,'scene1-cinematic-vo.wav'),'-i',os.path.join(HERE,'scene1-test-sfx.wav'),'-t',str(DUR),'-filter_complex','[1:a]volume=1.0[v];[2:a]volume=0.55[s];[v][s]amix=inputs=2:duration=first:weights=1 0.45[a]','-map','0:v:0','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',out],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+subprocess.run([ff,'-y','-i',video,'-i',os.path.join(HERE,'scene1-hoodie-vo.wav'),'-i',os.path.join(HERE,'scene1-test-sfx.wav'),'-t',str(DUR),'-filter_complex','[1:a]volume=1.0[v];[2:a]volume=0.55[s];[v][s]amix=inputs=2:duration=first:weights=1 0.45[a]','-map','0:v:0','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',out],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 os.remove(video)
 print(out)
