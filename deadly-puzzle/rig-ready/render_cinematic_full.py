@@ -4,282 +4,281 @@ import math, subprocess, wave
 import numpy as np, imageio_ffmpeg
 
 D=Path(__file__).resolve().parent; REPO=D.parents[1]
-W,H,FPS=1080,1920,24; TARGET=45.0
+W,H,FPS=1080,1920,24; TOTAL=45.0; GAP=.20
 FF=imageio_ffmpeg.get_ffmpeg_exe()
-FONT=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),46)
-HEAD=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),43)
-EN=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',36)
+FONT=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),44)
+HEAD=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),42)
+TITLE=ImageFont.truetype(str(REPO/'deadly-puzzle/font/HindSiliguri-Regular.ttf'),39)
+EN=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',34)
 BOLD=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',62)
 OUT=D/'the-deadly-puzzle-cinematic-stickman-part1.mp4'
-VIDEO=D/'cinematic-full-silent.mp4'
-ASSETS=[D/'cinematic-puzzle-room.png',D/'cinematic-box-closeup.png',D/'cinematic-box-closeup.png',D/'cinematic-floor-clue.png',D/'cinematic-box-closeup.png']
-VO=[D/f'vo-cinematic-0{i}-{n}.wav' for i,n in enumerate(['hook','setup','puzzle','twist','cta'],1)]
-CAPTIONS=[
- ['এই বন্ধ ঘরে ঢোকার পর','গত একশ বছরে একজন মানুষও','জীবিত বের হতে পারেনি!','আরিফের হাতে সময় মাত্র','ষাট সেকেন্ড!'],
- ['সামনে রাখা একটা চিরকুট,','যাতে লেখা— একটি ভুল বোতাম','তোমাকে সঙ্গে সঙ্গে ছাই করবে,','আর সঠিক বোতামটি খুলবে','মুক্তির দরজা!'],
- ['ঘরটিতে ধীরে ধীরে','বিষাক্ত গ্যাস ছড়াতে শুরু করেছে।','লাল বোতামে আগুন, নীলে পানি,','কালোতে আঁকা একটি ভাঙা আয়না!'],
- ['আরিফ নীল বোতাম চাপতে যাবে,','ঠিক তখনই সে মেঝের রক্তে','দেখতে পেল সাংঘাতিক সত্য—','ধাঁধার উত্তরটা একটা মিথ্যা!'],
- ['আরিফ কি বোতামটি চাপতে পারল?','নাকি সে-ও মারা গেল?','উত্তর জানতে এখনই পার্ট টু','লিখে কমেন্ট করুন এবং','চ্যানেলটি সাবস্ক্রাইব করুন!']]
-KEYS=['ষাট সেকেন্ড','ভুল বোতাম','বিষাক্ত গ্যাস','মিথ্যা','পার্ট টু']
+SILENT=D/'dhaka-full-silent.mp4'; AUDIO=D/'dhaka-full-mix.wav'
+BG_PATH=D/'dhaka-puzzle-room-bg.png'
+VO=[D/f'vo-final-0{i}-{n}.wav' for i,n in enumerate(['hook','setup','puzzle','twist','cta'],1)]
+SUBS=[
+ ['এই বন্ধ ঘরে ঢোকার পর','গত ১০০ বছরে একজন মানুষও','জীবিত বের হতে পারেনি!','আরিফের হাতে সময় মাত্র','৬০ সেকেন্ড!'],
+ ['সামনে রাখা একটা চিরকুট,','যাতে লেখা— একটি ভুল বোতাম','তোমাকে সঙ্গে সঙ্গে ছাই করে দেবে,','আর সঠিক বোতামটি খুলবে','মুক্তির দরজা!'],
+ ['ঘরটিতে ধীরে ধীরে','বিষাক্ত গ্যাস ছড়াতে শুরু করেছে।','লাল বোতামে আঁকা আগুন, নীলে পানি,','আর কালোতে আঁকা একটি ভাঙা আয়না!'],
+ ['আরিফ নীল বোতাম চাপতে যাবে,','ঠিক তখনই সে মেঝের রক্তের দাগে','দেখতে পেল এক সাংঘাতিক সত্য—','ধাঁধার উত্তরটা একটা মিথ্যা!'],
+ ['আরিফ কি বোতামটি চাপতে পারল?','নাকি সে-ও মারা গেল?','উত্তর জানতে এখনই “Part 2” লিখে','কমেন্ট করুন এবং চ্যানেলটি','সাবস্ক্রাইব করুন!']]
+HIGHLIGHT=['৬০ সেকেন্ড','ভুল বোতাম','বিষাক্ত গ্যাস','মিথ্যা','Part 2']
 
-# Compress the supplied narration slightly for urgent thriller delivery.
+# Narration is kept verbatim from the supplied Bangla VO; modest tempo lift supports urgent thriller delivery.
 processed=[]; voice_durs=[]
 for i,p in enumerate(VO):
- q=D/f'voice-fast-{i+1}.wav'
+ q=D/f'final-fast-{i+1}.wav'
  subprocess.run([FF,'-y','-loglevel','error','-i',str(p),'-filter:a','atempo=1.15','-ac','1','-ar','24000',str(q)],check=True)
- with wave.open(str(q),'rb') as f: voice_durs.append(f.getnframes()/f.getframerate())
+ with wave.open(str(q),'rb') as f:voice_durs.append(f.getnframes()/f.getframerate())
  processed.append(q)
-GAP=.50
-starts=[]; cursor=0.0
-for dur in voice_durs:
- starts.append(cursor); cursor+=dur+GAP
-# Keep the deliverable exactly vertical 45 seconds; allow a brief suspense tail if encoder rounding leaves a gap.
-TOTAL=TARGET
-bounds=[*starts,TOTAL]
+starts=[];cursor=0.0
+for dur in voice_durs: starts.append(cursor);cursor+=dur+GAP
+scene_durations=[min(voice_durs[i]+GAP,TOTAL-starts[i]) for i in range(4)]+[TOTAL-starts[4]]
 
-# Build continuous narration + original subtle ticking/heartbeat/door/hiss/glitch SFX bed.
-sr=24000; count=int(sr*TOTAL); mix=np.zeros(count,dtype=np.float32)
+# Compose timed dialogue plus tension score and action cues.
+sr=24000;count=int(sr*TOTAL);mix=np.zeros(count,dtype=np.float32)
 for path,start in zip(processed,starts):
- with wave.open(str(path),'rb') as f:
-  raw=np.frombuffer(f.readframes(f.getnframes()),dtype='<i2').astype(np.float32)/32768
- i=int(start*sr); n=min(len(raw),count-i)
- if n>0: mix[i:i+n]+=raw[:n]*.88
-rng=np.random.default_rng(73); noise=rng.normal(0,1,count).astype(np.float32)
-t=np.arange(count,dtype=np.float32)/sr
-# low cinematic drone under VO
-mix += .018*np.sin(2*np.pi*48*t)+.010*np.sin(2*np.pi*(56+1.5*np.sin(t*.19))*t)
-def pulse(at, dur, wavefn, amp):
- i=int(at*sr); n=min(int(dur*sr),count-i)
- if i>=0 and n>0:
-  x=np.arange(n,dtype=np.float32)/sr
-  mix[i:i+n]+=amp*wavefn(x)*np.exp(-x/max(.001,dur*.28))
-# clock ticks and heartbeat in hook
-for sec in np.arange(.25,TOTAL,.62):
- pulse(float(sec),.065,lambda x:np.sin(2*np.pi*1200*x),.055)
-for sec in np.arange(.4,6,.82):
- pulse(float(sec),.25,lambda x:np.sin(2*np.pi*(52-25*x)*x),.21)
-# heavy door impact around the hook's end
-pulse(5.55,.65,lambda x:np.sin(2*np.pi*43*x)+.28*np.sin(2*np.pi*89*x),.46)
-# alarm chirps and gas hiss during puzzle segment
-s2=starts[2]; s3=starts[3]
-for sec in np.arange(s2+.4,s3,.72): pulse(float(sec),.11,lambda x:np.sin(2*np.pi*1850*x),.055)
-si=int((s2+.9)*sr); ei=int(s3*sr)
+ with wave.open(str(path),'rb') as f: raw=np.frombuffer(f.readframes(f.getnframes()),dtype='<i2').astype(np.float32)/32768
+ i=int(start*sr);n=min(len(raw),count-i)
+ if n>0:mix[i:i+n]+=raw[:n]*.92
+t=np.arange(count,dtype=np.float32)/sr;rng=np.random.default_rng(33)
+# restrained low drone
+mix+=.022*np.sin(2*np.pi*46*t)+.012*np.sin(2*np.pi*(58+2*np.sin(t*.18))*t)
+def hit(at,dur,freq,amp,shape='sine'):
+ i=max(0,int(at*sr));n=min(int(dur*sr),count-i)
+ if n<=0:return
+ x=np.arange(n,dtype=np.float32)/sr
+ if shape=='noise': z=rng.normal(0,1,n).astype(np.float32)
+ else:z=np.sin(2*np.pi*freq*x)
+ mix[i:i+n]+=amp*z*np.exp(-x/max(.001,dur*.33))
+# ticking, heartbeat, heavy door slam
+for sec in np.arange(.25,TOTAL,.62):hit(float(sec),.055,1300,.045)
+for sec in np.arange(.3,6.0,.78):hit(float(sec),.25,48,.22)
+hit(5.42,.65,44,.52);hit(5.43,.55,88,.25)
+# alarm during setup
+for sec in np.arange(starts[1]+.25,starts[2],.85):hit(float(sec),.09,1700,.045)
+# gas hiss and gentle button LED chirps during puzzle
+for sec in np.arange(starts[2]+.35,starts[3],1.0):hit(float(sec),.08,1450,.035)
+si=int((starts[2]+.5)*sr);ei=int(starts[3]*sr)
 if ei>si:
- hiss=noise[:ei-si]
- # very restrained high-passed hiss from difference noise
- hiss=np.concatenate([[0],np.diff(hiss)])
- env=np.linspace(.015,.065,ei-si,dtype=np.float32)
- mix[si:ei]+=hiss*env
-# ominous drop at twist reveal; glitch and final-second beep
-pulse(s3+voice_durs[3]*.70,.7,lambda x:np.sin(2*np.pi*(90-65*x)*x),.34)
-pulse(TOTAL-.72,.34,lambda x:np.sin(2*np.pi*880*x),.18)
-# limit and write stereo master bed
-mix=np.tanh(mix*1.25)*.82
-stereo=np.stack((mix,mix),axis=1)
-AUDIO=D/'cinematic-full-mix.wav'
+ hiss=np.concatenate([[0],np.diff(rng.normal(0,1,ei-si).astype(np.float32))]);mix[si:ei]+=hiss*np.linspace(.012,.045,ei-si,dtype=np.float32)
+# music-drop impact, glitch crackle and final beep
+hit(starts[3]+voice_durs[3]*.67,.6,72,.32)
+for sec in (TOTAL-.66,TOTAL-.54,TOTAL-.42):hit(sec,.07,0,.12,'noise')
+hit(TOTAL-.7,.28,880,.2)
+mix=np.tanh(mix*1.15)*.84
+st=np.stack([mix,mix],axis=1)
 with wave.open(str(AUDIO),'wb') as f:
- f.setnchannels(2);f.setsampwidth(2);f.setframerate(sr);f.writeframes((stereo*32767).astype('<i2').tobytes())
+ f.setnchannels(2);f.setsampwidth(2);f.setframerate(sr);f.writeframes((st*32767).astype('<i2').tobytes())
 
-# Cinematic painterly plates in one locked teal/black palette.
-bgs=[Image.open(p).convert('RGB').resize((W,H),Image.Resampling.LANCZOS) for p in ASSETS]
-BLUE=(20,111,255,255); BLUE_D=(8,48,117,255); BLUE_H=(132,209,255,255); INK=(5,11,19,255); SKIN=(178,112,77,255)
-
-def centered_text(d,text,y,font,fill=(255,255,255,255),maxw=970):
+# One hand-painted Dhaka puzzle-room plate; all visible room functions are animated below.
+BG=Image.open(BG_PATH).convert('RGB').resize((W,H),Image.Resampling.LANCZOS)
+BLUE=(23,112,255,255); BLUE_D=(8,47,113,255); BLUE_H=(126,205,255,255)
+INK=(5,10,17,255); SKIN=(177,111,77,255); PANTS=(39,46,58,255)
+def centered(d,text,y,font=FONT,fill='white',maxw=970):
  f=font
- while d.textlength(text,font=f)>maxw and f.size>28:f=ImageFont.truetype(f.path,f.size-2)
- d.text((W//2,y),text,font=f,fill=fill,anchor='mm',stroke_width=3,stroke_fill=(0,0,0,240))
+ while d.textlength(text,font=f)>maxw and f.size>27:f=ImageFont.truetype(f.path,f.size-2)
+ d.text((W/2,y),text,font=f,fill=fill,anchor='mm',stroke_width=3,stroke_fill=(0,0,0,240))
+def draw_sub(d,scene,local,duration):
+ lines=SUBS[scene]; weights=[max(1,len(s.replace(' ',''))) for s in lines];total=sum(weights);edge=0;line=lines[-1]
+ for s,w in zip(lines,weights):
+  edge+=duration*w/total
+  if local<=edge:line=s;break
+ d.rounded_rectangle((48,1670,1032,1847),radius=25,fill=(0,4,13,226),outline=(65,175,211,190),width=3)
+ key=HIGHLIGHT[scene]
+ if key in line:
+  a,b=line.split(key,1);wa=d.textlength(a,font=FONT);wk=d.textlength(key,font=FONT);wb=d.textlength(b,font=FONT);x=(W-wa-wk-wb)/2;y=1757
+  d.text((x,y),a,font=FONT,fill='white',anchor='lm',stroke_width=3,stroke_fill=(0,0,0,255));x+=wa
+  d.text((x,y),key,font=FONT,fill=(255,210,58,255),anchor='lm',stroke_width=3,stroke_fill=(0,0,0,255));x+=wk
+  d.text((x,y),b,font=FONT,fill='white',anchor='lm',stroke_width=3,stroke_fill=(0,0,0,255))
+ else:centered(d,line,1757,FONT)
 
-def subtitle(d,scene,local,duration):
- lines=CAPTIONS[scene]; weights=[max(1,len(s.replace(' ',''))) for s in lines]; total=sum(weights)
- edge=0; chosen=lines[-1]
- for line,weight in zip(lines,weights):
-  edge+=weight/total*duration
-  if local<=edge:chosen=line;break
- d.rounded_rectangle((52,1668,1028,1848),radius=28,fill=(0,4,13,224),outline=(72,180,214,180),width=3)
- key=KEYS[scene]
- if key in chosen:
-  before,after=chosen.split(key,1)
-  w1=d.textlength(before,font=FONT);wk=d.textlength(key,font=FONT);w2=d.textlength(after,font=FONT)
-  x=(W-w1-wk-w2)/2; y=1712
-  d.text((x,y),before,font=FONT,fill='white',stroke_width=3,stroke_fill=(0,0,0,255))
-  x+=w1;d.text((x,y),key,font=FONT,fill=(255,212,67,255),stroke_width=3,stroke_fill=(0,0,0,255))
-  x+=wk;d.text((x,y),after,font=FONT,fill='white',stroke_width=3,stroke_fill=(0,0,0,255))
- else: centered_text(d,chosen,1757,FONT)
-
-def draw_actor(scene,local,progress,global_t):
- # Paint a separate articulated stick-figure layer. Limbs rotate around visible pivots.
+def draw_actor(scene,local,progress,gt):
  layer=Image.new('RGBA',(700,1320),(0,0,0,0));d=ImageDraw.Draw(layer,'RGBA')
- breath=3*math.sin(global_t*2.1); shiver=1.6*math.sin(global_t*29) if scene in (0,2,3,4) else 0
- sway=2*math.sin(global_t*1.5)
- if scene==0: cx=540; top=470; scale=.86; pose='fear'; look='front'
- elif scene==1: cx=300; top=520; scale=.82; pose='point'; look='right'
- elif scene==2:
-  step=26*min(1,progress*1.9); cx=245+step; top=520; scale=.82; pose='reach'; look='right'
- elif scene==3: cx=790; top=620; scale=.57; pose='floor'; look='down'
- else: cx=540; top=430; scale=.93; pose='cliff'; look='right'
- # Actor-local coordinates. Head at (270,190), torso from 320 to 700, legs to 1190.
- bx=350+sway; dy=breath
- # grounded legs; one short planted step toward the box during puzzle beat.
- stride=0
- if scene==2 and progress<.28:
-  stride=math.sin(progress*math.pi*3)*22
+ breath=3.2*math.sin(gt*2.0);shiver=2.1*math.sin(gt*27) if scene in (0,2,3,4) else 0; sway=2*math.sin(gt*1.2)
+ if scene==0:cx=540;top=420;scale=.82;pose='fear';look='front'
+ elif scene==1:cx=330;top=500;scale=.78;pose='point';look='right'
+ elif scene==2:cx=255+34*min(1,progress*1.8);top=470;scale=.78;pose='reach';look='right'
+ elif scene==3:cx=800;top=640;scale=.56;pose='floor';look='down'
+ else:cx=430;top=430;scale=.80;pose='cliff';look='right'
+ bx=350+sway;dy=breath
+ walk=math.sin(local*7)*18 if scene==2 and progress<.28 else 0
+ # trouser legs swing from hips; the brief two-step approach plants the feet.
  for s in (-1,1):
-  hip=(bx+s*46,700+dy); knee=(bx+s*(51+(stride if s==1 else -stride)*.35),910+(stride if s==-1 else -stride)*.18)
-  foot=(bx+s*57+(stride if s==1 else -stride),1157)
-  d.line((hip,knee,foot),fill=INK,width=45,joint='curve');d.line((hip,knee,foot),fill=BLUE_D,width=30,joint='curve')
-  for x,y in (knee,foot):d.ellipse((x-13,y-13,x+13,y+13),fill=BLUE_H,outline=INK,width=4)
-  d.polygon([(foot[0]-39,foot[1]-5),(foot[0]+30,foot[1]-5),(foot[0]+50,foot[1]+19),(foot[0]-49,foot[1]+19)],fill=(6,12,23,255),outline=BLUE_H)
- # torso/jacket with blue coat and hard shadow planes
- d.polygon([(bx-64,320+dy),(bx+64,320+dy),(bx+91,716+dy),(bx-91,716+dy)],fill=INK,outline=BLUE_H)
- d.polygon([(bx-57,328+dy),(bx-4,339+dy),(bx-15,706+dy),(bx-84,706+dy)],fill=BLUE)
- d.polygon([(bx+4,339+dy),(bx+56,328+dy),(bx+83,706+dy),(bx+14,706+dy)],fill=BLUE_D)
- d.line((bx,342+dy,bx,700+dy),fill=(7,19,34,255),width=6)
- d.line((bx-50,365+dy,bx-26,520+dy),fill=BLUE_H,width=4)
- # arms with explicit shoulder/elbow/wrist hinges and story-driven poses
+  stride=walk if s==1 else -walk;hip=(bx+s*48,708+dy);knee=(bx+s*(52+stride*.32),920+stride*.2);foot=(bx+s*58+stride,1164)
+  d.line((hip,knee,foot),fill=INK,width=47,joint='curve');d.line((hip,knee,foot),fill=PANTS,width=31,joint='curve')
+  for x,y in (hip,knee,foot):d.ellipse((x-13,y-13,x+13,y+13),fill=BLUE_H,outline=INK,width=4)
+  d.polygon([(foot[0]-42,foot[1]-4),(foot[0]+29,foot[1]-4),(foot[0]+50,foot[1]+19),(foot[0]-51,foot[1]+19)],fill=(247,247,242,255),outline=INK)
+  d.line((foot[0]-42,foot[1]+12,foot[0]+44,foot[1]+12),fill=(141,148,154,255),width=4)
+ # blue hoodie torso, hood shape, drawstrings and front pocket
+ d.ellipse((bx-71,287+dy,bx+71,421+dy),fill=(7,37,80,255),outline=INK,width=5)
+ d.polygon([(bx-67,326+dy),(bx+67,326+dy),(bx+94,720+dy),(bx-94,720+dy)],fill=INK,outline=BLUE_H)
+ d.polygon([(bx-59,334+dy),(bx-3,348+dy),(bx-17,709+dy),(bx-86,709+dy)],fill=BLUE)
+ d.polygon([(bx+4,348+dy),(bx+58,334+dy),(bx+86,709+dy),(bx+16,709+dy)],fill=BLUE_D)
+ d.line((bx,346+dy,bx,704+dy),fill=(4,21,43,255),width=7)
+ d.line((bx-19,355+dy,bx-13,429+dy),fill=(188,220,255,255),width=4);d.line((bx+19,355+dy,bx+13,429+dy),fill=(188,220,255,255),width=4)
+ d.rounded_rectangle((bx-42,555+dy,bx+42,645+dy),radius=18,fill=(9,54,118,255),outline=(5,21,45,255),width=4)
+ # explicit waist pivot / belt line
+ d.line((bx-83,709+dy,bx+83,709+dy),fill=INK,width=8);d.ellipse((bx-11,698+dy,bx+11,720+dy),fill=BLUE_H,outline=INK,width=4)
+ # arms rotate at shoulders, elbows and wrists; actions follow the story beats
  for s in (-1,1):
-  sh=(bx+s*59,350+dy)
+  sh=(bx+s*62,355+dy)
   if pose=='fear':
-   u=max(0,min(1,(local-1.2)/.65));u=u*u*(3-2*u)
-   elbow=(bx+s*(133-13*u),475-26*u+shiver)
-   wrist=(bx+s*(157-57*u),610-133*u+shiver)
+   u=max(0,min(1,(local-1.05)/.65));u=u*u*(3-2*u)
+   el=(bx+s*(135-15*u),486-35*u+shiver);wr=(bx+s*(158-60*u),620-138*u+shiver)
   elif pose=='point':
-   if s==1:
-    elbow=(bx+125,470); wrist=(bx+195,510+8*math.sin(local*2))
-   else: elbow=(bx-100,515);wrist=(bx-120,645)
+   el=(bx+132,485);wr=(bx+206,520+8*math.sin(local*1.4)) if s==1 else (bx-132,660)
   elif pose=='reach':
-   u=max(0,min(1,(progress-.2)/.65));u=u*u*(3-2*u)
-   if s==1:
-    elbow=(bx+126+20*u,470+120*u);wrist=(bx+161+88*u,596+420*u+shiver)
-   else: elbow=(bx-101,490);wrist=(bx-116,620)
+   u=max(0,min(1,(progress-.30)/.60));u=u*u*(3-2*u)
+   el=(bx+132+18*u,480+120*u) if s==1 else (bx-110,500)
+   wr=(bx+165+90*u,600+410*u+shiver) if s==1 else (bx-125,640)
   elif pose=='floor':
-   if s==1:elbow=(bx+130,480);wrist=(bx+142,780+100*min(1,progress*2))
-   else:elbow=(bx-118,495);wrist=(bx-148,730)
-  else: # cliff reach toward the black mirror button, then freeze before pressing
-   u=max(0,min(1,(progress-.22)/.58));u=u*u*(3-2*u)
-   if s==1:elbow=(bx+145+45*u,460+165*u);wrist=(bx+190+180*u,600+500*u+shiver)
-   else:elbow=(bx-105,500);wrist=(bx-120,650)
-  d.line((sh,elbow),fill=INK,width=39);d.line((sh,elbow),fill=BLUE_D,width=27)
-  d.line((elbow,wrist),fill=INK,width=32);d.line((elbow,wrist),fill=BLUE,width=21)
-  for x,y in (sh,elbow,wrist):d.ellipse((x-12,y-12,x+12,y+12),fill=BLUE_H,outline=INK,width=4)
-  # hand and fingers; reach pose opens fingers; fear pose shields the chest
-  d.ellipse((wrist[0]-19,wrist[1]-17,wrist[0]+20,wrist[1]+18),fill=SKIN,outline=INK,width=3)
-  if pose in ('reach','cliff','point') and s==1:
-   d.line((wrist[0]+10,wrist[1]-5,wrist[0]+32,wrist[1]-10),fill=SKIN,width=7)
- # neck/head
- head_y=190+dy-(15 if pose=='floor' else 0)
- d.rectangle((bx-24,275+dy,bx+24,339+dy),fill=SKIN)
- d.ellipse((bx-83,head_y-100,bx+83,head_y+105),fill=SKIN,outline=INK,width=7)
- d.ellipse((bx-94,head_y-15,bx-72,head_y+25),fill=SKIN,outline=INK,width=4);d.ellipse((bx+72,head_y-15,bx+94,head_y+25),fill=SKIN,outline=INK,width=4)
- # familiar tousled black hairstyle
- d.pieslice((bx-93,head_y-136,bx+93,head_y+15),178,360,fill=(7,9,15,255),outline=INK,width=4)
- d.polygon([(bx-89,head_y-57),(bx-80,head_y-120),(bx-50,head_y-145),(bx-19,head_y-122),(bx+4,head_y-151),(bx+34,head_y-121),(bx+68,head_y-132),(bx+88,head_y-68),(bx+57,head_y-91),(bx+34,head_y-67),(bx+8,head_y-98),(bx-16,head_y-72),(bx-42,head_y-96),(bx-66,head_y-53)],fill=(7,9,15,255))
- # glance follows the puzzle, clue, or button
- blink=(global_t%3.0)<(2/FPS) or (scene==3 and .35<progress<.39)
- eye_offset=12 if look=='right' else (0 if look=='front' else -10)
- eye_y=head_y-14
- for ex in (bx-31,bx+31):
-  if blink:d.line((ex-14,eye_y,ex+14,eye_y),fill=INK,width=6)
+   el=(bx+135,500);wr=(bx+143,780+95*progress) if s==1 else (bx-145,730)
   else:
-   eye_w=18 if scene in (0,2,4) else 15; eye_h=15 if scene in (0,2,4) else 13
-   d.ellipse((ex-eye_w,eye_y-eye_h,ex+eye_w,eye_y+eye_h),fill=(255,245,230,255),outline=INK,width=3)
-   d.ellipse((ex-4+eye_offset,eye_y-8,ex+5+eye_offset,eye_y+9),fill=(12,13,18,255))
-  d.line((ex-17,eye_y-27,ex+13,eye_y-31),fill=INK,width=6)
- # fear / thought brows, speaking mouth cycles are approximate visual mouth poses
- if scene in (0,2,4):
-  d.line((bx-48,eye_y-33,bx-20,eye_y-39),fill=INK,width=5);d.line((bx+20,eye_y-39,bx+48,eye_y-33),fill=INK,width=5)
- if scene==0 and 1.0<global_t<7.0:
-  d.ellipse((bx-12,head_y+41,bx+12,head_y+73),fill=(50,18,20,255))
- elif global_t%1.85<.12 and scene in (0,1,2,3,4):
-  d.ellipse((bx-9,head_y+46,bx+9,head_y+68),fill=(50,18,20,255))
- elif scene==3 and look=='down':d.line((bx-12,head_y+55,bx+8,head_y+51),fill=(66,30,27,255),width=4)
- elif int(global_t*7)%3==0:d.ellipse((bx-12,head_y+47,bx+12,head_y+64),fill=(55,20,22,255))
- else:d.line((bx-14,head_y+58,bx+14,head_y+58),fill=(68,30,28,255),width=4)
- # layer in world coordinates; keep actor design consistent across every scene
+   u=max(0,min(1,(progress-.18)/.60));u=u*u*(3-2*u)
+   el=(bx+148+35*u,475+155*u) if s==1 else (bx-115,505)
+   wr=(bx+190+165*u,610+480*u+shiver) if s==1 else (bx-130,660)
+  d.line((sh,el),fill=INK,width=39);d.line((sh,el),fill=BLUE_D,width=27)
+  d.line((el,wr),fill=INK,width=33);d.line((el,wr),fill=BLUE,width=21)
+  for x,y in (sh,el,wr):d.ellipse((x-12,y-12,x+12,y+12),fill=BLUE_H,outline=INK,width=4)
+  d.ellipse((wr[0]-18,wr[1]-17,wr[0]+20,wr[1]+19),fill=SKIN,outline=INK,width=3)
+  if pose in ('point','reach','cliff') and s==1:d.line((wr[0]+8,wr[1]-5,wr[0]+31,wr[1]-11),fill=SKIN,width=7)
+ # neck and visible neck pivot
+ heady=190+dy-(12 if pose=='floor' else 0);d.rectangle((bx-23,278+dy,bx+23,348+dy),fill=SKIN)
+ d.ellipse((bx-12,333+dy,bx+12,357+dy),fill=BLUE_H,outline=INK,width=4)
+ d.ellipse((bx-82,heady-100,bx+82,heady+104),fill=SKIN,outline=INK,width=7)
+ d.ellipse((bx-94,heady-13,bx-71,heady+27),fill=SKIN,outline=INK,width=4);d.ellipse((bx+71,heady-13,bx+94,heady+27),fill=SKIN,outline=INK,width=4)
+ # hair remains the same silhouette in every scene
+ d.pieslice((bx-92,heady-137,bx+92,heady+12),178,360,fill=(7,9,15,255),outline=INK,width=4)
+ d.polygon([(bx-88,heady-58),(bx-79,heady-119),(bx-48,heady-146),(bx-18,heady-123),(bx+5,heady-151),(bx+34,heady-120),(bx+69,heady-132),(bx+88,heady-67),(bx+57,heady-89),(bx+32,heady-66),(bx+8,heady-98),(bx-16,heady-71),(bx-42,heady-96),(bx-66,heady-54)],fill=(7,9,15,255))
+ blink=(gt%3.15)<(2/FPS) or (scene==3 and .33<progress<.37); off=10 if look=='right' else (-8 if look=='down' else 0)
+ for ex in (bx-31,bx+31):
+  ey=heady-14
+  if blink:d.line((ex-15,ey,ex+15,ey),fill=INK,width=6)
+  else:
+   ew=18 if pose in ('fear','reach','cliff') else 15
+   d.ellipse((ex-ew,ey-15,ex+ew,ey+15),fill=(255,246,230,255),outline=INK,width=3)
+   d.ellipse((ex-4+off,ey-8,ex+5+off,ey+9),fill=(12,13,18,255))
+  d.line((ex-17,ey-27,ex+13,ey-32),fill=INK,width=6)
+ # nose dot and emotion/mouth animation; mouth poses are approximate to the narration cadence
+ d.ellipse((bx-3,heady+13,bx+3,heady+19),fill=(92,52,41,255))
+ speaking=(local<voice_durs[scene] and int(local*7)%3!=0)
+ if pose=='fear' and local>1.0:d.ellipse((bx-12,heady+47,bx+12,heady+80),fill=(51,17,20,255))
+ elif pose=='floor':d.line((bx-12,heady+58,bx+10,heady+55),fill=(68,30,28,255),width=4)
+ elif speaking:
+  shape=int(local*8)%4
+  if shape==0:d.ellipse((bx-10,heady+48,bx+10,heady+66),fill=(52,17,20,255))
+  elif shape==1:d.ellipse((bx-15,heady+45,bx+15,heady+72),fill=(52,17,20,255))
+  elif shape==2:d.ellipse((bx-19,heady+45,bx+19,heady+75),fill=(52,17,20,255))
+  else:d.line((bx-14,heady+59,bx+14,heady+59),fill=(64,27,25,255),width=5)
+ else:d.line((bx-14,heady+59,bx+14,heady+59),fill=(64,27,25,255),width=4)
  actor=layer.resize((int(layer.width*scale),int(layer.height*scale)),Image.Resampling.LANCZOS)
- return actor,(int(cx-actor.width/2),int(top))
+ return actor,(int(cx-actor.width/2),int(top)),cx
 
-def bg_for_scene(scene,progress):
- im=bgs[scene]
- # restrained 3% slow push-in on the emotional moments, with a fixed set per scene.
- zoom=(.035*progress if scene in (0,3,4) else .018*progress)
- if zoom>0:
-  nw=int(W*(1+zoom));nh=int(H*(1+zoom));im=im.resize((nw,nh),Image.Resampling.BICUBIC)
-  im=im.crop(((nw-W)//2,(nh-H)//2,(nw+W)//2,(nh+H)//2))
- return im.convert('RGBA')
-
-# scene timing derives from the voice clips, staying close to the requested 45-second runtime.
-scene_durations=[min(d+GAP,TOTAL-s) for d,s in zip(voice_durs,starts)]
-# Correct final end exactly to 45 seconds.
-scene_durations[-1]=TOTAL-starts[-1]
-print('voice durations:',[round(x,2) for x in voice_durs],'scene starts:',[round(x,2) for x in starts])
-cmd=[FF,'-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-an','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p',str(VIDEO)]
-p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=subprocess.DEVNULL)
-framecount=round(TOTAL*FPS)
-for fi in range(framecount):
- t=fi/FPS;scene=max(i for i,s in enumerate(starts) if t>=s);local=t-starts[scene];dur=scene_durations[scene];prog=max(0,min(1,local/max(.01,dur)))
- frame=bg_for_scene(scene,prog)
- # Subtle room pulse and gas behavior as motivated by alarm and puzzle beat.
- overlay=Image.new('RGBA',(W,H),(0,0,0,0));od=ImageDraw.Draw(overlay,'RGBA')
- if scene in (0,1,2,4):
-  intensity=int(14+17*(.5+.5*math.sin(t*3.2)))
-  for (x,y),col in zip(((164,1490),(540,1490),(916,1490)),((255,46,49),(50,157,255),(177,202,226))):
-   od.ellipse((x-75,y-75,x+75,y+75),fill=(*col,intensity))
-  if scene==2:
-   # gas tendrils rise lazily, not flicker or jitter
-   for j in range(5):
-    x=100+j*205+int(18*math.sin(local*.7+j));y=1450-int((local*30+j*210)%700)
-    od.ellipse((x,y,x+135,y+36),fill=(86,175,170,15))
- if scene==3:
-  pulse=int(22+34*(.5+.5*math.sin(local*4)))
-  od.ellipse((248,1030,855,1455),fill=(183,9,30,pulse))
- # exact reveal gets one brief cyan-white impact accent and 0.5 sec slowed pose
- impact=scene==3 and abs(local-voice_durs[3]*.70)<.055
- if scene==3 and voice_durs[3]*.70<local<voice_durs[3]*.70+.5:
-  od.rectangle((0,0,W,H),fill=(55,0,5,20))
+def scene_background(t,scene,progress):
+ # Background camera/parallax drift is subtle; each object layer then moves at its own rate.
+ zoom=1+.008*scene+.018*progress
+ nw=int(W*zoom);nh=int(H*zoom);px=int((nw-W)/2 + 5*math.sin(t*.17));py=int((nh-H)/2 + 4*math.sin(t*.13))
+ # Build moving practicals and room props on the painted plate BEFORE the camera crop so they stay registered.
+ plate=BG.convert('RGBA')
+ base=Image.new('RGBA',(W,H),(2,8,18,44));plate=Image.alpha_composite(plate,base)
+ env=Image.new('RGBA',(W,H),(0,0,0,0));e=ImageDraw.Draw(env,'RGBA')
+ # rotating ceiling fan at the painted hub
+ fx,fy=526,206;ang=t*6.1
+ for k in range(3):
+  a=ang+k*2*math.pi/3;ux,uy=math.cos(a),math.sin(a);vx,vy=-uy,ux
+  e.polygon([(fx+ux*20+vx*10,fy+uy*20+vy*10),(fx+ux*86+vx*25,fy+uy*86+vy*25),(fx+ux*164+vx*15,fy+uy*164+vy*15),(fx+ux*164-vx*15,fy+uy*164-vy*15),(fx+ux*86-vx*25,fy+uy*86-vy*25),(fx+ux*20-vx*10,fy+uy*20-vy*10)],fill=(42,40,38,155),outline=(144,151,158,150))
+ e.ellipse((fx-23,fy-23,fx+23,fy+23),fill=(34,32,30,230),outline=(170,174,174,180),width=3)
+ # rain on the window, drifting moon glow, and curtain sway
+ for k in range(55):
+  x=20+(k*79+int(t*125))%390;y=356+(k*113+int(t*280))%520
+  e.line((x,y,x-3,y+27+(k%4)*3),fill=(162,215,241,120),width=2)
+ for k in range(10):
+  x=28+k*15+int(7*math.sin(t*2.1+k*.35));e.line((x,400,x+2*math.sin(t*2.1+k),905),fill=(130,149,161,72),width=3)
+ # obscure the painted moon then redraw a slightly drifting moon disk and halo
+ e.ellipse((167,551,229,613),fill=(3,12,23,230));mx=198+8*math.sin(t*.42);my=582+4*math.sin(t*.31)
+ e.ellipse((mx-26,my-26,mx+26,my+26),fill=(91,177,220,45));e.ellipse((mx-15,my-15,mx+15,my+15),fill=(224,241,245,210))
+ # rotating clock hands
+ cx,cy=986,425;e.line((cx,cy,cx+30*math.cos(t*.08),cy+30*math.sin(t*.08)),fill=(228,216,186,235),width=5)
+ e.line((cx,cy,cx+42*math.cos(t*.012),cy+42*math.sin(t*.012)),fill=(212,199,169,225),width=3)
+ # load-shedding warm lamp flicker, small switch indicator and glowing phone
+ flick=.45+.55*(.5+.5*math.sin(t*17)+.15*math.sin(t*31));e.ellipse((12,990,188,1210),fill=(255,169,62,int(20+35*flick)))
+ e.rounded_rectangle((174,985,226,1068),radius=8,fill=(2,8,16,238),outline=(90,142,170,220),width=3)
+ e.rectangle((181,994,219,1054),fill=(25,163,221,int(150+80*(.5+.5*math.sin(t*9)))))
+ e.rounded_rectangle((1014,610,1052,680),radius=7,fill=(20,24,29,235),outline=(116,130,139,180),width=2)
+ e.ellipse((1024,626,1042,644),fill=(255,182,66,int(55+200*(.5+.5*math.sin(t*12)))))
+ # television static/noise and door opening gap
+ e.rectangle((4,1144,120,1265),fill=(4,7,11,225))
+ for k in range(105):
+  x=7+(k*29+int(t*97))%108;y=1147+(k*47+int(t*143))%114;v=95+(k*17+int(t*79))%155
+  e.point((x,y),fill=(v,v,v,218))
+ gap=int(2+22*(.5+.5*math.sin(t*1.25)));e.polygon([(958,514),(958+gap,530),(958+gap,1008),(958,1020)],fill=(1,3,7,175))
+ # gas wisps and water drip/ripple
  if scene==2:
-  # display puzzle on the glass box screen in crisp post text
-  od.rounded_rectangle((174,270,906,535),radius=25,fill=(1,12,27,232),outline=(85,207,235,220),width=5)
-  od.text((540,300),'ধাঁধা',font=HEAD,fill=(137,226,245,255),anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
-  od.text((540,365),'যার কোনো মুখ নেই কিন্তু সে সত্য বলে,',font=HEAD,fill='white',anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
-  od.text((540,430),'যাকে ভাঙলে সে দ্বিগুণ হয়— সে কে?',font=HEAD,fill='white',anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
- if scene==1:
-  od.rounded_rectangle((130,340,950,585),radius=22,fill=(2,7,17,210),outline=(91,182,211,185),width=4)
-  od.text((540,390),'সতর্কবার্তা',font=HEAD,fill=(255,211,84,255),anchor='ma')
-  od.text((540,462),'একটি ভুল বোতাম— মৃত্যু।',font=HEAD,fill='white',anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
-  od.text((540,520),'সঠিক বোতাম— মুক্তির দরজা।',font=HEAD,fill='white',anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
- if scene==3:
-  od.rounded_rectangle((96,1135,984,1335),radius=18,fill=(4,3,8,182),outline=(152,20,37,210),width=3)
-  od.text((540,1180),'ধাঁধার উত্তরটা একটা মিথ্যা!',font=HEAD,fill=(255,238,230,255),anchor='ma',stroke_width=3,stroke_fill=(35,0,0,255))
- frame=Image.alpha_composite(frame,overlay)
- # Arif remains planted in scene; on screen 3 he bends down and on 4 freezes before the choice.
- actor,xy=draw_actor(scene,local,prog,t)
+  for k in range(6):
+   x=300+k*102+int(15*math.sin(t*.9+k));y=1090-int((t*34+k*181)%560)
+   e.ellipse((x,y,x+108,y+29),fill=(95,202,181,24))
+ drip_y=1120+int((t*215)%480);e.ellipse((850,drip_y,857,drip_y+17),fill=(116,206,228,195))
+ r=5+int((t*13)%31);e.ellipse((819-r,1578-r//3,819+r,1578+r//3),outline=(108,186,211,130),width=2)
+ plate=Image.alpha_composite(plate,env)
+ if zoom!=1:
+  plate=plate.resize((nw,nh),Image.Resampling.BICUBIC).crop((px,py,px+W,py+H))
+ # Foreground rain beads move at a different parallax speed than the window plane.
+ rain=Image.new('RGBA',(W,H),(0,0,0,0));rd=ImageDraw.Draw(rain,'RGBA')
+ for k in range(13):
+  x=(24+k*91+int(t*43))%W;y=(390+k*173+int(t*105))%1000
+  rd.line((x,y,x-2,y+18),fill=(183,224,240,70),width=1)
+ return Image.alpha_composite(plate,rain)
+
+# Encode sequential character + environment frames.
+cmd=[FF,'-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-an','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p',str(SILENT)]
+p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=subprocess.DEVNULL)
+N=round(TOTAL*FPS)
+for fi in range(N):
+ t=fi/FPS;scene=max(i for i,s in enumerate(starts) if t>=s);local=t-starts[scene];dur=scene_durations[scene];prog=max(0,min(1,local/max(.01,dur)))
+ frame=scene_background(t,scene,prog)
+ actor,xy,actor_x=draw_actor(scene,local,prog,t)
+ # floor shadow follows Arif's small movement and breath
+ sh=Image.new('RGBA',(W,H),(0,0,0,0));sd=ImageDraw.Draw(sh);shadow_x=int(actor_x+4*math.sin(t*2))
+ sd.ellipse((shadow_x-104,1572,shadow_x+104,1612),fill=(0,0,0,112));sh=sh.filter(ImageFilter.GaussianBlur(17));frame=Image.alpha_composite(frame,sh)
  frame.alpha_composite(actor,xy)
  d=ImageDraw.Draw(frame,'RGBA')
- # countdown begins at 00:60; ends at 00:03 without showing which choice wins
- remain=max(3,60-int(min(t,40.5)*57/40.5))
- d.rounded_rectangle((348,70,732,205),radius=26,fill=(1,5,14,225),outline=(41,190,220,225),width=4)
- d.text((540,89),f'00:{remain:02d}',font=BOLD,fill=(255,37,84,255),anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
- if scene==0:d.text((540,267),'দ্য ডেডলি পাজল · পার্ট ১',font=HEAD,fill=(227,245,255,235),anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
+ # diegetic warning card, riddle screen and floor clue all match exact Bengali copy.
+ if scene==1:
+  d.rounded_rectangle((635,595,1040,1000),radius=18,fill=(3,8,18,218),outline=(208,187,138,220),width=4)
+  for y,line in zip((640,710,780,850,920),('একটি ভুল বোতাম','তোমাকে সঙ্গে সঙ্গে','ছাই করে দেবে, আর','সঠিক বোতামটি খুলবে','মুক্তির দরজা!')):
+   d.text((837,y),line,font=HEAD,fill=(255,237,196,255),anchor='mm',stroke_width=2,stroke_fill=(0,0,0,255))
+ if scene==2:
+  d.rounded_rectangle((238,250,842,500),radius=23,fill=(1,12,27,236),outline=(82,205,235,235),width=5)
+  centered(d,'ধাঁধা',284,HEAD,(136,225,246,255),550)
+  centered(d,'যার কোনো মুখ নেই কিন্তু সে সত্য বলে,',355,HEAD,'white',570)
+  centered(d,'যাকে ভাঙলে সে দ্বিগুণ হয়— সে কে?',425,HEAD,'white',570)
+ if scene==3:
+  d.rounded_rectangle((113,1190,967,1390),radius=18,fill=(7,2,6,198),outline=(164,21,39,222),width=3)
+  centered(d,'ধাঁধার উত্তরটা একটা মিথ্যা!',1287,HEAD,(255,236,227,255),810)
+ # timer: initial 00:60, final shot holds at 00:03
+ remaining=max(3,60-int(min(t,40.5)*57/40.5))
+ d.rounded_rectangle((350,64,730,202),radius=26,fill=(1,4,13,232),outline=(46,192,224,238),width=4)
+ d.text((540,82),f'00:{remaining:02d}',font=BOLD,fill=(255,35,82,255),anchor='ma',stroke_width=2,stroke_fill=(0,0,0,255))
+ if scene==0:centered(d,'দ্য ডেডলি পাজল · পার্ট ১',265,TITLE,(244,248,253,255),950)
  if scene==4:
-  d.text((540,1450),'Next Part Coming in 2 Hours!',font=EN,fill='white',anchor='mm',stroke_width=3,stroke_fill=(0,0,0,255))
-  d.text((540,1510),'Comment your Guess!',font=EN,fill=(255,213,70,255),anchor='mm',stroke_width=3,stroke_fill=(0,0,0,255))
- subtitle(d,scene,local,dur)
- if impact:
-  d.rectangle((0,0,W,H),fill=(255,226,210,34))
- # dramatic last-second glitch and full blackout
- if scene==4 and local>dur-.62:
-  if local<dur-.48:
-   d.rectangle((0,0,W,H),fill=(210,240,255,78))
+  centered(d,'Next Part Coming in 2 Hours!',1450,EN,'white',990)
+  centered(d,'Comment your Guess!',1510,EN,(255,211,62,255),990)
+ draw_sub(d,scene,local,dur)
+ # 0.25s camera jolt only at the clue reveal; 0.5s slowed hand reveal follows.
+ impact=scene==3 and abs(local-voice_durs[3]*.67)<.045
+ if impact:d.rectangle((0,0,W,H),fill=(255,220,209,36))
+ if scene==3 and voice_durs[3]*.67<local<voice_durs[3]*.67+.25:
+  dx=int(5*math.sin(local*120));dy=int(4*math.cos(local*111));shift=Image.new('RGBA',(W,H),(0,0,0,255));shift.alpha_composite(frame,(dx,dy));frame=shift
+ # CTA hold, glitch flash, then cliffhanger blackout; do not reveal the choice result.
+ if scene==4 and local>dur-.56:
+  if local<dur-.42:d.rectangle((0,0,W,H),fill=(180,232,255,78))
   else:frame=Image.new('RGBA',(W,H),(0,0,0,255))
- # very short hand-held jolt only at revelation/impact
- if scene==3 and voice_durs[3]*.70<local<voice_durs[3]*.70+.26:
-  dx=int(6*math.sin(local*125)); dy=int(4*math.cos(local*113)); shifted=Image.new('RGBA',(W,H),(0,0,0,255));shifted.alpha_composite(frame,(dx,dy));frame=shifted
  p.stdin.write(frame.convert('RGB').tobytes())
 p.stdin.close();ret=p.wait()
-if ret:raise SystemExit(f'video encoder failed {ret}')
-subprocess.run([FF,'-y','-loglevel','error','-i',str(VIDEO),'-i',str(AUDIO),'-map','0:v:0','-map','1:a:0','-t',str(TOTAL),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',str(OUT)],check=True)
-# Full decode check; sample clean stills for inspection.
+if ret:raise SystemExit(f'video encode failed: {ret}')
+subprocess.run([FF,'-y','-loglevel','error','-i',str(SILENT),'-i',str(AUDIO),'-map','0:v:0','-map','1:a:0','-t',str(TOTAL),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',str(OUT)],check=True)
+# Full decode verification and stills at each story beat.
 subprocess.run([FF,'-v','error','-i',str(OUT),'-f','null','-'],check=True)
-for n,sec in enumerate([2,11,22,34,42,44.8]):
- subprocess.run([FF,'-y','-loglevel','error','-ss',str(sec),'-i',str(OUT),'-frames:v','1','-update','1',str(D/f'full-review-{n+1}.png')],check=True)
-print(f'Created and decoded {OUT} ({TOTAL:.1f}s; 1080x1920; 24fps)')
+for i,sec in enumerate((2,11,23,35,42,44.8),1):
+ subprocess.run([FF,'-y','-loglevel','error','-ss',str(sec),'-i',str(OUT),'-frames:v','1','-update','1',str(D/f'final-review-{i}.png')],check=True)
+print(f'Created, muxed, and decoded {OUT}: 45s, 1080x1920, 24fps; narration durations={voice_durs}')
