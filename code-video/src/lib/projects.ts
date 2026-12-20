@@ -1,0 +1,213 @@
+import type { CamKey, Cue, Line, Panel, Project, Shot } from "./anim";
+
+const full = (z = 1, fx = 540, fy = 960): CamKey => ({ fx, fy, z });
+const cam = (a: CamKey, b: CamKey) => ({ from: a, to: b });
+
+// ───────────── 90-second film ─────────────
+const kiranK = (x = 290, s = 1.5) => ({ id: "kiran" as const, x, y: 1560, s, kneel: true });
+const vantaAt = (x = 790, s = 1.7) => ({ id: "vanta" as const, x, y: 1560, s });
+
+const battle = (c?: Panel["cam"]): Panel => ({ bg: "battle", cast: [kiranK(), vantaAt()], cam: c });
+
+const filmShots: Shot[] = [
+  { t0: 0, t1: 6, panels: [{ bg: "ruins", cast: [{ id: "vanta", x: 540, y: 1560, s: 1.75 }], props: [{ k: "hammer", x: 380, y: 1590, s: 1.1 }], cam: cam(full(1, 540, 960), full(1.35, 540, 800)) }] },
+  { t0: 6, t1: 10, panels: [{ bg: "compound", cast: [{ id: "sorin", x: 540, y: 1560, s: 1.8 }], props: [{ k: "shield", x: 540, y: 1000, s: 1.6, t0: 6.5, t1: 9.8 }], cam: cam(full(1), full(1.15, 540, 1000)) }] },
+  { t0: 10, t1: 14, panels: [{ bg: "city", cast: [], props: [{ k: "shieldHalves", x: 540, y: 1480, s: 1.6 }], cam: cam(full(1), full(1.2, 540, 1250)) }] },
+  { t0: 14, t1: 20, panels: [{ bg: "timeline", cast: [{ id: "sorin", x: 540, y: 1560, s: 1.8 }] }] },
+  { t0: 20, t1: 26, panels: [{ bg: "incursion", cast: [{ id: "vanta", x: 540, y: 1780, s: 1.7 }], cam: cam(full(1), full(1.1, 540, 1000)) }] },
+  { t0: 26, t1: 28, panels: [battle(cam(full(1), full(1.25, 700, 900)))] },
+  { t0: 28, t1: 31.4, panels: [battle(cam(full(1.9, 790, 700), full(2.8, 790, 650)))] },
+  { t0: 31.4, t1: 36, panels: [battle(cam(full(2.3, 290, 990), full(2.6, 290, 985)))] },
+  { t0: 36, t1: 42, panels: [battle(cam(full(1.1, 560, 960), full(1, 540, 960)))] },
+  { t0: 42, t1: 52, panels: [{ bg: "flash", cast: [{ id: "vanta", x: 730, y: 1560, s: 1.6 }], props: [{ k: "dust", x: 270, y: 1560, t0: 44, t1: 50 }], cam: cam(full(1), full(1.1, 560, 1000)) }] },
+  { t0: 52, t1: 55.5, panels: [{ bg: "darkhold", cast: [{ id: "vanta", x: 540, y: 1560, s: 1.8 }] }] },
+  { t0: 55.5, t1: 59, panels: [{ bg: "throne", cast: [{ id: "vanta", x: 540, y: 1560, s: 1.8 }], cam: cam(full(1), full(1.25, 540, 900)) }] },
+  { t0: 59, t1: 65, panels: [battle(cam(full(1), full(1.5, 720, 820)))] },
+  { t0: 65, t1: 71.5, panels: [{ bg: "rip", timer: true, cast: [{ id: "vanta", x: 540, y: 1560, s: 1.9 }] }] },
+  { t0: 71.5, t1: 76, panels: [{ bg: "rip", timer: true, cast: [kiranK(430, 1.9), { id: "vanta", x: 870, y: 1500, s: 1.1 }], cam: cam(full(1), full(1.3, 480, 1100)) }] },
+  {
+    t0: 76, t1: 86.2,
+    panels: [
+      { bg: "warm", rect: { x: 0, y: 0, w: 1080, h: 960 }, cast: [{ id: "arian", x: 540, y: 1560, s: 2 }], cam: cam(full(1.5, 540, 480), full(1.62, 540, 480)) },
+      { bg: "crimson", rect: { x: 0, y: 960, w: 1080, h: 960 }, cast: [{ id: "vanta", x: 540, y: 1560, s: 2, redEyes: true }], cam: cam(full(1.5, 540, 480), full(1.62, 540, 480)) },
+      { bg: "battle", circle: { cx: 540, cy: 960, r: 230 }, cast: [{ id: "sorin", x: 540, y: 1560, s: 2 }], cam: cam(full(2.3, 540, 500), full(2.5, 540, 500)) },
+    ],
+  },
+  { t0: 86.2, t1: 88.4, panels: [{ bg: "battle", cast: [kiranK(290, 1.5), vantaAt(850, 1.7)], cam: cam(full(1.05, 540, 960), full(1.35, 640, 900)) }] },
+  { t0: 88.4, t1: 90, panels: [{ bg: "battle", cast: [kiranK(290, 1.5), vantaAt(850, 1.7)], cam: cam(full(1.35, 640, 900), { fx: 760, fy: 640, z: 15, follow: { id: "vanta", lx: -27, ly: -544 } }) }] },
+];
+
+const filmCues: Cue[] = [
+  // ── HOOK
+  { c: "vanta", t0: 0, emo: "cold", look: "cam" },
+  { c: "vanta", t0: 0.6, t1: 2.2, head: "down" },
+  { c: "vanta", t0: 3.1, blink: true },
+  { c: "vanta", t0: 3.2, t1: 6, g: "maskUp" },
+  // ── SETUP
+  { c: "sorin", t0: 6.2, emo: "fear" },
+  { c: "sorin", t0: 6.5, t1: 9.9, g: "stop" },
+  { c: "sorin", t0: 8.1, blink: true },
+  { c: "sorin", t0: 8.4, t1: 9.6, head: "back" },
+  { c: "sorin", t0: 14.2, emo: "thinking" },
+  { c: "sorin", t0: 14.5, t1: 17.4, g: "chin" },
+  { c: "sorin", t0: 15.5, t1: 16.8, head: "nod" },
+  { c: "sorin", t0: 17.6, t1: 18.9, head: "shake" },
+  { c: "sorin", t0: 18.2, emo: "shocked", blink: true },
+  { c: "sorin", t0: 18.8, t1: 20, g: "facepalm" },
+  { c: "vanta", t0: 20, emo: "cold" },
+  { c: "vanta", t0: 21, t1: 25.6, g: "raiseArms" },
+  { c: "vanta", t0: 22.5, t1: 24.5, head: "up" },
+  // ── MASK OFF
+  { c: "kiran", t0: 26, emo: "cry", look: "R" },
+  { c: "kiran", t0: 26, t1: 28.2, g: "aim", side: "R" },
+  { c: "vanta", t0: 26, emo: "cold", look: "L" },
+  { c: "vanta", t0: 26.9, t1: 28, g: "maskUp" },
+  { c: "vanta", t0: 28, t1: 29.4, g: "maskOff" },
+  { c: "vanta", t0: 28.9, blink: true },
+  { c: "vanta", t0: 29.5, t1: 31.3, mouth: "press" },
+  { c: "kiran", t0: 28.1, emo: "shocked" },
+  { c: "kiran", t0: 28.2, t1: 31, g: "freeze" },
+  { c: "kiran", t0: 28.2, t1: 29.4, head: "back" },
+  { c: "kiran", t0: 29.6, blink: true },
+  { c: "kiran", t0: 31.6, t1: 34.6, g: "gasp" },
+  { c: "kiran", t0: 33, t1: 35, head: "shake" },
+  { c: "kiran", t0: 34.2, emo: "cry", blink: true },
+  { c: "vanta", t0: 37, t1: 38.6, head: "tilt" },
+  { c: "vanta", t0: 38.6, t1: 41, mouth: "press" },
+  // ── ORIGIN
+  { c: "vanta", t0: 43.4, emo: "shocked", look: "L" },
+  { c: "vanta", t0: 44, t1: 47.6, g: "freeze" },
+  { c: "vanta", t0: 47.6, emo: "cry", blink: true },
+  { c: "vanta", t0: 48, t1: 51.4, g: "heart" },
+  { c: "vanta", t0: 48, t1: 50.6, head: "down" },
+  { c: "vanta", t0: 52, emo: "angry", look: "cam", blink: true },
+  { c: "vanta", t0: 52, t1: 55.4, g: "book" },
+  { c: "vanta", t0: 55.5, emo: "smirk" },
+  { c: "vanta", t0: 56, t1: 58.8, mouth: "grin" },
+  { c: "vanta", t0: 56.6, t1: 58.8, g: "raiseArms" },
+  // ── VANTA'S LINE
+  { c: "vanta", t0: 59, emo: "cold", look: "L" },
+  { c: "vanta", t0: 59.3, emo: "sad" },
+  { c: "vanta", t0: 60, t1: 61.7, g: "heart" },
+  { c: "vanta", t0: 61.9, t1: 63, g: "point", side: "L" },
+  { c: "vanta", t0: 63.1, emo: "angry" },
+  { c: "vanta", t0: 63.2, t1: 64.3, g: "fist" },
+  { c: "vanta", t0: 64.4, emo: "sad" },
+  { c: "vanta", t0: 64.4, t1: 65, g: "heart" },
+  { c: "kiran", t0: 59, emo: "cry", look: "R" },
+  { c: "kiran", t0: 61.5, t1: 63, head: "shake" },
+  { c: "kiran", t0: 62.8, blink: true },
+  // ── THREAT
+  { c: "vanta", t0: 65.2, emo: "angry", look: "cam" },
+  { c: "vanta", t0: 65.5, t1: 71.2, g: "raiseArms" },
+  { c: "vanta", t0: 67, t1: 69, head: "up" },
+  { c: "kiran", t0: 71.5, emo: "cry", look: "down" },
+  { c: "kiran", t0: 71.8, t1: 86, g: "switch" },
+  { c: "kiran", t0: 73.5, blink: true },
+  { c: "vanta", t0: 71.5, emo: "cold", look: "L" },
+  { c: "vanta", t0: 72, t1: 73.4, head: "tilt" },
+  { c: "kiran", t0: 75.2, look: "R" },
+  // ── CHOICE
+  { c: "sorin", t0: 76, emo: "fear", look: "cam" },
+  { c: "sorin", t0: 76.3, t1: 77.8, g: "stop" },
+  { c: "sorin", t0: 78.4, t1: 80.4, g: "raiseFinger" },
+  { c: "sorin", t0: 80.7, t1: 83.5, g: "openPalms" },
+  { c: "arian", t0: 76, emo: "happy" },
+  { c: "arian", t0: 80, blink: true },
+  { c: "arian", t0: 82, t1: 84, head: "tilt" },
+  { c: "vanta", t0: 76, emo: "angry", look: "cam" },
+  { c: "vanta", t0: 82, blink: true },
+  { c: "vanta", t0: 79, t1: 81, head: "tilt" },
+  // ── OUTRO
+  { c: "kiran", t0: 86.2, emo: "cry", look: "R" },
+  { c: "kiran", t0: 88.4, blink: true },
+  { c: "vanta", t0: 86.2, emo: "cold", look: "L", dx: 0 },
+  { c: "vanta", t0: 86.4, dx: -100 },
+  { c: "vanta", t0: 87.6, t1: 89.9, head: "tilt" },
+];
+
+const filmLines: Line[] = [
+  { who: "narrator", t0: 0.3, t1: 5.9, text: "[[মহাবিশ্বের]] সবচেয়ে বড় [[দুঃস্বপ্ন]] আজ সত্যি হতে যাচ্ছে… কারণ লর্ড ভ্যান্টা যখন যুদ্ধক্ষেত্রে দাঁড়িয়ে তার [[মুখোশটা]] খুললো, পুরো মাল্টিভার্স [[থমকে]] গেল!" },
+  { who: "narrator", t0: 6.3, t1: 13.6, text: "বিকন কম্পাউন্ড থেকে নিউ ঢাকা—রক্ষীদের ডিফেন্স লাইন চোখের পলকে [[ধ্বংস]]। বীরদের ঢাল [[দু’টুকরো]], রক্ষাকবচ টেকনোলজি অকেজো।" },
+  { who: "narrator", t0: 13.8, t1: 19.5, text: "ডক্টর সোরিনের সব [[টাইমলাইন]] ক্যালকুলেশন ফেল করেছে।" },
+  { who: "narrator", t0: 19.7, t1: 25.7, text: "কারণ এই ভিলেন কোনো এলিয়েন বা দেবতা নয়—সে বিজ্ঞান আর [[ডার্ক ম্যাজিককে]] একসাথে মিশিয়ে তৈরি করেছে মাল্টিভার্সের সবচেয়ে বিধ্বংসী অস্ত্র।" },
+  { who: "kiran", t0: 26.1, t1: 27.6, text: "[[তুমি]] কে?" },
+  { who: "narrator", t0: 31.6, t1: 41.9, text: "ঠিক [[২৮তম]] সেকেন্ডে ভ্যান্টা তার মুখের ধাতব মুখোশটা খুলে ফেলল… আর কিরণের পায়ের নিচ থেকে পৃথিবী সরে গেল! সামনে দাঁড়িয়ে থাকা লোকটা আর কেউ নয়… [[আরিয়ান রায়]], কিরণের মেন্টর! কিন্তু এ আমাদের চেনা আরিয়ান নয়!" },
+  { who: "narrator", t0: 42.2, t1: 58.8, text: "এ হলো অন্য এক মহাবিশ্বের আরিয়ান। যে মহাবিশ্বে রিপার কিংকে থামাতে গিয়ে আরিয়ান [[ব্যর্থ]] হয়েছিল। চোখের সামনে নিজের মেয়ে মিতু আর কিরণকে [[ছাই]] হতে দেখে পাগল হয়ে যাওয়া এই আরিয়ান বিজ্ঞান ছেড়ে বেছে নেয় [[কালো জাদু]]। সে জয় করে ভার্দোনিয়ার সিংহাসন, হয়ে ওঠে ‘লর্ড ভ্যান্টা’!" },
+  { who: "vanta", t0: 59.2, t1: 65, text: "আমি একবার সবাইকে বাঁচাতে গিয়ে আমার [[পরিবার]] হারিয়েছি, কিড। এবার পুরো মাল্টিভার্স [[পুড়িয়ে]] হলেও… আমি আমার [[মেয়েকে]] ফিরিয়ে আনবো!" },
+  { who: "narrator", t0: 65.2, t1: 75.8, text: "ইনকার্শন শুরু হতে আর মাত্র [[এক মিনিট]] বাকি। কিরণের হাতের ওই সুইচে একটা চাপ দিলেই এই ভ্যারিয়েন্ট আরিয়ান সেকেন্ডে ভস্ম হয়ে যাবে এবং বেঁচে যাবে আর্থ-৭। কিন্তু তখনই ডক্টর সোরিন [[চিৎকার]] করে ওঠেন—" },
+  { who: "sorin", t0: 76.1, t1: 83.8, text: "কিরণ, ও ভ্যান্টা হলেও ওর সোল আমাদের আরিয়ানের সাথে [[কোয়ান্টাম লকড]]! ওকে মারলে আমাদের মহাবিশ্বের সেই হিরো আরিয়ান রায়ের অস্তিত্ব ইতিহাস থেকে [[চিরতরে মুছে]] যাবে—কেউ কোনোদিন জানবে না যে সে কখনো ছিল!" },
+  { who: "narrator", t0: 83.95, t1: 86.1, text: "আর না মারলে… আগামী [[৬০ সেকেন্ডে]] আমাদের পৃথিবী ছাই হয়ে যাবে!" },
+  { who: "narrator", t0: 86.3, t1: 89.95, text: "নিজের পিতৃতুল্য মেন্টরের স্মৃতি চিরতরে মুছে দেবে, নাকি নিজের পৃথিবীকে মরতে দেখবে? তুমি কিরণ হলে কোন সিদ্ধান্তটা নিতে? [[১ নাকি ২?]] কমেন্টে বলো… কারণ এই চরম মুহূর্তে—" },
+];
+
+const ticks = Array.from({ length: 25 }, (_, i) => ({ t: 65 + i, k: "tick" as const }));
+
+export const FILM: Project = {
+  id: "film",
+  duration: 90,
+  maskOffAt: 28,
+  shots: filmShots,
+  cues: filmCues,
+  lines: filmLines,
+  sfx: [
+    { t: 0.2, k: "crunch" }, { t: 0.35, k: "braam" },
+    { t: 6.0, k: "siren" }, { t: 8.15, k: "glass" }, { t: 10, k: "boom" }, { t: 13.6, k: "whoosh" },
+    { t: 20.6, k: "boom" }, { t: 24, k: "zap" }, { t: 25.6, k: "whoosh" },
+    { t: 27.95, k: "mute" },
+    { t: 28.5, k: "heartbeat" },
+    { t: 31.4, k: "unmute" },
+    { t: 44.2, k: "whisper" }, { t: 52, k: "boom" }, { t: 55.6, k: "braam" },
+    { t: 65.3, k: "boom" }, { t: 66.5, k: "zap" }, { t: 68.5, k: "zap" }, { t: 70.5, k: "zap" },
+    { t: 76, k: "braam" },
+    { t: 88.2, k: "heartbeat" }, { t: 88.9, k: "whoosh" },
+    ...ticks,
+  ],
+  moods: [
+    { t: 0, m: "dark" }, { t: 6, m: "tense" }, { t: 14, m: "tragic" }, { t: 20, m: "dark" },
+    { t: 26, m: "none" }, { t: 31.4, m: "dark" }, { t: 42, m: "tragic" }, { t: 52, m: "dark" },
+    { t: 59, m: "tragic" }, { t: 65, m: "cyber" }, { t: 76, m: "tense" }, { t: 86.2, m: "cyber" },
+  ],
+  overlays: [
+    { t0: 0, t1: 6, kind: "hook", text: "ভ্যান্টার মুখোশের নিচে এ কে?! 😱" },
+    { t0: 80.8, t1: 86.2, kind: "options" },
+  ],
+};
+
+export const CHAPTERS = [
+  { name: "হুক", t: 0 },
+  { name: "পতন", t: 6 },
+  { name: "মুখোশ", t: 26 },
+  { name: "উৎস", t: 42 },
+  { name: "হুমকি", t: 65 },
+  { name: "পছন্দ", t: 76 },
+  { name: "লুপ-শেষ", t: 86.2 },
+];
+
+// ───────────── 8-second acting test (Kiran only) ─────────────
+export const TEST: Project = {
+  id: "test",
+  duration: 8.6,
+  shots: [{ t0: 0, t1: 8.6, panels: [{ bg: "studio", cast: [{ id: "kiran", x: 540, y: 1580, s: 1.9 }], cam: cam(full(1, 540, 960), full(1.12, 540, 900)) }] }],
+  cues: [
+    { c: "kiran", t0: 0, emo: "normal", look: "cam" },
+    { c: "kiran", t0: 2.35, emo: "shocked", blink: true },
+    { c: "kiran", t0: 2.4, t1: 4.3, g: "freeze" },
+    { c: "kiran", t0: 2.4, t1: 3.6, head: "back" },
+    { c: "kiran", t0: 3.7, blink: true },
+    { c: "kiran", t0: 4.4, emo: "sad" },
+    { c: "kiran", t0: 4.5, t1: 5.5, head: "down" },
+    { c: "kiran", t0: 5.1, emo: "fear" },
+    { c: "kiran", t0: 5.4, t1: 6.9, g: "openPalms" },
+    { c: "kiran", t0: 7.0, t1: 8.5, g: "plead" },
+  ],
+  lines: [
+    { who: "narrator", t0: 2, t1: 3.7, text: "কিরণ… [[আরিয়ান]] ফিরে এসেছে!" },
+    { who: "kiran", t0: 5.3, t1: 8.3, text: "এটা… [[অসম্ভব]]! সে তো আমার চোখের সামনে হারিয়ে গিয়েছিল!" },
+  ],
+  sfx: [{ t: 2.0, k: "whoosh" }, { t: 2.4, k: "heartbeat" }],
+  moods: [{ t: 0, m: "warm" }, { t: 2.3, m: "tense" }],
+  overlays: [{ t0: 0, t1: 2, kind: "test", text: "ধাপ ২ · শ্বাস + পলক (idle)" }, { t0: 2, t1: 4.4, kind: "test", text: "শক-লাইন শুনে প্রতিক্রিয়া" }, { t0: 4.4, t1: 8.6, kind: "test", text: "লিপ-সিংক সহ সংলাপ" }],
+};
+
+export const IDLE: Project = { id: "idle", duration: 1e9, shots: [], cues: [], lines: [], sfx: [], moods: [], overlays: [] };
