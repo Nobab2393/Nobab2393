@@ -122,7 +122,7 @@ export interface CastMember {
   redEyes?: boolean;
 }
 export interface PropDef {
-  k: "hammer" | "shield" | "shieldHalves" | "dust";
+  k: "hammer" | "shield" | "shieldHalves" | "dust" | "tornMask" | "helmet" | "dagger" | "reactor";
   x: number;
   y: number;
   s?: number;
@@ -155,6 +155,10 @@ export interface Overlay {
   t1: number;
   kind: "hook" | "options" | "test";
   text?: string;
+  optionOne?: string;
+  detailOne?: string;
+  optionTwo?: string;
+  detailTwo?: string;
 }
 export interface Project {
   id: string;
@@ -166,6 +170,8 @@ export interface Project {
   moods: { t: number; m: Mood }[];
   overlays: Overlay[];
   maskOffAt?: number;
+  theme?: "doomsday";
+  characterNames?: Partial<Record<Kind, string>>;
 }
 
 // ───────────────────────── pose ─────────────────────────

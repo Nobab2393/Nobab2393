@@ -195,6 +195,101 @@ export const FILM: Project = {
   ],
 };
 
+// ───────────── “ডুমসডে: বাবার শেষ উপহার” — alternate 90-second film ─────────────
+// Reuses the original cel-shaded rigs: Doom=vanta, Tony=arian, Peter=kiran,
+// Strange=sorin. Project-local theme/presentation names keep the first film intact.
+const peterK = (x = 290, s = 1.5) => ({ id: "kiran" as const, x, y: 1560, s, kneel: true });
+const doomAt = (x = 790, s = 1.7) => ({ id: "vanta" as const, x, y: 1560, s });
+const upoharBattle = (c?: Panel["cam"]): Panel => ({ bg: "battle", cast: [peterK(), doomAt()], cam: c });
+
+const upoharShots: Shot[] = [
+  { t0: 0, t1: 5, panels: [{ bg: "ruins", cast: [doomAt(650, 1.3)], props: [{ k: "tornMask", x: 390, y: 1480, s: 1.05 }, { k: "helmet", x: 850, y: 1210, s: .9 }], cam: cam(full(1, 540, 960), full(1.05, 560, 940)) }] },
+  { t0: 5, t1: 10, panels: [{ bg: "compound", cast: [{ id: "sorin", x: 540, y: 1560, s: 1.8 }], props: [{ k: "shield", x: 540, y: 1000, s: 1.6, t0: 5.5, t1: 9.8 }], cam: cam(full(1), full(1.15, 540, 1000)) }] },
+  { t0: 10, t1: 15, panels: [{ bg: "city", cast: [], props: [{ k: "hammer", x: 540, y: 1520, s: 1.7 }], cam: cam(full(1), full(1.25, 540, 1300)) }] },
+  { t0: 15, t1: 21, panels: [{ bg: "incursion", cast: [doomAt(540, 1.7)], cam: cam(full(1), full(1.12, 540, 1000)) }] },
+  { t0: 21, t1: 26, panels: [upoharBattle(cam(full(1), full(1.3, 680, 950)))] },
+  { t0: 26, t1: 29, panels: [upoharBattle(cam(full(1.9, 790, 700), full(2.7, 790, 650)))] },
+  { t0: 29, t1: 33, panels: [upoharBattle(cam(full(2.2, 290, 990), full(2.5, 290, 985)))] },
+  { t0: 33, t1: 43, panels: [{ bg: "flash", cast: [doomAt(700, 1.65)], props: [{ k: "dust", x: 300, y: 1560, t0: 35, t1: 42 }], cam: cam(full(1), full(1.12, 560, 1000)) }] },
+  { t0: 43, t1: 47, panels: [{ bg: "darkhold", cast: [doomAt(540, 1.8)] }] },
+  { t0: 47, t1: 52, panels: [upoharBattle(cam(full(1), full(1.55, 720, 820)))] },
+  { t0: 52, t1: 60, panels: [{ bg: "rip", timer: true, cast: [peterK(320, 1.6), doomAt(800, 1.75)], cam: cam(full(1), full(1.2, 600, 950)) }] },
+  { t0: 60, t1: 72, panels: [{ bg: "rip", timer: true, cast: [peterK(360, 1.9), doomAt(880, 1.15)], props: [{ k: "dagger", x: 250, y: 1250, s: 1.2 }], cam: cam(full(1.1, 520, 1050), full(1.45, 450, 1100)) }] },
+  { t0: 72, t1: 83, panels: [
+    { bg: "warm", rect: { x: 0, y: 0, w: 1080, h: 960 }, cast: [{ id: "arian", x: 540, y: 1560, s: 2 }], cam: cam(full(1.5, 540, 480), full(1.62, 540, 480)) },
+    { bg: "city", rect: { x: 0, y: 960, w: 1080, h: 960 }, cast: [{ id: "kiran", x: 330, y: 1560, s: 1.7 }, { id: "sorin", x: 750, y: 1560, s: 1.7 }], cam: cam(full(1.3, 540, 700), full(1.42, 540, 700)) },
+  ] },
+  { t0: 83, t1: 87, panels: [{ bg: "battle", cast: [peterK(290, 1.5), doomAt(850, 1.7)], props: [{ k: "dagger", x: 210, y: 1280, s: 1 }], cam: cam(full(1.05, 540, 960), full(1.4, 660, 920)) }] },
+  { t0: 87, t1: 90, panels: [{ bg: "battle", cast: [peterK(290, 1.5), doomAt(850, 1.7)], cam: cam(full(1.4, 660, 920), { fx: 850, fy: 1100, z: 14, follow: { id: "vanta", lx: 0, ly: -320 } }) }] },
+];
+
+const upoharCues: Cue[] = [
+  { c: "vanta", t0: 0, emo: "cold", look: "down" }, { c: "vanta", t0: 1.2, t1: 4.8, g: "raiseArms" }, { c: "vanta", t0: 3, look: "cam" },
+  { c: "sorin", t0: 5.2, emo: "fear" }, { c: "sorin", t0: 5.5, t1: 9.8, g: "stop" }, { c: "vanta", t0: 15, emo: "cold" },
+  { c: "kiran", t0: 21, emo: "cry", look: "R" }, { c: "kiran", t0: 21, t1: 25.8, g: "plead", side: "R" },
+  { c: "vanta", t0: 21, emo: "cold", look: "L" }, { c: "vanta", t0: 24.8, t1: 25.9, g: "maskUp" }, { c: "vanta", t0: 26, t1: 27.4, g: "maskOff" },
+  { c: "kiran", t0: 26.1, emo: "shocked" }, { c: "kiran", t0: 26.2, t1: 29, g: "freeze" }, { c: "kiran", t0: 29.5, emo: "cry", blink: true },
+  { c: "vanta", t0: 35.4, emo: "shocked", look: "L" }, { c: "vanta", t0: 36, t1: 40.6, g: "freeze" }, { c: "vanta", t0: 40.6, emo: "cry", blink: true },
+  { c: "vanta", t0: 43, emo: "angry", look: "cam" }, { c: "vanta", t0: 43, t1: 46.8, g: "book" },
+  { c: "vanta", t0: 47, emo: "sad", look: "L" }, { c: "vanta", t0: 49.2, emo: "cold" }, { c: "vanta", t0: 50, t1: 51, g: "fist" },
+  { c: "vanta", t0: 52.2, emo: "sad", look: "L" }, { c: "vanta", t0: 53, t1: 71.8, g: "openPalms", side: "L" },
+  { c: "kiran", t0: 52.2, emo: "cry", look: "R" }, { c: "kiran", t0: 60, look: "down" }, { c: "kiran", t0: 60.2, t1: 86.8, g: "switch", side: "L" },
+  { c: "arian", t0: 72, emo: "cry", look: "cam" }, { c: "arian", t0: 72.4, t1: 82.8, g: "openPalms" },
+  { c: "kiran", t0: 72, emo: "fear", look: "cam" }, { c: "sorin", t0: 72, emo: "fear", look: "cam" },
+  { c: "kiran", t0: 83, emo: "cry", look: "R" }, { c: "vanta", t0: 83, emo: "sad", look: "L" }, { c: "vanta", t0: 85, t1: 89.9, head: "tilt" },
+];
+
+const upoharLines: Line[] = [
+  { who: "narrator", t0: 0.3, t1: 4.4, text: "অ্যাভেঞ্জার্সদের [[পতন]] শুরু।" },
+  { who: "narrator", t0: 4.4, t1: 8, text: "কোনো ভিনগ্রহী বাহিনী নয়—" },
+  { who: "narrator", t0: 8, t1: 12, text: "ডক্টর ডুম একাই পুরো দলকে হারিয়েছে।" },
+  { who: "narrator", t0: 12, t1: 16.4, text: "প্রতিটি গোপন সংকেত, প্রতিটি অস্ত্রের [[দুর্বলতা]] সে জানে।" },
+  { who: "narrator", t0: 16.4, t1: 20.8, text: "যেন যুদ্ধের নিয়মও তার হাতে লেখা। এবার তার লক্ষ্য পৃথিবী!" },
+  { who: "kiran", t0: 21.4, t1: 24.6, text: "[[কে তুমি?]] কেন করছ এসব?" },
+  { who: "narrator", t0: 27.6, t1: 30, text: "মুখোশ খুলতেই সময় যেন থেমে গেল।" },
+  { who: "narrator", t0: 30, t1: 32.8, text: "পিটারের সামনে দাঁড়িয়ে আছে—[[টনি স্টার্ক]]!" },
+  { who: "narrator", t0: 33.1, t1: 36.2, text: "কিন্তু এ আমাদের পরিচিত টনি নয়।" },
+  { who: "narrator", t0: 36.2, t1: 39, text: "এই টনি আর্থ-৮৩৮-এর মানুষ।" },
+  { who: "narrator", t0: 39, t1: 42.5, text: "ইনফিনিটি যুদ্ধের সময় সে পিটারকে [[বাঁচাতে পারেনি]]।" },
+  { who: "narrator", t0: 42.5, t1: 46.8, text: "শোকে বিজ্ঞান ছেড়ে বেছে নেয় [[কালোজাদু]], হয়ে ওঠে ভিক্টর ভন ডুম।" },
+  { who: "arian", t0: 47.2, t1: 51.9, text: "আমি একবার তোমাকে [[হারিয়েছি]], কিড। এবার মহাবিশ্ব ধ্বংস হলেও তোমাকে ফিরিয়ে নেব।" },
+  { who: "narrator", t0: 52.3, t1: 56, text: "দুটি পৃথিবীর সংঘর্ষে আর মাত্র কয়েক সেকেন্ড।" },
+  { who: "narrator", t0: 56, t1: 59.8, text: "ডুম হাত বাড়িয়ে বলে—" },
+  { who: "vanta", t0: 60.1, t1: 62.4, text: "আমার [[হাত ধরো]], পিটার। বাড়ি চলো।" },
+  { who: "sorin", t0: 62.7, t1: 66.4, text: "পিটার, ওর হাত ধরো না!" },
+  { who: "sorin", t0: 66.4, t1: 71.8, text: "ড্যাগার দিয়ে ডুমের বর্ম না ভাঙলে তোমাদের পৃথিবী ধ্বংস হবে।" },
+  { who: "narrator", t0: 72.3, t1: 74.6, text: "দুই পথেই [[মৃত্যু]] অবধারিত।" },
+  { who: "narrator", t0: 74.6, t1: 78.8, text: "এক—ডুমকে আঘাত করলে পিটার নিজের পৃথিবী বাঁচাবে," },
+  { who: "narrator", t0: 78.8, t1: 82.8, text: "কিন্তু হত্যা করবে পিতৃতুল্য মেন্টরকে। দুই—ডুমের হাত ধরলে সবাই হারিয়ে যাবে।" },
+  { who: "narrator", t0: 83.3, t1: 85.5, text: "তুমি পিটার হলে কী করতে?" },
+  { who: "narrator", t0: 85.5, t1: 87.7, text: "[[বাবাকে]] বাঁচাবে, নাকি পৃথিবীকে?" },
+  { who: "narrator", t0: 87.7, t1: 89.95, text: "এক, না দুই? কমেন্টে বলো—কার হাত ছেড়ে দেবে?" },
+];
+
+const upoharTicks = Array.from({ length: 38 }, (_, i) => ({ t: 52 + i, k: "tick" as const }));
+export const BABAR_UPOHAR: Project = {
+  id: "doomsday-babar-upohar", duration: 90, maskOffAt: 26, theme: "doomsday",
+  characterNames: { vanta: "ডক্টর ডুম", arian: "টনি স্টার্ক", kiran: "পিটার পার্কার", sorin: "ডক্টর স্ট্রেঞ্জ" },
+  shots: upoharShots, cues: upoharCues, lines: upoharLines,
+  sfx: [
+    { t: .15, k: "clank" }, { t: .6, k: "crunch" }, { t: .9, k: "braam" }, { t: 5, k: "siren" }, { t: 7.45, k: "glass" },
+    { t: 10, k: "boom" }, { t: 15.4, k: "boom" }, { t: 20.6, k: "whoosh" }, { t: 25.95, k: "mute" },
+    { t: 26.5, k: "heartbeat" }, { t: 27.5, k: "unmute" }, { t: 36.2, k: "whisper" }, { t: 43, k: "boom" },
+    { t: 46.9, k: "braam" }, { t: 52.4, k: "boom" }, { t: 56, k: "zap" }, { t: 59, k: "zap" }, { t: 65, k: "zap" },
+    { t: 72, k: "braam" }, { t: 86.4, k: "heartbeat" }, { t: 87.6, k: "whoosh" }, ...upoharTicks,
+  ],
+  moods: [{ t: 0, m: "dark" }, { t: 5, m: "tragic" }, { t: 15, m: "dark" }, { t: 21, m: "none" }, { t: 27.5, m: "dark" }, { t: 33, m: "tragic" }, { t: 43, m: "dark" }, { t: 47, m: "tragic" }, { t: 52, m: "cyber" }, { t: 72, m: "tense" }, { t: 83, m: "cyber" }],
+  overlays: [
+    { t0: 0, t1: 5, kind: "hook", text: "ডুম আসলে কে?\nমার্ভেলের সবচেয়ে বড় ট্র্যাজেডি" },
+    { t0: 76.5, t1: 90, kind: "options", optionOne: "১ = ডুমকে হত্যা করো", detailOne: "নিজ হাতে মেন্টরকে আবার মারো", optionTwo: "২ = ডুমের হাত ধরো", detailTwo: "নিজের পুরো পৃথিবী ধ্বংস হতে দাও" },
+  ],
+};
+
+export const BABAR_UPOHAR_CHAPTERS = [
+  { name: "হুক", t: 0 }, { name: "হত্যাকাণ্ড", t: 5 }, { name: "মুখোশ", t: 21 },
+  { name: "ট্র্যাজেডি", t: 29 }, { name: "ধস", t: 52 }, { name: "দ্বন্দ্ব", t: 72 }, { name: "লুপ-শেষ", t: 83 },
+];
+
 export const CHAPTERS = [
   { name: "হুক", t: 0 },
   { name: "পতন", t: 6 },

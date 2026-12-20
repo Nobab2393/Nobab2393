@@ -261,8 +261,8 @@ export function Bg({ id, t, u, timerT0 = 65 }: { id: BgId; t: number; u: number;
           <rect x={0} y={1500} width={1080} height={420} fill="#2a1414" />
           <path d="M 0 1500 H 1080" stroke={OUT} strokeWidth={5} />
           <g>
-            <rect x={300} y={90} width={480} height={150} rx={24} fill="#12060c" stroke="#ff3a52" strokeWidth={7} />
-            <text x={540} y={205} textAnchor="middle" fontSize={120} fontWeight={900} fill="#ff3a52" fontFamily="Hind Siliguri, sans-serif">{`${Math.floor(Math.max(0, remain) / 60)}:${String(Math.floor(Math.max(0, remain) % 60)).padStart(2, "0")}`}</text>
+            <rect x={300} y={310} width={480} height={150} rx={24} fill="#12060c" stroke="#ff3a52" strokeWidth={7} />
+            <text x={540} y={425} textAnchor="middle" fontSize={120} fontWeight={900} fill="#ff3a52" fontFamily="Hind Siliguri, sans-serif">{`${Math.floor(Math.max(0, remain) / 60)}:${String(Math.floor(Math.max(0, remain) % 60)).padStart(2, "0")}`}</text>
           </g>
         </g>
       );
@@ -373,5 +373,39 @@ export function Prop({ def, t, u }: { def: PropDef; t: number; u: number }) {
       </g>
     );
   }
+  if (def.k === "tornMask") return (
+    <g transform={`translate(${def.x} ${def.y}) rotate(-12) scale(${s})`}>
+      <ellipse cx={0} cy={36} rx={112} ry={20} fill="#000" opacity={.35}/>
+      <path d="M -82 -18 Q -76 -86 0 -88 Q 76 -86 82 -18 L 68 48 Q 0 84 -68 48 Z" fill="#b32235" stroke={OUT} strokeWidth={7}/>
+      <path d="M -82 -18 L -20 4 L -50 53 M 82 -18 L 28 -4 L 56 45 M 0 -82 L -12 -24 L 15 8 L -8 74" fill="none" stroke="#4d101c" strokeWidth={8} strokeLinecap="round"/>
+      <path d="M -60 -38 L -18 -27 M 18 -27 L 60 -38" stroke="#d9e4ed" strokeWidth={11} strokeLinecap="round"/>
+      <path d="M -96 -38 L -130 -64 L -116 -7 L -88 0 M 90 22 L 126 42 L 93 63" fill="#b32235" stroke={OUT} strokeWidth={6}/>
+    </g>
+  );
+  if (def.k === "helmet") return (
+    <g transform={`translate(${def.x} ${def.y}) rotate(9) scale(${s})`}>
+      <path d="M -70 38 Q -82 -48 -42 -67 L 40 -67 Q 82 -40 70 38 L 42 59 L -42 59 Z" fill="#8e969f" stroke={OUT} strokeWidth={7}/>
+      <path d="M -48 -32 L -13 -24 L -20 -7 L -50 -12 Z M 48 -32 L 13 -24 L 20 -7 L 50 -12 Z" fill="#11151c" stroke="#454b53" strokeWidth={4}/>
+      <path d="M -12 13 L 0 32 L 12 13" fill="none" stroke="#28303a" strokeWidth={7}/>
+      <path d="M 30 -58 Q 12 -22 30 13 Q 46 35 34 53" fill="none" stroke="#9d1025" strokeWidth={10} strokeLinecap="round"/>
+      <path d="M -5 -60 L 8 -25 L 2 4" fill="none" stroke="#bd2236" strokeWidth={6} strokeLinecap="round"/>
+    </g>
+  );
+  if (def.k === "dagger") return (
+    <g transform={`translate(${def.x} ${def.y}) rotate(-32) scale(${s})`}>
+      <circle cy={-35} r={80} fill="#8a5cff" opacity={.15}/>
+      <path d="M 0 -160 L 25 -6 L 0 24 L -25 -6 Z" fill="#171322" stroke="#9c7aff" strokeWidth={7}/>
+      <path d="M 0 -150 L 0 14" stroke="#d4c5ff" strokeWidth={4}/>
+      <rect x={-44} y={18} width={88} height={14} rx={7} fill="#79828e" stroke={OUT} strokeWidth={4}/>
+      <rect x={-12} y={31} width={24} height={60} rx={10} fill="#252b35" stroke={OUT} strokeWidth={4}/>
+    </g>
+  );
+  if (def.k === "reactor") return (
+    <g transform={`translate(${def.x} ${def.y}) scale(${s})`}>
+      <circle r={118} fill="#a9e8ff" opacity={.17}/><circle r={78} fill="#202d3a" stroke="#8ba9bc" strokeWidth={8}/>
+      <circle r={58} fill="#101722" stroke="#d3f4ff" strokeWidth={8}/><circle r={36} fill="#83d9ff" opacity={.85}/><circle r={19} fill="#fff"/>
+      {[0,60,120,180,240,300].map(a=><path key={a} d="M 0 -70 L 0 -48" stroke="#bcefff" strokeWidth={7} transform={`rotate(${a})`}/>)}
+    </g>
+  );
   return <Dust t={t} p={p} x={def.x} y={def.y} />;
 }

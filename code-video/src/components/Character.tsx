@@ -32,6 +32,15 @@ const PAL: Record<Kind, {
   sorin: { skin: "#e2b08a", skinSh: "#c08c66", hair: "#d6d9e0", hairSh: "#a9aebc", iris: "#2c5a7a", sleeve: "#8c1f3a", sleeveSh: "#681529", fore: "#8c1f3a", glove: "#e2b08a", pants: "#8c1f3a", shoes: "#2b3a8c", torso: "#8c1f3a", torsoSh: "#681529" },
 };
 
+type Palette = (typeof PAL)[Kind];
+const UP_PAL: Partial<Record<Kind, Palette>> = {
+  kiran: { ...PAL.kiran, sleeve: "#b92535", sleeveSh: "#761724", fore: "#b92535", glove: "#b92535", pants: "#18366f", shoes: "#b92535", torso: "#b92535", torsoSh: "#761724" },
+  vanta: { ...PAL.vanta, skin: "#b7bdc5", skinSh: "#858d98", iris: "#141820", sleeve: "#244b35", sleeveSh: "#173323", fore: "#9099a3", glove: "#7d8791", pants: "#252c34", shoes: "#7d8791", torso: "#9ba4ad", torsoSh: "#68727d" },
+  arian: { ...PAL.arian, sleeve: "#202a35", fore: "#7c8d9c", glove: "#9aa9b6", torso: "#344250", torsoSh: "#202a35" },
+  sorin: { ...PAL.sorin, sleeve: "#922038", sleeveSh: "#551222", fore: "#922038", glove: "#d5b69b", pants: "#17345c", shoes: "#d5b69b", torso: "#922038", torsoSh: "#551222" },
+};
+const palFor = (kind: Kind, theme?: "doomsday"): Palette => theme === "doomsday" ? (UP_PAL[kind] ?? PAL[kind]) : PAL[kind];
+
 const TORSO = "M -58 -228 L -72 -408 Q -72 -434 -46 -436 L 46 -436 Q 72 -434 72 -408 L 58 -228 Z";
 
 // ───────────────── mouth ─────────────────
@@ -111,9 +120,9 @@ function Brow({ cx, i, snap, color }: { cx: number; i: number; snap: CharSnap; c
 // ───────────────── head ─────────────────
 const HEAD = "M 0 -76 C 46 -76 66 -44 66 -6 C 66 40 40 76 0 76 C -40 76 -66 40 -66 -6 C -66 -44 -46 -76 0 -76 Z";
 
-function Head({ snap, kind, uid, red, variant }: { snap: CharSnap; kind: Kind; uid: string; red: boolean; variant: "vanta" | "arian" }) {
+function Head({ snap, kind, uid, red, variant, theme }: { snap: CharSnap; kind: Kind; uid: string; red: boolean; variant: "vanta" | "arian"; theme?: "doomsday" }) {
   const p = snap.pose;
-  const pal = PAL[kind];
+  const pal = palFor(kind, theme);
   const masked = kind === "vanta" && snap.maskOn;
   const dark = kind === "vanta";
   const clip = `${uid}hc`;
@@ -129,8 +138,8 @@ function Head({ snap, kind, uid, red, variant }: { snap: CharSnap; kind: Kind; u
       {/* back pieces */}
       {kind === "vanta" && (
         <g>
-          <path d="M 0 -104 C 70 -104 100 -56 96 10 L 84 96 L 0 70 L -84 96 L -96 10 C -100 -56 -70 -104 0 -104 Z" fill="#35185a" stroke={OUT} strokeWidth={4} strokeLinejoin="round" />
-          <path d="M 30 -100 C 82 -92 100 -50 96 10 L 84 96 L 40 82 Z" fill="#24103e" />
+          <path d="M 0 -104 C 70 -104 100 -56 96 10 L 84 96 L 0 70 L -84 96 L -96 10 C -100 -56 -70 -104 0 -104 Z" fill={theme === "doomsday" ? "#244b35" : "#35185a"} stroke={OUT} strokeWidth={4} strokeLinejoin="round" />
+          <path d="M 30 -100 C 82 -92 100 -50 96 10 L 84 96 L 40 82 Z" fill={theme === "doomsday" ? "#173323" : "#24103e"} />
         </g>
       )}
       {kind === "sorin" && (
@@ -167,7 +176,7 @@ function Head({ snap, kind, uid, red, variant }: { snap: CharSnap; kind: Kind; u
           )}
           {kind === "vanta" && <path d="M -48 -20 L -30 34" stroke="#e8c2a0" strokeWidth={5} strokeLinecap="round" />}
           {kind === "vanta" && <path d="M -52 4 L -26 4" stroke={OUT} strokeWidth={2.5} />}
-          {kind === "kiran" && (
+          {kind === "kiran" && theme !== "doomsday" && (
             <g>
               <rect x={30} y={14} width={28} height={16} rx={3} fill="#f6e3c8" stroke={OUT} strokeWidth={3} transform="rotate(-12 44 22)" />
               <path d="M -50 -20 q 8 10 4 22" fill="none" stroke="#b0182e" strokeWidth={5} strokeLinecap="round" />
@@ -195,11 +204,11 @@ function Head({ snap, kind, uid, red, variant }: { snap: CharSnap; kind: Kind; u
       {/* vanta mask */}
       {masked && (
         <g>
-          <path d="M -60 -46 Q -62 -76 0 -80 Q 62 -76 60 -46 L 56 22 Q 50 64 0 78 Q -50 64 -56 22 Z" fill="#b98a42" stroke={OUT} strokeWidth={4.5} strokeLinejoin="round" />
-          <path d="M 14 -80 Q 62 -76 60 -46 L 56 22 Q 50 64 0 78 L 6 20 Z" fill="#8a6a3a" />
+          <path d="M -60 -46 Q -62 -76 0 -80 Q 62 -76 60 -46 L 56 22 Q 50 64 0 78 Q -50 64 -56 22 Z" fill={theme === "doomsday" ? "#9ca5af" : "#b98a42"} stroke={OUT} strokeWidth={4.5} strokeLinejoin="round" />
+          <path d="M 14 -80 Q 62 -76 60 -46 L 56 22 Q 50 64 0 78 L 6 20 Z" fill={theme === "doomsday" ? "#66717d" : "#8a6a3a"} />
           <path d="M -50 -30 Q 0 -48 50 -30" fill="none" stroke={OUT} strokeWidth={5} strokeLinecap="round" />
           <path d="M 0 -30 L -7 24 L 7 24 Z" fill="#a37a38" stroke={OUT} strokeWidth={3.5} strokeLinejoin="round" />
-          <polygon points="0,-72 9,-58 0,-44 -9,-58" fill="#8a3dff" stroke={OUT} strokeWidth={3} />
+          <polygon points="0,-72 9,-58 0,-44 -9,-58" fill={theme === "doomsday" ? "#6bd38d" : "#8a3dff"} stroke={OUT} strokeWidth={3} />
           {[-1, 1].map((s) => {
             const h = 7 * (1 - lidSlit) + 0.8;
             const inner = p.slant * 3;
@@ -220,7 +229,7 @@ function Head({ snap, kind, uid, red, variant }: { snap: CharSnap; kind: Kind; u
           <path d="M -70 -6 Q -80 -84 -30 -90 Q 0 -104 40 -90 Q 84 -78 70 -6 Q 62 -44 44 -50 L 24 -34 L 8 -56 L -12 -32 L -30 -56 L -52 -36 Q -64 -42 -70 -6 Z" fill={pal.hair} stroke={OUT} strokeWidth={4.5} strokeLinejoin="round" />
           <path d="M 8 -98 Q 60 -86 70 -6 Q 62 -44 44 -50 L 24 -34 L 8 -56 Z" fill={pal.hairSh} />
           <path d="M -68 -54 Q 0 -70 68 -54" fill="none" stroke="#17101f" strokeWidth={9} />
-          {[-24, 24].map((x) => (
+          {theme !== "doomsday" && [-24, 24].map((x) => (
             <g key={x}>
               <circle cx={x} cy={-62} r={19} fill="#ffd23f" stroke={OUT} strokeWidth={4.5} />
               <path d={`M ${x - 9} -70 Q ${x - 2} -76 ${x + 6} -70`} fill="none" stroke="#fff" strokeWidth={3.5} strokeLinecap="round" />
@@ -276,9 +285,9 @@ function Hand({ type, kind, ang, s }: { type: HandType; kind: Kind; ang: number;
   );
 }
 
-function Arm({ s, snap, kind }: { s: number; snap: CharSnap; kind: Kind }) {
+function Arm({ s, snap, kind, theme }: { s: number; snap: CharSnap; kind: Kind; theme?: "doomsday" }) {
   const p = snap.pose;
-  const pal = PAL[kind];
+  const pal = palFor(kind, theme);
   const tx = s > 0 ? p.Rx : p.Lx, ty = s > 0 ? p.Ry : p.Ly;
   const sx = s * 66, sy = -414;
   const { e, w } = ik(sx, sy, s * tx, ty, s);
@@ -301,21 +310,21 @@ function Arm({ s, snap, kind }: { s: number; snap: CharSnap; kind: Kind }) {
 }
 
 // ───────────────── body ─────────────────
-function Body({ kind, snap, uid, kneel }: { kind: Kind; snap: CharSnap; uid: string; kneel: boolean }) {
-  const pal = PAL[kind];
+function Body({ kind, snap, uid, kneel, theme }: { kind: Kind; snap: CharSnap; uid: string; kneel: boolean; theme?: "doomsday" }) {
+  const pal = palFor(kind, theme);
   const tc = `${uid}tc`;
   const flutter = Math.sin(snap.t * 2.2) * 6;
   return (
     <g>
       {kind === "vanta" && (
-        <path d={`M -80 -420 L -110 ${-30 + flutter} L 110 ${-30 - flutter} L 80 -420 Z`} fill="#35185a" stroke={OUT} strokeWidth={4.5} strokeLinejoin="round" />
+        <path d={`M -80 -420 L -110 ${-30 + flutter} L 110 ${-30 - flutter} L 80 -420 Z`} fill={theme === "doomsday" ? "#244b35" : "#35185a"} stroke={OUT} strokeWidth={4.5} strokeLinejoin="round" />
       )}
-      {kind === "vanta" && <path d={`M 20 -420 L 40 ${-30 - flutter} L 110 ${-30 - flutter} L 80 -420 Z`} fill="#24103e" />}
+      {kind === "vanta" && <path d={`M 20 -420 L 40 ${-30 - flutter} L 110 ${-30 - flutter} L 80 -420 Z`} fill={theme === "doomsday" ? "#173323" : "#24103e"} />}
       <clipPath id={tc}><path d={TORSO} /></clipPath>
       <path d={TORSO} fill={pal.torso} stroke={OUT} strokeWidth={4.5} strokeLinejoin="round" />
       <g clipPath={`url(#${tc})`}>
         <path d="M 12 -440 L 80 -440 L 80 -220 L 28 -220 Z" fill={pal.torsoSh} />
-        {kind === "kiran" && (
+        {kind === "kiran" && theme !== "doomsday" && (
           <g>
             <path d="M -80 -440 L -40 -440 L -34 -228 L -80 -228 Z" fill="#ff8a2b" />
             <path d="M 80 -440 L 40 -440 L 34 -228 L 80 -228 Z" fill="#d96a12" />
@@ -323,18 +332,21 @@ function Body({ kind, snap, uid, kneel }: { kind: Kind; snap: CharSnap; uid: str
             <path d="M -18 -350 L 0 -330 L 18 -350" fill="none" stroke="#ffd23f" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
           </g>
         )}
-        {kind === "vanta" && (
+        {kind === "vanta" && (theme === "doomsday" ? (
+          <g>
+            <path d="M -50 -420 L 0 -330 L 50 -420" fill="none" stroke="#566675" strokeWidth={8} />
+            <circle cx={0} cy={-345} r={42} fill="#89ddff" opacity={.16}/><circle cx={0} cy={-345} r={27} fill="#273846" stroke="#c1efff" strokeWidth={6}/><circle cx={0} cy={-345} r={12} fill="#f4fdff"/>
+          </g>
+        ) : (
           <g>
             <path d="M -50 -420 L 0 -330 L 50 -420" fill="none" stroke="#6a2fa0" strokeWidth={8} />
             <path d="M -40 -300 H 40" stroke="#6a2fa0" strokeWidth={8} />
             <circle cx={0} cy={-345} r={14} fill="#8a3dff" stroke={OUT} strokeWidth={3.5} />
           </g>
-        )}
+        ))}
         {kind === "arian" && (
           <g>
-            <path d="M -10 -436 L 0 -300 L 10 -436 Z" fill="#403c4d" />
-            <circle cx={0} cy={-372} r={22} fill="#ffe08a" stroke={OUT} strokeWidth={3.5} />
-            <circle cx={0} cy={-372} r={11} fill="#fff6cf" />
+            {theme === "doomsday" ? <><circle cx={0} cy={-372} r={40} fill="#8bdcff" opacity={.2}/><circle cx={0} cy={-372} r={23} fill="#eafaff" stroke="#78c9ef" strokeWidth={5}/><circle cx={0} cy={-372} r={9} fill="#fff"/></> : <><path d="M -10 -436 L 0 -300 L 10 -436 Z" fill="#403c4d" /><circle cx={0} cy={-372} r={22} fill="#ffe08a" stroke={OUT} strokeWidth={3.5} /><circle cx={0} cy={-372} r={11} fill="#fff6cf" /></>}
           </g>
         )}
         {kind === "sorin" && (
@@ -346,7 +358,7 @@ function Body({ kind, snap, uid, kneel }: { kind: Kind; snap: CharSnap; uid: str
         )}
       </g>
       {kind === "vanta" && (
-        <g fill="#b98a42" stroke={OUT} strokeWidth={4.5}>
+        <g fill={theme === "doomsday" ? "#87939f" : "#b98a42"} stroke={OUT} strokeWidth={4.5}>
           <ellipse cx={-70} cy={-418} rx={34} ry={22} /><ellipse cx={70} cy={-418} rx={34} ry={22} />
           <ellipse cx={-72} cy={-422} rx={14} ry={8} fill="#e2c07a" strokeWidth={0} /><ellipse cx={72} cy={-422} rx={14} ry={8} fill="#e2c07a" strokeWidth={0} />
         </g>
@@ -367,8 +379,8 @@ function Body({ kind, snap, uid, kneel }: { kind: Kind; snap: CharSnap; uid: str
   );
 }
 
-function Legs({ kind, snap, kneel }: { kind: Kind; snap: CharSnap; kneel: boolean }) {
-  const pal = PAL[kind];
+function Legs({ kind, snap, kneel, theme }: { kind: Kind; snap: CharSnap; kneel: boolean; theme?: "doomsday" }) {
+  const pal = palFor(kind, theme);
   if (kind === "sorin") {
     return (
       <g>
@@ -400,7 +412,7 @@ function Legs({ kind, snap, kneel }: { kind: Kind; snap: CharSnap; kneel: boolea
         return (
           <g key={s}>
             <rect x={s < 0 ? -50 : 8} y={-236} width={42} height={214 - lift} rx={8} fill={pal.pants} stroke={OUT} strokeWidth={4.5} />
-            <rect x={s < 0 ? -20 : 26} y={-236} width={16} height={214 - lift} fill={kind === "kiran" ? "#0b4650" : "#00000022"} />
+            <rect x={s < 0 ? -20 : 26} y={-236} width={16} height={214 - lift} fill={kind === "kiran" && theme !== "doomsday" ? "#0b4650" : "#00000022"} />
             <path d={`M ${s * 34 - 40} ${-22 - lift} Q ${s * 34} ${-46 - lift} ${s * 34 + 40} ${-22 - lift} L ${s * 34 + 44} ${-4 - lift} L ${s * 34 - 44} ${-4 - lift} Z`} fill={pal.shoes} stroke={OUT} strokeWidth={4.5} strokeLinejoin="round" />
           </g>
         );
@@ -422,33 +434,33 @@ function MaskProp() {
 
 // ───────────────── main ─────────────────
 export default function Character({
-  snap, kneel = false, red = false, variant = "vanta",
-}: { snap: CharSnap; kneel?: boolean; red?: boolean; variant?: "vanta" | "arian" }) {
+  snap, kneel = false, red = false, variant = "vanta", theme,
+}: { snap: CharSnap; kneel?: boolean; red?: boolean; variant?: "vanta" | "arian"; theme?: "doomsday" }) {
   const raw = useId();
   const uid = raw.replace(/[^a-zA-Z0-9]/g, "");
   const p = snap.pose;
   const kind = snap.kind;
-  const pal = PAL[kind];
+  const pal = palFor(kind, theme);
   const hipY = -230;
   const drop = kneel ? 150 : 0;
   const breathSc = 1 + 0.012 * snap.breath;
   const headY = -540 + p.headY + snap.breath * 2.2;
   return (
     <g>
-      <Legs kind={kind} snap={snap} kneel={kneel} />
+      <Legs kind={kind} snap={snap} kneel={kneel} theme={theme} />
       <g transform={`translate(${snap.sway} ${drop}) rotate(${snap.rot} 0 ${hipY}) translate(0 ${hipY}) scale(${p.shrink}) translate(0 ${-hipY})`}>
         <g transform={`translate(0 ${hipY}) scale(1 ${breathSc}) translate(0 ${-hipY})`}>
-          <Body kind={kind} snap={snap} uid={uid} kneel={kneel} />
+          <Body kind={kind} snap={snap} uid={uid} kneel={kneel} theme={theme} />
         </g>
         {/* neck */}
         <path d="M -18 -480 L -18 -430 Q 0 -418 18 -430 L 18 -480 Z" fill={pal.skin} stroke={OUT} strokeWidth={4} strokeLinejoin="round" />
         <path d="M 4 -480 L 18 -480 L 18 -430 Q 10 -424 4 -423 Z" fill={pal.skinSh} />
         <g transform={`translate(${p.headX} ${headY}) rotate(${p.headTilt} 0 76)`}>
-          <Head snap={snap} kind={kind} uid={uid} red={red} variant={variant} />
+          <Head snap={snap} kind={kind} uid={uid} red={red} variant={variant} theme={theme} />
         </g>
         <g transform={`translate(0 ${snap.breath * 2})`}>
-          <Arm s={-1} snap={snap} kind={kind} />
-          <Arm s={1} snap={snap} kind={kind} />
+          <Arm s={-1} snap={snap} kind={kind} theme={theme} />
+          <Arm s={1} snap={snap} kind={kind} theme={theme} />
         </g>
         {snap.prop === "device" && (
           <g transform={`translate(${(p.Rx + p.Lx) * 0.5 * 0.5 + 0} ${(p.Ry + p.Ly) / 2 - 4})`}>

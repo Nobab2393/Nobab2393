@@ -37,7 +37,7 @@ function camAt(panel: Panel, u: number, snap: Snap) {
   return { fx: a.fx + (b.fx - a.fx) * ef, fy: a.fy + (b.fy - a.fy) * ef, z: a.z * Math.pow(b.z / a.z, e) };
 }
 
-function PanelView({ panel, shot, snap, idx, uid }: { panel: Panel; shot: Shot; snap: Snap; idx: number; uid: string }) {
+function PanelView({ panel, shot, snap, idx, uid, theme }: { panel: Panel; shot: Shot; snap: Snap; idx: number; uid: string; theme?: Project["theme"] }) {
   const t = snap.t;
   const u = (t - shot.t0) / Math.max(0.001, shot.t1 - shot.t0);
   const circ = panel.circle;
@@ -57,7 +57,7 @@ function PanelView({ panel, shot, snap, idx, uid }: { panel: Panel; shot: Shot; 
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
         <g transform={`translate(${cx} ${cy}) scale(${c.z}) translate(${-fx} ${-fy})`}>
-          <Bg id={panel.bg} t={t} u={u} />
+          <Bg id={panel.bg} t={t} u={u} timerT0={theme === "doomsday" ? 52 : 65} />
           {panel.cast.map((m) => {
             const cs = snap.chars[m.id];
             if (!cs) return null;
@@ -65,7 +65,7 @@ function PanelView({ panel, shot, snap, idx, uid }: { panel: Panel; shot: Shot; 
               <g key={m.id}>
                 <ellipse cx={m.x + cs.dx} cy={m.y + 4} rx={(m.kneel ? 150 : 100) * m.s} ry={16 * m.s} fill="#000" opacity={0.28} />
                 <g transform={`translate(${m.x + cs.dx} ${m.y}) scale(${m.s})`}>
-                  <Character snap={cs} kneel={m.kneel} red={m.redEyes} />
+                  <Character snap={cs} kneel={m.kneel} red={m.redEyes} theme={theme} />
                 </g>
               </g>
             );
@@ -205,7 +205,7 @@ export default function Stage({ project, chapters, title }: { project: Project; 
         {snap && shot && (
           <svg viewBox="0 0 1080 1920" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
             <rect width={1080} height={1920} fill="#000" />
-            {shot.panels.map((p, i) => <PanelView key={`${shot.t0}-${i}`} panel={p} shot={shot} snap={snap} idx={i} uid={uid} />)}
+            {shot.panels.map((p, i) => <PanelView key={`${shot.t0}-${i}`} panel={p} shot={shot} snap={snap} idx={i} uid={uid} theme={project.theme} />)}
             {shot.panels.length > 1 && <line x1={0} y1={960} x2={1080} y2={960} stroke="#fff" strokeWidth={10} />}
           </svg>
         )}
@@ -213,7 +213,7 @@ export default function Stage({ project, chapters, title }: { project: Project; 
         {overlays.map((o, i) => {
           if (o.kind === "hook")
             return (
-              <div key={i} className="absolute inset-x-0 text-center" style={{ top: "7%", padding: "0 4cqw", transform: `scale(${pulse})`, fontSize: "8.4cqw", lineHeight: 1.25, fontWeight: 900, color: "#ffd400", textShadow: "0 0 3cqw #ff1f2d, 0 0 6cqw #ff1f2d, 0 0.6cqw 0 #3a0008", WebkitTextStroke: "0.7cqw #2a0008", paintOrder: "stroke fill" }}>
+              <div key={i} className="absolute inset-x-0 text-center" style={{ top: "5%", padding: "0 4cqw", whiteSpace: "pre-line", transform: `scale(${pulse})`, fontSize: project.theme === "doomsday" ? "6.2cqw" : "8.4cqw", lineHeight: 1.25, fontWeight: 900, color: "#ffd400", textShadow: "0 0 3cqw #ff1f2d, 0 0 6cqw #ff1f2d, 0 0.6cqw 0 #3a0008", WebkitTextStroke: "0.7cqw #2a0008", paintOrder: "stroke fill" }}>
                 {o.text}
               </div>
             );
@@ -221,12 +221,12 @@ export default function Stage({ project, chapters, title }: { project: Project; 
             return (
               <div key={i} className="absolute inset-x-0 flex flex-col gap-[2cqw]" style={{ top: "63%", padding: "0 5cqw" }}>
                 <div style={{ background: "#2a0509e6", border: "0.9cqw solid #ff3a52", borderRadius: "3cqw", padding: "2cqw 3cqw", color: "#fff", fontSize: "5.2cqw", fontWeight: 900, lineHeight: 1.25 }}>
-                  <span style={{ color: "#ff5a6e" }}>১ = ভ্যান্টাকে মারো</span><br />
-                  <span style={{ fontSize: "3.8cqw", fontWeight: 700 }}>আরিয়ানের আত্মত্যাগ ইতিহাস থেকে মুছে যাবে</span>
+                  <span style={{ color: "#ff5a6e" }}>{o.optionOne ?? "১ = ভ্যান্টাকে মারো"}</span><br />
+                  <span style={{ fontSize: "3.8cqw", fontWeight: 700 }}>{o.detailOne ?? "আরিয়ানের আত্মত্যাগ ইতিহাস থেকে মুছে যাবে"}</span>
                 </div>
                 <div style={{ background: "#2b1d05e6", border: "0.9cqw solid #ffd400", borderRadius: "3cqw", padding: "2cqw 3cqw", color: "#fff", fontSize: "5.2cqw", fontWeight: 900, lineHeight: 1.25 }}>
-                  <span style={{ color: "#ffd400" }}>২ = সুযোগ দাও</span><br />
-                  <span style={{ fontSize: "3.8cqw", fontWeight: 700 }}>আমাদের পৃথিবী আজই শেষ হবে</span>
+                  <span style={{ color: "#ffd400" }}>{o.optionTwo ?? "২ = সুযোগ দাও"}</span><br />
+                  <span style={{ fontSize: "3.8cqw", fontWeight: 700 }}>{o.detailTwo ?? "আমাদের পৃথিবী আজই শেষ হবে"}</span>
                 </div>
               </div>
             );
@@ -241,7 +241,7 @@ export default function Stage({ project, chapters, title }: { project: Project; 
           <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "6%", padding: "0 5cqw", gap: "1cqw" }}>
             {snap.sub.who !== "narrator" && (
               <span style={{ background: WHO_COL[snap.sub.who], color: "#fff", fontSize: "3.4cqw", fontWeight: 800, padding: "0.4cqw 2.4cqw", borderRadius: "99px", border: "0.5cqw solid #17101f" }}>
-                {NAMES[snap.sub.who]}
+                {project.characterNames?.[snap.sub.who] ?? NAMES[snap.sub.who]}
               </span>
             )}
             <div

@@ -2,12 +2,13 @@
 import { useState } from "react";
 import Stage from "@/components/Stage";
 import CharacterSheet from "@/components/CharacterSheet";
-import { CHAPTERS, FILM, TEST } from "@/lib/projects";
+import { BABAR_UPOHAR, BABAR_UPOHAR_CHAPTERS, CHAPTERS, FILM, TEST } from "@/lib/projects";
 
 const TABS = [
   { id: "sheet", label: "ধাপ ১ · ক্যারেক্টার শিট" },
   { id: "test", label: "ধাপ ২ · ৮ সেকেন্ডের অভিনয় টেস্ট" },
-  { id: "film", label: "ধাপ ৩ · ৯০ সেকেন্ডের ফিল্ম" },
+  { id: "film", label: "ধাপ ৩ · মুখোশের পেছনের শাসক" },
+  { id: "upohar", label: "ধাপ ৪ · ডুমসডে: বাবার শেষ উপহার" },
 ] as const;
 
 export default function Home() {
@@ -45,9 +46,17 @@ export default function Home() {
       {tab === "film" && (
         <div>
           <p className="mx-auto mb-3 max-w-xl text-center text-sm text-white/70">
-            পুরো ৯০ সেকেন্ড, সিমলেস লুপ (শেষ লাইন → প্রথম লাইন)। চ্যাপ্টার বাটনে ক্লিক করে যেকোনো দৃশ্যে যান।
+            পুরো ৯০ সেকেন্ডের মূল ফিল্ম। চ্যাপ্টার বাটনে ক্লিক করে যেকোনো দৃশ্যে যান।
           </p>
-          <Stage key="film" project={FILM} chapters={CHAPTERS} title="ডুমসডে-স্টাইল ফ্যান-স্টোরি · ৯০s" />
+          <Stage key="film" project={FILM} chapters={CHAPTERS} title="মুখোশের পেছনের শাসক · ৯০ সেকেন্ড" />
+        </div>
+      )}
+      {tab === "upohar" && (
+        <div>
+          <p className="mx-auto mb-3 max-w-xl text-center text-sm text-white/70">
+            নতুন ৯০ সেকেন্ডের গল্প: মুখোশের আড়ালে টনি, পিটারের কঠিন সিদ্ধান্ত, আর বাবার শেষ উপহার।
+          </p>
+          <Stage key="upohar" project={BABAR_UPOHAR} chapters={BABAR_UPOHAR_CHAPTERS} title="ডুমসডে: বাবার শেষ উপহার · ৯০ সেকেন্ড" />
         </div>
       )}
     </main>

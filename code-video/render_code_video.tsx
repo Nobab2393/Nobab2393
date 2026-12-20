@@ -6,14 +6,15 @@ import sharp from 'sharp';
 import { Resvg } from '@resvg/resvg-js';
 import { createRequire } from 'node:module';
 import { Engine, findShot, type CamKey, type Panel, type Snap, type Shot } from './src/lib/anim';
-import { FILM } from './src/lib/projects';
+import { FILM as DEFAULT_FILM, BABAR_UPOHAR } from './src/lib/projects';
 import Character from './src/components/Character';
 import { Bg, Prop } from './src/components/Backgrounds';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+const FILM = process.env.PROJECT === 'upohar' ? BABAR_UPOHAR : DEFAULT_FILM;
 const W=1080,H=1920,FPS=24,FRAME_START=Number(process.env.FRAME_START??0),FRAME_COUNT=Number(process.env.FRAME_LIMIT??FILM.duration*FPS),FRAME_END=FRAME_START+FRAME_COUNT;
-const OUT=path.resolve(process.env.OUT??'../deadly-puzzle/rig-ready/code-film-frames.mp4');
+const OUT=path.resolve(process.env.OUT??(process.env.PROJECT==='upohar'?'../deadly-puzzle/rig-ready/babar-er-shesh-upohar-frames.mp4':'../deadly-puzzle/rig-ready/code-film-frames.mp4'));
 const FONT=path.resolve('../303-cinematic-part1/HindSiliguri-Regular.ttf');
 const require=createRequire(import.meta.url);
 const ffmpeg=require('@sparticuz/chromium');
@@ -32,10 +33,10 @@ function PanelLayer({panel,shot,snap,index}:{panel:Panel;shot:Shot;snap:Snap;ind
  return <g>
   <defs><clipPath id={clip}>{circ?<circle cx={circ.cx} cy={circ.cy} r={circ.r}/>:<rect x={rect.x} y={rect.y} width={rect.w} height={rect.h}/>}</clipPath></defs>
   <g clipPath={`url(#${clip})`}><g transform={`translate(${cx} ${cy}) scale(${c.z}) translate(${-fx} ${-fy})`}>
-   <Bg id={panel.bg} t={t} u={u}/>
+   <Bg id={panel.bg} t={t} u={u} timerT0={FILM.theme === 'doomsday' ? 52 : 65}/>
    {panel.cast.map((m,i)=>{const cs=snap.chars[m.id];if(!cs)return null;return <g key={m.id}>
     <ellipse cx={m.x+cs.dx} cy={m.y+4} rx={(m.kneel?150:100)*m.s} ry={16*m.s} fill="#000" opacity={.28}/>
-    <g transform={`translate(${m.x+cs.dx} ${m.y}) scale(${m.s})`}><Character snap={cs} kneel={m.kneel} red={m.redEyes}/></g>
+    <g transform={`translate(${m.x+cs.dx} ${m.y}) scale(${m.s})`}><Character snap={cs} kneel={m.kneel} red={m.redEyes} theme={FILM.theme}/></g>
    </g>;})}
    {(panel.props??[]).map((p,i)=><Prop key={i} def={p} t={t} u={u}/>)}
   </g></g>
@@ -70,17 +71,17 @@ function Overlay({t,snap}:{t:number;snap:Snap}){
  return <g>
   {items.map((o,i)=>o.kind==='hook'?<g key={i}>
     <rect x={0} y={90} width={W} height={205} fill="#080611" fillOpacity={.55}/>
-    <Text x={540} y={180} text={(o.text??'').replace(/\p{Extended_Pictographic}/gu,'').trim()} size={82} fill="#ffd400" stroke="#2a0008" strokeWidth={10}/>
+    {FILM.theme==='doomsday'?<><Text x={540} y={145} text="ডুম আসলে কে?" size={68} fill="#ffd400" stroke="#2a0008" strokeWidth={9}/><Text x={540} y={235} text="মার্ভেলের সবচেয়ে বড় ট্র্যাজেডি" size={48} fill="#ffd400" stroke="#2a0008" strokeWidth={8}/></>:<Text x={540} y={180} text={(o.text??'').replace(/\p{Extended_Pictographic}/gu,'').trim()} size={82} fill="#ffd400" stroke="#2a0008" strokeWidth={10}/>}
    </g>:o.kind==='options'?<g key={i}>
     <rect x={68} y={1080} width={944} height={450} rx={34} fill="#160b06" fillOpacity={.96} stroke="#ffd400" strokeWidth={8}/>
     <circle cx={270} cy={1170} r={42} fill="#3a1119" stroke="#ff5a6e" strokeWidth={5}/>
-    <Text x={270} y={1170} text="১" size={52} fill="#ff5a6e" strokeWidth={5}/>
-    <Text x={650} y={1170} text="ভ্যান্টাকে হত্যা করো" size={54} fill="#ff5a6e" strokeWidth={7}/>
-    <Text x={540} y={1235} text="আরিয়ান ইতিহাস থেকে চিরতরে মুছে যাবে" size={36} strokeWidth={5}/>
+    <Text x={270} y={1170} text={o.optionOne?.split(' ')[0]??'১'} size={52} fill="#ff5a6e" strokeWidth={5}/>
+    <Text x={650} y={1170} text={o.optionOne?.split(' ').slice(2).join(' ')??'ভ্যান্টাকে মেরে ফেলো'} size={54} fill="#ff5a6e" strokeWidth={7}/>
+    <Text x={540} y={1235} text={o.detailOne??'আরিয়ান ইতিহাস থেকে চিরতরে মুছে যাবে'} size={36} strokeWidth={5}/>
     <circle cx={270} cy={1365} r={42} fill="#332a0a" stroke="#ffd400" strokeWidth={5}/>
-    <Text x={270} y={1365} text="২" size={52} fill="#ffd400" strokeWidth={5}/>
-    <Text x={650} y={1365} text="সুযোগ দাও" size={58} fill="#ffd400" strokeWidth={7}/>
-    <Text x={540} y={1430} text="আমাদের পৃথিবী ধ্বংস হয়ে যাবে" size={38} strokeWidth={5}/>
+    <Text x={270} y={1365} text={o.optionTwo?.split(' ')[0]??'২'} size={52} fill="#ffd400" strokeWidth={5}/>
+    <Text x={650} y={1365} text={o.optionTwo?.split(' ').slice(2).join(' ')??'সুযোগ দাও'} size={58} fill="#ffd400" strokeWidth={7}/>
+    <Text x={540} y={1430} text={o.detailTwo??'আমাদের পৃথিবী ধ্বংস হয়ে যাবে'} size={38} strokeWidth={5}/>
    </g>:null)}
   <Caption snap={snap}/>
   {t>FILM.duration-.14&&<rect width={W} height={H} fill="#000" opacity={Math.min(1,(t-(FILM.duration-.14))/.14)}/>}
