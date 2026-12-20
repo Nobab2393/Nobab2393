@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Kalpurush", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #0d0916;
+  color: #fff;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  container-type: inline-size;
+  background: #000;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.sub-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 4%;
+  pointer-events: none;
+}
+
+.sub {
+  text-align: center;
+  font-weight: 800;
+  font-size: 6.6cqw;
+  line-height: 1.25;
+  color: #fff;
+  -webkit-text-stroke: 1.5cqw #120a18;
+  paint-order: stroke fill;
+  text-shadow: 0 0.5cqw 0 #120a18, 0 0 2cqw rgba(0, 0, 0, 0.7);
+  max-width: 94%;
+}
+
+.title-glow {
+  display: inline-block;
+  max-width: 92%;
+  font-weight: 900;
+  font-size: 7.4cqw;
+  line-height: 1.2;
+  color: #ffe14a;
+  -webkit-text-stroke: 1.2cqw #1a0408;
+  paint-order: stroke fill;
+  text-shadow: 0 0 1.5cqw #ff2a2a, 0 0 4cqw #ff2a2a, 0 0 7cqw #ff2a2a;
+}
+
+.reveal-text {
+  display: inline-block;
+  font-weight: 900;
+  font-size: 13cqw;
+  color: #ff3b3b;
+  -webkit-text-stroke: 1.6cqw #120a18;
+  paint-order: stroke fill;
+  text-shadow: 0 0 3cqw #ffe14a, 0 0 8cqw #ff2a2a;
+}
+
+.badge-pill {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 3.6cqw;
+  padding: 0.8cqw 3cqw;
+  border-radius: 999px;
+  background: rgba(10, 6, 20, 0.82);
+  border: 0.5cqw solid #ffe14a;
+  color: #ffe14a;
+}
+
+.name-card {
+  display: inline-block;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(10, 6, 20, 0.78);
+  border-left: 1.2cqw solid #ffe14a;
+  border-right: 1.2cqw solid #ffe14a;
+  padding: 1.6cqw 5cqw;
+  -webkit-text-stroke: 0.4cqw #120a18;
+  paint-order: stroke fill;
+}
+
+.countdown {
+  display: inline-block;
+  font-weight: 900;
+  font-size: 7cqw;
+  padding: 0.6cqw 3cqw;
+  background: rgba(10, 6, 20, 0.82);
+  border: 0.6cqw solid currentColor;
+  border-radius: 2cqw;
+  text-shadow: 0 0 3cqw currentColor;
+}
+
+.opt-card {
+  font-weight: 800;
+  font-size: 3.7cqw;
+  line-height: 1.25;
+  padding: 1.4cqw 3cqw;
+  margin-bottom: 1.4cqw;
+  border-radius: 2.4cqw;
+  border: 0.7cqw solid #fff;
+  -webkit-text-stroke: 0.5cqw #120a18;
+  paint-order: stroke fill;
+  text-align: left;
+}
+.opt-red { background: #c8102e; }
+.opt-blue { background: #1c5fd6; }
+
+input[type="range"] { accent-color: #ffb02e; }

@@ -1,0 +1,25 @@
+html, body, #root {
+  margin: 0;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: #000;
+}
+.render-root .stage {
+  width: 1080px;
+  height: 1920px;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+.render-root .sub {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+}
+.render-root .title-glow,
+.render-root .reveal-text,
+.render-root .badge-pill,
+.render-root .name-card,
+.render-root .countdown,
+.render-root .opt-card {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+}
