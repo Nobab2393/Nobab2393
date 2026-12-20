@@ -6,11 +6,11 @@
 - H.264 video + AAC stereo audio (48 kHz)
 - Burned-in Bengali subtitles and story overlays
 - Procedural SFX/music rendered offline from `src/audio/sfx.ts`
-- Bangla narration synthesized and aligned to the line timings in `src/story/script.tsx`
+- Bangla narration using the selected replacement voice, aligned to the line timings in `src/story/script.tsx`
 
 The supplied project is a React/SVG animation, not a container with an embedded MP4. `render.html` and `src/render.tsx` provide a deterministic frame-seek entry point. `work-render-video.mjs` captures every frame with headless Chromium and pipes lossless PNG frames directly to FFmpeg.
 
-The app's interactive `speechSynthesis` voice is a browser/device feature rather than a recorded asset. The export therefore uses offline Bengali speech synthesis, then mixes it with the procedural soundtrack. The final fade was moved above the HTML subtitle layer so the closing pupil-zoom resolves to a clean black frame.
+The app's interactive `speechSynthesis` voice is a browser/device feature rather than a recorded asset. The export therefore uses generated Bangla speech, then mixes it with the procedural soundtrack. The current master uses the replacement voice selected during review; `work-split-new-voice.mjs` and `work-mix-new-voice.mjs` document its line-alignment and mixing stage. The final fade was moved above the HTML subtitle layer so the closing pupil-zoom resolves to a clean black frame.
 
 ## Reproduce
 
