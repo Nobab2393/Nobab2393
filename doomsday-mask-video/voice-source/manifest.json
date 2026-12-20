@@ -5,10 +5,12 @@
     "t0": 0.3,
     "t1": 5.9,
     "file": "work/voice/lines/l01.wav",
-    "natural": 10.453,
-    "target": 5.5,
-    "tempo": 1.901,
-    "pitchSemitones": 0
+    "natural": 9.48,
+    "originalNatural": 10.453,
+    "target": 5.48,
+    "tempo": 1.73,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   },
   {
     "id": "l02",
@@ -16,10 +18,12 @@
     "t0": 6.3,
     "t1": 13.6,
     "file": "work/voice/lines/l02.wav",
-    "natural": 8.175,
-    "target": 7.2,
-    "tempo": 1.135,
-    "pitchSemitones": 0
+    "natural": 7.12,
+    "originalNatural": 8.175,
+    "target": 7.18,
+    "tempo": 1.055,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   },
   {
     "id": "l03",
@@ -28,9 +32,11 @@
     "t1": 19.5,
     "file": "work/voice/lines/l03.wav",
     "natural": 3.029,
-    "target": 5.6,
-    "tempo": 0.541,
-    "pitchSemitones": 0
+    "originalNatural": 3.029,
+    "target": 5.58,
+    "tempo": 0.578,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   },
   {
     "id": "l04",
@@ -38,10 +44,12 @@
     "t0": 19.7,
     "t1": 25.7,
     "file": "work/voice/lines/l04.wav",
-    "natural": 8.159,
-    "target": 5.9,
-    "tempo": 1.383,
-    "pitchSemitones": 0
+    "natural": 7.88,
+    "originalNatural": 8.159,
+    "target": 5.88,
+    "tempo": 1.34,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   },
   {
     "id": "l05",
@@ -50,9 +58,11 @@
     "t1": 27.6,
     "file": "work/voice/lines/l05.wav",
     "natural": 0.516,
-    "target": 1.4,
+    "originalNatural": 0.516,
+    "target": 1.38,
     "tempo": 0.5,
-    "pitchSemitones": 2.5
+    "pitchSemitones": 2.5,
+    "delivery": "character-dramatic"
   },
   {
     "id": "l06",
@@ -60,10 +70,12 @@
     "t0": 31.6,
     "t1": 41.9,
     "file": "work/voice/lines/l06.wav",
-    "natural": 12.256,
-    "target": 10.2,
-    "tempo": 1.202,
-    "pitchSemitones": 0
+    "natural": 11,
+    "originalNatural": 12.256,
+    "target": 10.18,
+    "tempo": 1.081,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   },
   {
     "id": "l07",
@@ -71,10 +83,12 @@
     "t0": 42.2,
     "t1": 58.8,
     "file": "work/voice/lines/l07.wav",
-    "natural": 17.407,
-    "target": 16.5,
-    "tempo": 1.055,
-    "pitchSemitones": 0
+    "natural": 15.51,
+    "originalNatural": 17.407,
+    "target": 16.48,
+    "tempo": 1.001,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   },
   {
     "id": "l08",
@@ -83,9 +97,11 @@
     "t1": 65,
     "file": "work/voice/lines/l08.wav",
     "natural": 8.518,
-    "target": 5.7,
-    "tempo": 1.494,
-    "pitchSemitones": -3.5
+    "originalNatural": 8.518,
+    "target": 5.68,
+    "tempo": 1.5,
+    "pitchSemitones": -3.5,
+    "delivery": "character-dramatic"
   },
   {
     "id": "l09",
@@ -93,10 +109,12 @@
     "t0": 65.2,
     "t1": 75.8,
     "file": "work/voice/lines/l09.wav",
-    "natural": 13.892,
-    "target": 10.5,
-    "tempo": 1.323,
-    "pitchSemitones": 0
+    "natural": 12.56,
+    "originalNatural": 13.892,
+    "target": 10.48,
+    "tempo": 1.198,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   },
   {
     "id": "l10",
@@ -105,9 +123,11 @@
     "t1": 83.8,
     "file": "work/voice/lines/l10.wav",
     "natural": 13.511,
-    "target": 7.6,
-    "tempo": 1.778,
-    "pitchSemitones": -1.5
+    "originalNatural": 13.511,
+    "target": 7.58,
+    "tempo": 1.782,
+    "pitchSemitones": -1.5,
+    "delivery": "character-dramatic"
   },
   {
     "id": "l11",
@@ -115,10 +135,12 @@
     "t0": 83.95,
     "t1": 86.1,
     "file": "work/voice/lines/l11.wav",
-    "natural": 3.91,
-    "target": 2.05,
-    "tempo": 1.907,
-    "pitchSemitones": 0
+    "natural": 3.67,
+    "originalNatural": 3.91,
+    "target": 2.03,
+    "tempo": 1.808,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   },
   {
     "id": "l12",
@@ -126,9 +148,11 @@
     "t0": 86.3,
     "t1": 89.95,
     "file": "work/voice/lines/l12.wav",
-    "natural": 11.81,
-    "target": 3.55,
-    "tempo": 3.327,
-    "pitchSemitones": 0
+    "natural": 10.3,
+    "originalNatural": 11.81,
+    "target": 3.53,
+    "tempo": 2.918,
+    "pitchSemitones": 0,
+    "delivery": "relaxed-calmer"
   }
 ]

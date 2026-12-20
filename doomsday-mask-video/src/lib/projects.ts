@@ -35,8 +35,8 @@ const doomsdayShots: Shot[] = [
   {
     t0: 76, t1: 86.2,
     panels: [
-      { bg: "warm", rect: { x: 0, y: 0, w: 1080, h: 960 }, cast: [{ id: "tony", x: 540, y: 1560, s: 2 }], cam: cam(full(1.5, 540, 480), full(1.62, 540, 480)) },
-      { bg: "crimson", rect: { x: 0, y: 960, w: 1080, h: 960 }, cast: [{ id: "doom", x: 540, y: 1560, s: 2, redEyes: true }], cam: cam(full(1.5, 540, 480), full(1.62, 540, 480)) },
+      { bg: "warm", rect: { x: 0, y: 0, w: 1080, h: 960 }, cast: [{ id: "tony", x: 540, y: 1280, s: 2 }], cam: cam(full(1.5, 540, 480), full(1.62, 540, 480)) },
+      { bg: "crimson", rect: { x: 0, y: 960, w: 1080, h: 960 }, cast: [{ id: "doom", x: 540, y: 1913, s: 2, redEyes: true }], cam: cam(full(1.5, 540, 480), full(1.62, 540, 480)) },
       { bg: "battle", circle: { cx: 540, cy: 960, r: 230 }, cast: [{ id: "strange", x: 540, y: 1560, s: 2 }], cam: cam(full(2.3, 540, 500), full(2.5, 540, 500)) },
     ],
   },

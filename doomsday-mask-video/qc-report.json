@@ -48,9 +48,9 @@
     "motion.nonStatic": {
       "pass": true,
       "detail": {
-        "mean": 0.7644543915006947,
-        "max": 39.68359375,
-        "staticAdjacent": 0
+        "mean": 0.9139792728114868,
+        "max": 50.8203125,
+        "staticAdjacent": 1
       }
     },
     "motion.nonBlackCoverage": {
@@ -66,11 +66,11 @@
     },
     "audio.loudness": {
       "pass": true,
-      "detail": "-16.1 LUFS"
+      "detail": "-16 LUFS"
     },
     "audio.truePeak": {
       "pass": true,
-      "detail": "-1.5 dBFS"
+      "detail": "-1.4 dBFS"
     },
     "audio.sampleCount": {
       "pass": true,
@@ -78,21 +78,21 @@
     },
     "audio.peakBelowFullScale": {
       "pass": true,
-      "detail": 27670
+      "detail": 27843
     },
     "sfx.vacuumSilence": {
       "pass": true,
-      "detail": "-94.69 dBFS RMS"
+      "detail": "-94.68 dBFS RMS"
     },
     "sfx.heartbeatAfterVacuum": {
       "pass": true,
-      "detail": "-15.67 dBFS RMS"
+      "detail": "-15.65 dBFS RMS"
     },
     "voice.windows": {
       "pass": true,
       "detail": {
         "clips": 12,
-        "lastActualEnd": 89.908458
+        "lastActualEnd": 89.858229
       }
     },
     "voice.noTimelineOverlap": {
@@ -118,20 +118,20 @@
   },
   "warnings": [],
   "summary": {
-    "bytes": 20754841,
-    "sha256": "fd92606af210e5f14b2dd61bb117c26ff4b6ae9f244725c01033bb918a35ef1f",
+    "bytes": 25789900,
+    "sha256": "691c56c019731528b56e75cb259c86cd45c82dd880fd36d118375ab63a4ddd47",
     "duration": 90,
     "video": "h264 1080x1920 24/1 2160 frames",
     "audio": "aac 48000 Hz stereo",
-    "loudnessLUFS": -16.1,
-    "truePeakDBFS": -1.5,
-    "samplePeak": 27670,
-    "vacuumRMSdBFS": -94.69,
-    "heartbeatRMSdBFS": -15.67,
-    "motionMean": 0.764,
-    "motionMax": 39.684,
+    "loudnessLUFS": -16,
+    "truePeakDBFS": -1.4,
+    "samplePeak": 27843,
+    "vacuumRMSdBFS": -94.68,
+    "heartbeatRMSdBFS": -15.65,
+    "motionMean": 0.914,
+    "motionMax": 50.82,
     "nonBlackFrames": 2158,
-    "staticAdjacentFrames": 0,
+    "staticAdjacentFrames": 1,
     "lastFrameMean": 0,
     "srtCards": 80
   },

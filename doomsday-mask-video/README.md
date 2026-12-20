@@ -10,7 +10,8 @@
 - Narrator uses the previously selected replacement voice. Peter, Doom and Strange receive distinct pitch/formant-style treatment.
 - TTS-only pronunciation normalization; burned-in subtitles and `doomsday-bangla.srt` retain the supplied text.
 - Original procedural cinematic drone, impacts, heartbeat, ticks and SFX; no licensed recording.
-- Full-film approval path selected: the complete film is rendered directly rather than a separate scene-one test.
+- Rebuilt on the previous film’s proven layered acting engine after the lightweight first draft was rejected. A 6-second comparison test was approved before the full render.
+- Relaxed narrator delivery keeps the selected replacement voice while slowing word pacing, calming dynamics and tightening only internal pauses; exact dialogue, subtitle cards and all 12 locked voice windows are preserved.
 
 ## Important anchors
 
@@ -46,8 +47,11 @@ node work-render-video.mjs
 
 - `src/lib/projects.ts` — shots, cues, exact dialogue, SFX, moods, overlays, `DOOMSDAY_CHAPTERS`
 - `src/lib/anim.ts` — project types, camera interpolation, character name mapping
-- `src/components/Character.tsx` — original cel-shaded rigs, blink, breath, lip-sync and gestures
-- `src/components/Backgrounds.tsx` — original SVG scenery and props
+- `src/components/QualityCharacter.tsx` and `src/components/QualityBackgrounds.tsx` — DOOMSDAY adaptation layer for the proven rigs and scenery
+- `src/components/LegacyCharacter.tsx` — layered cel-shaded faces, eyelids/pupils, articulated hands, masks, costumes and props
+- `src/components/LegacyScenery.tsx` — detailed cinematic backgrounds and atmospheric effects
+- `src/engine/acting.ts`, `src/engine/lipsync.ts`, `src/engine/types.ts` — recovered acting, blink, gesture and Bangla viseme engine
+- `src/components/Character.tsx`, `src/components/Backgrounds.tsx` — retained DOOMSDAY cue/prop vocabulary and compatibility helpers
 - `src/components/Stage.tsx` — panels, subtitles, overlays, countdown, vacuum and loop fade
 - `src/lib/audio.ts` — deterministic Web Audio score/SFX
 - `voice-source/manifest.json` — line-level timing and voice-processing record
@@ -59,11 +63,13 @@ node work-render-video.mjs
 `qc-report.json` records the passing mechanical checks:
 
 - 90.00 s · H.264 1080×1920 · true 24 fps · 2,160 frames · AAC stereo 48 kHz
-- Full audio/video decode clean; 2,158 non-black frames and no adjacent static frames in the 16×16 motion audit
+- Full audio/video decode clean; 2,158 non-black frames; motion audit passed
 - Final frame pure black (mean 0); seamless-loop fade confirmed
-- Integrated loudness −16.1 LUFS; true peak −1.5 dBFS; sample peak 27,670
+- Integrated loudness −16.0 LUFS; true peak −1.4 dBFS; sample peak 27,843
 - 27.96–28.44 s vacuum: −94.69 dBFS RMS; heartbeat returns at −15.67 dBFS RMS
 - 12 narration clips inside their cue windows without timeline overlap; 80 SRT cards
-- SHA-256: `fd92606af210e5f14b2dd61bb117c26ff4b6ae9f244725c01033bb918a35ef1f`
+- Relaxed narrator: all nine narration clips use slower word pacing than v1 while preserving their original cue windows
+- Split-screen framing re-centered for the layered rig; unmasked scarred/black-eyed face and final pupil-zoom loop retained
+- SHA-256: `691c56c019731528b56e75cb259c86cd45c82dd880fd36d118375ab63a4ddd47`
 
 Mechanical QC does not replace a human listening/viewing review for Bangla pronunciation, acting and subjective mix balance.
