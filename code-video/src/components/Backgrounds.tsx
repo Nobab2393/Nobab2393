@@ -6,7 +6,6 @@ const rnd = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
-const bn = (n: string) => n.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
 
 function Flames({ x0, y, w, n, h, t, c1 = "#ff7a1a", c2 = "#ffd23a", seed = 0 }: { x0: number; y: number; w: number; n: number; h: number; t: number; c1?: string; c2?: string; seed?: number }) {
   const out = [];
@@ -107,8 +106,6 @@ function Earth({ cx, cy, r, rot, ocean = "#2a6fd6", land = "#3fae5a", dark = "#1
     </g>
   );
 }
-
-const fmt = (n: number) => bn(String(Math.max(0, Math.floor(n))).padStart(2, "0"));
 
 export function Bg({ id, t, u, timerT0 = 65 }: { id: BgId; t: number; u: number; timerT0?: number }) {
   switch (id) {
@@ -265,7 +262,7 @@ export function Bg({ id, t, u, timerT0 = 65 }: { id: BgId; t: number; u: number;
           <path d="M 0 1500 H 1080" stroke={OUT} strokeWidth={5} />
           <g>
             <rect x={300} y={90} width={480} height={150} rx={24} fill="#12060c" stroke="#ff3a52" strokeWidth={7} />
-            <text x={540} y={205} textAnchor="middle" fontSize={120} fontWeight={900} fill="#ff3a52" fontFamily="monospace">০:{fmt(remain)}</text>
+            <text x={540} y={205} textAnchor="middle" fontSize={120} fontWeight={900} fill="#ff3a52" fontFamily="Hind Siliguri, sans-serif">{`${Math.floor(Math.max(0, remain) / 60)}:${String(Math.floor(Math.max(0, remain) % 60)).padStart(2, "0")}`}</text>
           </g>
         </g>
       );

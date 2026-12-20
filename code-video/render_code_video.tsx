@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import sharp from 'sharp';
 import { Resvg } from '@resvg/resvg-js';
 import { createRequire } from 'node:module';
-import { Engine, findShot, NAMES, type CamKey, type Panel, type Snap, type Shot } from './src/lib/anim';
+import { Engine, findShot, type CamKey, type Panel, type Snap, type Shot } from './src/lib/anim';
 import { FILM } from './src/lib/projects';
 import Character from './src/components/Character';
 import { Bg, Prop } from './src/components/Backgrounds';
@@ -54,13 +54,12 @@ function wrapSegments(marked:string,maxChars=27){
  return lines.filter(x=>x.some(y=>y.text.trim()));
 }
 function Text({x,y,text,size=68,fill='#fff',weight=900,anchor='middle',stroke='#0a0710',strokeWidth=8}:{x:number;y:number;text:string;size?:number;fill?:string;weight?:number;anchor?:'middle'|'start'|'end';stroke?:string;strokeWidth?:number}){
- return <text x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontFamily="Hind Siliguri, Noto Sans Bengali, sans-serif" fontSize={size} fontWeight={weight} fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" paintOrder="stroke fill">{text}</text>;
+ return <text x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontFamily="Hind Siliguri, Noto Sans Bengali, sans-serif" fontSize={size} fontWeight={weight} wordSpacing={10} fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" paintOrder="stroke fill">{text.replace(/ /g,'\u00a0')}</text>;
 }
 function Caption({snap}:{snap:Snap}){
  if(!snap.sub)return null;const sub=snap.sub,lines=wrapSegments(sub.text,27),font=lines.length>3?58:66;const top=1680-(lines.length-1)*font*1.12/2;
  return <g>
-  {sub.who!=='narrator'&&<><rect x={410} y={1605-(lines.length-1)*font*.56} width={260} height={54} rx={24} fill="#8a3dff" stroke="#17101f" strokeWidth={6}/><Text x={540} y={1632-(lines.length-1)*font*.56} text={NAMES[sub.who]} size={32} strokeWidth={3}/></>}
-  <rect x={26} y={1580} width={1028} height={300} rx={35} fill="#080611" fillOpacity={.54}/>
+   <rect x={26} y={1580} width={1028} height={300} rx={35} fill="#080611" fillOpacity={.54}/>
   <text x={540} y={top} textAnchor="middle" dominantBaseline="middle" fontFamily="Hind Siliguri, Noto Sans Bengali, sans-serif" fontSize={font} fontWeight={900} stroke="#0a0710" strokeWidth={9} strokeLinejoin="round" paintOrder="stroke fill">
    {lines.map((line,i)=><tspan key={i} x={540} dy={i===0?0:font*1.12}>{line.map((seg,j)=><tspan key={j} fill={seg.yellow?'#ffd400':'#fff'}>{seg.text}</tspan>)}</tspan>)}
   </text>
@@ -73,13 +72,16 @@ function Overlay({t,snap}:{t:number;snap:Snap}){
     <rect x={0} y={90} width={W} height={205} fill="#080611" fillOpacity={.55}/>
     <Text x={540} y={180} text={(o.text??'').replace(/\p{Extended_Pictographic}/gu,'').trim()} size={82} fill="#ffd400" stroke="#2a0008" strokeWidth={10}/>
    </g>:o.kind==='options'?<g key={i}>
-    <rect x={56} y={1240} width={968} height={405} rx={34} fill="#160b06" fillOpacity={.94} stroke="#ffd400" strokeWidth={9}/>
-    <Text x={540} y={1335} text="১ = ভ্যান্টাকে মারো" size={64} fill="#ff5a6e" strokeWidth={7}/>
-    <Text x={540} y={1400} text="আরিয়ানের আত্মত্যাগ ইতিহাস থেকে মুছে যাবে" size={38} strokeWidth={5}/>
-    <Text x={540} y={1515} text="২ = সুযোগ দাও" size={64} fill="#ffd400" strokeWidth={7}/>
-    <Text x={540} y={1580} text="আমাদের পৃথিবী আজই শেষ হবে" size={42} strokeWidth={5}/>
+    <rect x={68} y={1080} width={944} height={450} rx={34} fill="#160b06" fillOpacity={.96} stroke="#ffd400" strokeWidth={8}/>
+    <circle cx={270} cy={1170} r={42} fill="#3a1119" stroke="#ff5a6e" strokeWidth={5}/>
+    <Text x={270} y={1170} text="১" size={52} fill="#ff5a6e" strokeWidth={5}/>
+    <Text x={650} y={1170} text="ভ্যান্টাকে হত্যা করো" size={54} fill="#ff5a6e" strokeWidth={7}/>
+    <Text x={540} y={1235} text="আরিয়ান ইতিহাস থেকে চিরতরে মুছে যাবে" size={36} strokeWidth={5}/>
+    <circle cx={270} cy={1365} r={42} fill="#332a0a" stroke="#ffd400" strokeWidth={5}/>
+    <Text x={270} y={1365} text="২" size={52} fill="#ffd400" strokeWidth={5}/>
+    <Text x={650} y={1365} text="সুযোগ দাও" size={58} fill="#ffd400" strokeWidth={7}/>
+    <Text x={540} y={1430} text="আমাদের পৃথিবী ধ্বংস হয়ে যাবে" size={38} strokeWidth={5}/>
    </g>:null)}
-  {FILM.shots.find(s=>t>=s.t0&&t<s.t1)?.panels.some(p=>p.timer)&&(()=>{const rem=Math.max(0,60-(t-65));return <g><rect x={875} y={55} width={164} height={78} rx={18} fill="#080611" fillOpacity={.84} stroke="#ed3348" strokeWidth={5}/><Text x={957} y={95} text={`${String(Math.floor(rem/60)).padStart(2,'0')}:${String(Math.ceil(rem%60)).padStart(2,'0')}`} size={38} fill="#ff536a" strokeWidth={4}/></g>;})()}
   <Caption snap={snap}/>
   {t>FILM.duration-.14&&<rect width={W} height={H} fill="#000" opacity={Math.min(1,(t-(FILM.duration-.14))/.14)}/>}
  </g>;
