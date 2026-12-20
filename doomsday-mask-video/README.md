@@ -11,7 +11,8 @@
 - TTS-only pronunciation normalization; burned-in subtitles and `doomsday-bangla.srt` retain the supplied text.
 - Original procedural cinematic drone, impacts, heartbeat, ticks and SFX; no licensed recording.
 - Rebuilt on the previous film’s proven layered acting engine after the lightweight first draft was rejected. A 6-second comparison test was approved before the full render.
-- Relaxed narrator delivery keeps the selected replacement voice while slowing word pacing, calming dynamics and tightening only internal pauses; exact dialogue, subtitle cards and all 12 locked voice windows are preserved.
+- Smooth-relaxed narrator delivery keeps the selected replacement voice, using Rubber Band transient-smooth stretching, gentle EQ/de-essing and natural 120 ms phrase joins. Exact dialogue, subtitle cards and all 12 locked voice windows are preserved.
+- A continuous voice bus gently sidechain-ducks the procedural score/SFX under speech, avoiding hard volume jumps; narration no longer uses per-line dynamic loudnorm.
 
 ## Important anchors
 
@@ -65,11 +66,11 @@ node work-render-video.mjs
 - 90.00 s · H.264 1080×1920 · true 24 fps · 2,160 frames · AAC stereo 48 kHz
 - Full audio/video decode clean; 2,158 non-black frames; motion audit passed
 - Final frame pure black (mean 0); seamless-loop fade confirmed
-- Integrated loudness −16.0 LUFS; true peak −1.4 dBFS; sample peak 27,843
-- 27.96–28.44 s vacuum: −94.69 dBFS RMS; heartbeat returns at −15.67 dBFS RMS
+- Integrated loudness −16.0 LUFS; true peak −1.5 dBFS; sample peak 27,441
+- 27.96–28.44 s vacuum: −93.08 dBFS RMS; heartbeat returns at −13.63 dBFS RMS
 - 12 narration clips inside their cue windows without timeline overlap; 80 SRT cards
-- Relaxed narrator: all nine narration clips use slower word pacing than v1 while preserving their original cue windows
+- Smooth narrator: high-quality time-stretching, de-essing and continuous-bus ducking; all nine narration clips remain inside their original cue windows
 - Split-screen framing re-centered for the layered rig; unmasked scarred/black-eyed face and final pupil-zoom loop retained
-- SHA-256: `691c56c019731528b56e75cb259c86cd45c82dd880fd36d118375ab63a4ddd47`
+- SHA-256: `1c5e3d2b6f44e53eac484a440b45b69e0d3d007f71dd3ccea085616cc2ec5c65`
 
 Mechanical QC does not replace a human listening/viewing review for Bangla pronunciation, acting and subjective mix balance.

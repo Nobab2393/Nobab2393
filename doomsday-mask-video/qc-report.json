@@ -70,7 +70,7 @@
     },
     "audio.truePeak": {
       "pass": true,
-      "detail": "-1.4 dBFS"
+      "detail": "-1.5 dBFS"
     },
     "audio.sampleCount": {
       "pass": true,
@@ -78,21 +78,21 @@
     },
     "audio.peakBelowFullScale": {
       "pass": true,
-      "detail": 27843
+      "detail": 27441
     },
     "sfx.vacuumSilence": {
       "pass": true,
-      "detail": "-94.68 dBFS RMS"
+      "detail": "-93.08 dBFS RMS"
     },
     "sfx.heartbeatAfterVacuum": {
       "pass": true,
-      "detail": "-15.65 dBFS RMS"
+      "detail": "-13.63 dBFS RMS"
     },
     "voice.windows": {
       "pass": true,
       "detail": {
         "clips": 12,
-        "lastActualEnd": 89.858229
+        "lastActualEnd": 89.864604
       }
     },
     "voice.noTimelineOverlap": {
@@ -118,16 +118,16 @@
   },
   "warnings": [],
   "summary": {
-    "bytes": 25789900,
-    "sha256": "691c56c019731528b56e75cb259c86cd45c82dd880fd36d118375ab63a4ddd47",
+    "bytes": 25785722,
+    "sha256": "1c5e3d2b6f44e53eac484a440b45b69e0d3d007f71dd3ccea085616cc2ec5c65",
     "duration": 90,
     "video": "h264 1080x1920 24/1 2160 frames",
     "audio": "aac 48000 Hz stereo",
     "loudnessLUFS": -16,
-    "truePeakDBFS": -1.4,
-    "samplePeak": 27843,
-    "vacuumRMSdBFS": -94.68,
-    "heartbeatRMSdBFS": -15.65,
+    "truePeakDBFS": -1.5,
+    "samplePeak": 27441,
+    "vacuumRMSdBFS": -93.08,
+    "heartbeatRMSdBFS": -13.63,
     "motionMean": 0.914,
     "motionMax": 50.82,
     "nonBlackFrames": 2158,
