@@ -25,3 +25,14 @@ python mix_audio.py
 npx tsx render.tsx --timeline-only
 python add_score.py
 ```
+
+## Alternate Arif voice
+
+`deadly-puzzle-part1-young-arif-1080x1920.mp4` replaces the three Arif speech clips with the selected voice in `arif-voice/`, while keeping the narrator and synthesized score. The animation, captions, and effects were retimed to the new speech durations; captions and mouth animation remain approximate rather than phoneme-aligned. To reproduce, use the same prerequisites above:
+
+```
+ARIF_VOICE=1 python prepare_audio.py
+npx tsx render.tsx
+OUTPUT_VIDEO=work/new-voice-silent-score.mp4 python mix_audio.py
+INPUT_VIDEO=work/new-voice-silent-score.mp4 OUTPUT_VIDEO=deadly-puzzle-part1-young-arif-1080x1920.mp4 python add_score.py
+```

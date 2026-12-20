@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create source-inspired procedural suspense layers/effects and mix under narration."""
 from pathlib import Path
-import json, subprocess
+import json, subprocess, os
 import numpy as np
 from scipy import signal
 import imageio_ffmpeg
@@ -43,4 +43,4 @@ for e in info['sfx']:
 voice=np.fromfile(P/'work/narration.f32',dtype='<f4')[:N];voice=np.pad(voice,(0,max(0,N-len(voice))))
 activity=signal.sosfilt(signal.butter(2,4,fs=sr,output='sos'),np.abs(voice));duck=1-.38*np.clip(activity/.055,0,1)
 mix=voice+bed*duck+fx*np.where(activity>.025,.72,1); mix=np.clip(mix,-.98,.98).astype('<f4');(P/'work/scored-audio.f32').write_bytes(mix.tobytes())
-ff=imageio_ffmpeg.get_ffmpeg_exe();subprocess.run([ff,'-y','-loglevel','error','-i',str(P/'deadly-puzzle-part1-1080x1920.mp4'),'-f','f32le','-ar',str(sr),'-ac','1','-i',str(P/'work/scored-audio.f32'),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',str(P/'deadly-puzzle-part1-with-score-1080x1920.mp4')],check=True)
+ff=imageio_ffmpeg.get_ffmpeg_exe();subprocess.run([ff,'-y','-loglevel','error','-i',str(P/os.environ.get('INPUT_VIDEO','deadly-puzzle-part1-1080x1920.mp4')),'-f','f32le','-ar',str(sr),'-ac','1','-i',str(P/'work/scored-audio.f32'),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',str(P/os.environ.get('OUTPUT_VIDEO','deadly-puzzle-part1-with-score-1080x1920.mp4'))],check=True)
