@@ -1,0 +1,139 @@
+{
+  "file": "doomsday-mukhosher-pechoner-ishshor-1080x1920.mp4",
+  "checks": {
+    "container.duration": {
+      "pass": true,
+      "detail": 90
+    },
+    "video.codec": {
+      "pass": true,
+      "detail": "h264"
+    },
+    "video.dimensions": {
+      "pass": true,
+      "detail": "1080x1920"
+    },
+    "video.fps": {
+      "pass": true,
+      "detail": "24/1"
+    },
+    "video.frameCount": {
+      "pass": true,
+      "detail": "2160"
+    },
+    "video.pixelFormat": {
+      "pass": true,
+      "detail": "yuv420p"
+    },
+    "audio.codec": {
+      "pass": true,
+      "detail": "aac"
+    },
+    "audio.layout": {
+      "pass": true,
+      "detail": "48000 Hz, 2 channels"
+    },
+    "audio.duration": {
+      "pass": true,
+      "detail": "90.000000"
+    },
+    "decode.full": {
+      "pass": true,
+      "detail": "audio+video decode clean"
+    },
+    "motion.framesDecoded": {
+      "pass": true,
+      "detail": 2160
+    },
+    "motion.nonStatic": {
+      "pass": true,
+      "detail": {
+        "mean": 0.7644543915006947,
+        "max": 39.68359375,
+        "staticAdjacent": 0
+      }
+    },
+    "motion.nonBlackCoverage": {
+      "pass": true,
+      "detail": 2158
+    },
+    "loop.lastFrameBlack": {
+      "pass": true,
+      "detail": {
+        "mean": 0,
+        "max": 0
+      }
+    },
+    "audio.loudness": {
+      "pass": true,
+      "detail": "-16.1 LUFS"
+    },
+    "audio.truePeak": {
+      "pass": true,
+      "detail": "-1.5 dBFS"
+    },
+    "audio.sampleCount": {
+      "pass": true,
+      "detail": 17280000
+    },
+    "audio.peakBelowFullScale": {
+      "pass": true,
+      "detail": 27670
+    },
+    "sfx.vacuumSilence": {
+      "pass": true,
+      "detail": "-94.69 dBFS RMS"
+    },
+    "sfx.heartbeatAfterVacuum": {
+      "pass": true,
+      "detail": "-15.67 dBFS RMS"
+    },
+    "voice.windows": {
+      "pass": true,
+      "detail": {
+        "clips": 12,
+        "lastActualEnd": 89.908458
+      }
+    },
+    "voice.noTimelineOverlap": {
+      "pass": true,
+      "detail": []
+    },
+    "voice.insideCueWindows": {
+      "pass": true,
+      "detail": []
+    },
+    "subtitles.cards": {
+      "pass": true,
+      "detail": 80
+    },
+    "subtitles.noMarkup": {
+      "pass": true,
+      "detail": "no internal keyword markup"
+    },
+    "subtitles.finalCue": {
+      "pass": true,
+      "detail": "80 | 00:01:29,460 --> 00:01:29,950 | কারণ এই চরম মুহূর্তে—"
+    }
+  },
+  "warnings": [],
+  "summary": {
+    "bytes": 20754841,
+    "sha256": "fd92606af210e5f14b2dd61bb117c26ff4b6ae9f244725c01033bb918a35ef1f",
+    "duration": 90,
+    "video": "h264 1080x1920 24/1 2160 frames",
+    "audio": "aac 48000 Hz stereo",
+    "loudnessLUFS": -16.1,
+    "truePeakDBFS": -1.5,
+    "samplePeak": 27670,
+    "vacuumRMSdBFS": -94.69,
+    "heartbeatRMSdBFS": -15.67,
+    "motionMean": 0.764,
+    "motionMax": 39.684,
+    "nonBlackFrames": 2158,
+    "staticAdjacentFrames": 0,
+    "lastFrameMean": 0,
+    "srtCards": 80
+  },
+  "pass": true
+}

@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+import chromiumPkg from '@sparticuz/chromium';
+import fs from 'node:fs';
+process.env.LD_LIBRARY_PATH = '/tmp/al2023/lib:' + (process.env.LD_LIBRARY_PATH || '');
+chromiumPkg.setGraphicsMode = false;
+const browser = await chromium.launch({ args: [...chromiumPkg.args, '--disable-gpu'], executablePath: await chromiumPkg.executablePath(), headless: true });
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+await page.goto('http://127.0.0.1:5173/render.html?t=0', { waitUntil: 'networkidle' });
+await page.evaluate(() => document.fonts.ready);
+const sfx = await page.evaluate(() => window.__renderSfx());
+fs.writeFileSync('work/sfx.wav', Buffer.from(sfx.base64, 'base64'));
+await browser.close();
+console.log({ bytes: sfx.bytes, duration: sfx.duration, errors });
+if (errors.length) process.exitCode = 2;

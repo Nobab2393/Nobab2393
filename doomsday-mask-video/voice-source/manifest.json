@@ -1,0 +1,134 @@
+[
+  {
+    "id": "l01",
+    "who": "narrator",
+    "t0": 0.3,
+    "t1": 5.9,
+    "file": "work/voice/lines/l01.wav",
+    "natural": 10.453,
+    "target": 5.5,
+    "tempo": 1.901,
+    "pitchSemitones": 0
+  },
+  {
+    "id": "l02",
+    "who": "narrator",
+    "t0": 6.3,
+    "t1": 13.6,
+    "file": "work/voice/lines/l02.wav",
+    "natural": 8.175,
+    "target": 7.2,
+    "tempo": 1.135,
+    "pitchSemitones": 0
+  },
+  {
+    "id": "l03",
+    "who": "narrator",
+    "t0": 13.8,
+    "t1": 19.5,
+    "file": "work/voice/lines/l03.wav",
+    "natural": 3.029,
+    "target": 5.6,
+    "tempo": 0.541,
+    "pitchSemitones": 0
+  },
+  {
+    "id": "l04",
+    "who": "narrator",
+    "t0": 19.7,
+    "t1": 25.7,
+    "file": "work/voice/lines/l04.wav",
+    "natural": 8.159,
+    "target": 5.9,
+    "tempo": 1.383,
+    "pitchSemitones": 0
+  },
+  {
+    "id": "l05",
+    "who": "peter",
+    "t0": 26.1,
+    "t1": 27.6,
+    "file": "work/voice/lines/l05.wav",
+    "natural": 0.516,
+    "target": 1.4,
+    "tempo": 0.5,
+    "pitchSemitones": 2.5
+  },
+  {
+    "id": "l06",
+    "who": "narrator",
+    "t0": 31.6,
+    "t1": 41.9,
+    "file": "work/voice/lines/l06.wav",
+    "natural": 12.256,
+    "target": 10.2,
+    "tempo": 1.202,
+    "pitchSemitones": 0
+  },
+  {
+    "id": "l07",
+    "who": "narrator",
+    "t0": 42.2,
+    "t1": 58.8,
+    "file": "work/voice/lines/l07.wav",
+    "natural": 17.407,
+    "target": 16.5,
+    "tempo": 1.055,
+    "pitchSemitones": 0
+  },
+  {
+    "id": "l08",
+    "who": "doom",
+    "t0": 59.2,
+    "t1": 65,
+    "file": "work/voice/lines/l08.wav",
+    "natural": 8.518,
+    "target": 5.7,
+    "tempo": 1.494,
+    "pitchSemitones": -3.5
+  },
+  {
+    "id": "l09",
+    "who": "narrator",
+    "t0": 65.2,
+    "t1": 75.8,
+    "file": "work/voice/lines/l09.wav",
+    "natural": 13.892,
+    "target": 10.5,
+    "tempo": 1.323,
+    "pitchSemitones": 0
+  },
+  {
+    "id": "l10",
+    "who": "strange",
+    "t0": 76.1,
+    "t1": 83.8,
+    "file": "work/voice/lines/l10.wav",
+    "natural": 13.511,
+    "target": 7.6,
+    "tempo": 1.778,
+    "pitchSemitones": -1.5
+  },
+  {
+    "id": "l11",
+    "who": "narrator",
+    "t0": 83.95,
+    "t1": 86.1,
+    "file": "work/voice/lines/l11.wav",
+    "natural": 3.91,
+    "target": 2.05,
+    "tempo": 1.907,
+    "pitchSemitones": 0
+  },
+  {
+    "id": "l12",
+    "who": "narrator",
+    "t0": 86.3,
+    "t1": 89.95,
+    "file": "work/voice/lines/l12.wav",
+    "natural": 11.81,
+    "target": 3.55,
+    "tempo": 3.327,
+    "pitchSemitones": 0
+  }
+]

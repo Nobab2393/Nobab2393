@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  color: #fff;
+  background: #090810;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(circle at 50% 0, #20132d, #090810 55%); }
+button, input { font: inherit; }
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #000;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.65), 0 0 0 2px rgba(255,255,255,.09);
+}
+.stage > svg { display: block; width: 100%; height: 100%; }
+.subtitle {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 6.2%;
+  z-index: 8;
+  text-align: center;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  font-weight: 900;
+  font-size: 5.65cqw;
+  line-height: 1.28;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.15cqw #100814;
+  text-shadow: 0 .55cqw 0 #100814, 0 0 2.2cqw rgba(0,0,0,.85);
+  pointer-events: none;
+}
+.overlay { position: absolute; z-index: 10; pointer-events: none; }
+.hook { top: 6%; left: 4%; right: 4%; text-align: center; transform-origin: center; }
+.hook-text {
+  color: #ffe14a;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  font-weight: 900;
+  font-size: 7.1cqw;
+  line-height: 1.2;
+  -webkit-text-stroke: 1.05cqw #19040b;
+  paint-order: stroke fill;
+  text-shadow: 0 0 1.6cqw #ff294d, 0 0 4.5cqw #ff294d;
+}
+.hook-sub {
+  display: inline-block;
+  margin-top: 1.4cqw;
+  padding: .8cqw 2.4cqw;
+  border-radius: 999px;
+  background: rgba(10,5,16,.86);
+  border: .45cqw solid #ffe14a;
+  color: #fff;
+  font-weight: 800;
+  font-size: 3.4cqw;
+}
+.timer {
+  position: absolute;
+  z-index: 9;
+  right: 4.5%;
+  top: 3.3%;
+  padding: .8cqw 2.7cqw;
+  border: .55cqw solid #ff4b4b;
+  border-radius: 1.8cqw;
+  background: rgba(10,6,18,.86);
+  color: #ff4b4b;
+  font-weight: 900;
+  font-size: 6.2cqw;
+  line-height: 1;
+  text-shadow: 0 0 2.5cqw currentColor;
+}
+.options { left: 4%; right: 4%; bottom: 17.5%; display: grid; gap: 1.2cqw; }
+.option {
+  padding: 1.5cqw 2.7cqw;
+  border: .55cqw solid #fff;
+  border-radius: 2.2cqw;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  font-weight: 900;
+  -webkit-text-stroke: .35cqw #120812;
+  paint-order: stroke fill;
+  text-shadow: 0 .45cqw 0 #120812;
+}
+.option b { display: block; font-size: 4.15cqw; }
+.option span { display: block; margin-top: .45cqw; font-size: 2.85cqw; line-height: 1.25; }
+.option.red { background: rgba(190,12,43,.93); }
+.option.gold { background: rgba(180,118,8,.94); }
+.fade-black { position: absolute; inset: 0; z-index: 30; background: #000; pointer-events: none; }
+input[type="range"] { accent-color: #ffc02e; }
+@media (max-width: 700px) {
+  .stage { border-radius: 0; }
+}
