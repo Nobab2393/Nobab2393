@@ -203,9 +203,9 @@ const doomAt = (x = 790, s = 1.7) => ({ id: "vanta" as const, x, y: 1560, s });
 const upoharBattle = (c?: Panel["cam"]): Panel => ({ bg: "battle", cast: [peterK(), doomAt()], cam: c });
 
 const upoharShots: Shot[] = [
-  { t0: 0, t1: 5, panels: [{ bg: "ruins", cast: [doomAt(650, 1.3)], props: [{ k: "tornMask", x: 390, y: 1480, s: 1.05 }, { k: "helmet", x: 850, y: 1210, s: .9 }], cam: cam(full(1, 540, 960), full(1.05, 560, 940)) }] },
+  { t0: 0, t1: 5, panels: [{ bg: "ruins", cast: [doomAt(650, 1.3)], props: [{ k: "tornMask", x: 390, y: 1480, s: 1.05 }, { k: "helmet", x: 850, y: 1210, s: .9 }], cam: cam(full(1, 540, 960), full(1.2, 560, 900)) }] },
   { t0: 5, t1: 10, panels: [{ bg: "compound", cast: [{ id: "sorin", x: 540, y: 1560, s: 1.8 }], props: [{ k: "shield", x: 540, y: 1000, s: 1.6, t0: 5.5, t1: 9.8 }], cam: cam(full(1), full(1.15, 540, 1000)) }] },
-  { t0: 10, t1: 15, panels: [{ bg: "city", cast: [doomAt(790, 1.45), { id: "sorin", x: 300, y: 1560, s: 1.25, kneel: true }], props: [{ k: "hammer", x: 540, y: 1520, s: 1.3 }], cam: cam(full(1), full(1.18, 560, 1120)) }] },
+  { t0: 10, t1: 15, panels: [{ bg: "city", cast: [doomAt(790, 1.45), { id: "sorin", x: 300, y: 1560, s: 1.25, kneel: true }], props: [{ k: "shield", x: 540, y: 1030, s: 1.25, t0: 10.2, t1: 14.8 }], cam: cam(full(1), full(1.18, 560, 1120)) }] },
   { t0: 15, t1: 21, panels: [{ bg: "incursion", cast: [doomAt(540, 1.7)], cam: cam(full(1), full(1.12, 540, 1000)) }] },
   { t0: 21, t1: 26, panels: [upoharBattle(cam(full(1), full(1.3, 680, 950)))] },
   { t0: 26, t1: 29, panels: [upoharBattle(cam(full(1.9, 790, 700), full(2.7, 790, 650)))] },
@@ -215,7 +215,7 @@ const upoharShots: Shot[] = [
     { bg: "darkhold", rect: { x: 0, y: 960, w: 1080, h: 960 }, cast: [doomAt(540, 1.8)], props: [{ k: "dust", x: 300, y: 1560, t0: 35, t1: 42 }], cam: cam(full(1.5, 540, 480), full(1.62, 540, 480)) },
     { bg: "battle", circle: { cx: 540, cy: 960, r: 230 }, cast: [{ id: "kiran", x: 540, y: 1560, s: 2 }], cam: cam(full(2.3, 540, 500), full(2.5, 540, 500)) },
   ] }, 
-  { t0: 43, t1: 47, panels: [{ bg: "darkhold", cast: [doomAt(540, 1.8)] }] },
+  { t0: 43, t1: 47, panels: [{ bg: "darkhold", cast: [doomAt(540, 1.8)], cam: cam(full(1.05, 540, 960), full(1.4, 540, 890)) }] },
   { t0: 47, t1: 52, panels: [upoharBattle(cam(full(1), full(1.55, 720, 820)))] },
   { t0: 52, t1: 60, panels: [{ bg: "rip", timer: true, cast: [peterK(320, 1.6), doomAt(800, 1.75)], cam: cam(full(1), full(1.2, 600, 950)) }] },
   { t0: 60, t1: 63, panels: [{ bg: "rip", timer: true, cast: [peterK(320, 1.65), doomAt(820, 1.55)], props: [{ k: "dagger", x: 230, y: 1260, s: 1.05 }], cam: cam(full(1.02, 540, 980), full(1.18, 540, 940)) }] },
