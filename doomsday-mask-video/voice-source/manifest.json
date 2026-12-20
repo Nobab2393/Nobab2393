@@ -11,7 +11,7 @@
     "tempo": 1.759,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l02",
@@ -25,7 +25,7 @@
     "tempo": 1.01,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l03",
@@ -39,7 +39,7 @@
     "tempo": 0.578,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l04",
@@ -53,7 +53,7 @@
     "tempo": 1.35,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l05",
@@ -67,7 +67,7 @@
     "tempo": 0.5,
     "pitchSemitones": 2.5,
     "delivery": "character-dramatic-smooth",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l06",
@@ -81,7 +81,7 @@
     "tempo": 1.096,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l07",
@@ -95,7 +95,7 @@
     "tempo": 1.017,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l08",
@@ -109,7 +109,7 @@
     "tempo": 1.5,
     "pitchSemitones": -3.5,
     "delivery": "character-dramatic-smooth",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l09",
@@ -123,7 +123,7 @@
     "tempo": 1.217,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l10",
@@ -137,7 +137,7 @@
     "tempo": 1.782,
     "pitchSemitones": -1.5,
     "delivery": "character-dramatic-smooth",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l11",
@@ -151,7 +151,7 @@
     "tempo": 1.828,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   },
   {
     "id": "l12",
@@ -165,6 +165,6 @@
     "tempo": 2.975,
     "pitchSemitones": 0,
     "delivery": "smooth-relaxed",
-    "processing": "rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm"
+    "processing": "rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm"
   }
 ]

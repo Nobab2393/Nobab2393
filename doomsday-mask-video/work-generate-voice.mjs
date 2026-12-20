@@ -74,16 +74,16 @@ for (const r of rows) {
   }
   filters.push(
     'aresample=48000',
-    `rubberband=tempo=${tempo.toFixed(7)}:pitch=${pitch.toFixed(7)}:transients=smooth:detector=soft:window=long:smoothing=on:formant=preserved:pitchq=quality`,
+    `rubberband=tempo=${tempo.toFixed(7)}:pitch=${pitch.toFixed(7)}:transients=mixed:detector=compound:window=standard:smoothing=on:formant=preserved:pitchq=quality`,
     'highpass=f=60',
-    'lowpass=f=12000',
+    'lowpass=f=16000',
   );
   if (r.who === 'narrator') {
     // Smooth the top end instead of pumping the whole line with dynamic loudnorm.
     filters.push(
-      'equalizer=f=260:t=q:w=0.8:g=-1.0',
-      'equalizer=f=3200:t=q:w=1.0:g=-1.0',
-      'deesser=i=0.16:m=0.35:f=0.55',
+      'equalizer=f=240:t=q:w=0.8:g=-1.2',
+      'equalizer=f=2800:t=q:w=0.9:g=1.2',
+      'deesser=i=0.12:m=0.30:f=0.55',
     );
   } else {
     filters.push('loudnorm=I=-19:TP=-2:LRA=7');
@@ -99,7 +99,7 @@ for (const r of rows) {
     natural: +natural.toFixed(3), originalNatural: +original.toFixed(3), target: +target.toFixed(3),
     tempo: +tempo.toFixed(3), pitchSemitones: r.pitch,
     delivery: r.who === 'narrator' ? 'smooth-relaxed' : 'character-dramatic-smooth',
-    processing: 'rubberband-smooth/soft/long + gentle EQ + de-esser; no per-line dynamic loudnorm',
+    processing: 'rubberband-mixed/compound/standard + presence EQ + gentle de-esser; no per-line dynamic loudnorm',
   });
   console.log(r.id, r.who, `natural=${natural.toFixed(2)} original=${original.toFixed(2)} target=${target.toFixed(2)} tempo=${tempo.toFixed(2)} pitch=${r.pitch}`);
 }
