@@ -1,5 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import type * as hb from 'harfbuzzjs';
+import fs from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import sharp from 'sharp';
@@ -54,16 +56,36 @@ function wrapSegments(marked:string,maxChars=27){
  }
  return lines.filter(x=>x.some(y=>y.text.trim()));
 }
-function Text({x,y,text,size=68,fill='#fff',weight=900,anchor='middle',stroke='#0a0710',strokeWidth=8}:{x:number;y:number;text:string;size?:number;fill?:string;weight?:number;anchor?:'middle'|'start'|'end';stroke?:string;strokeWidth?:number}){
- return <text x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontFamily="Hind Siliguri, Noto Sans Bengali, sans-serif" fontSize={size} fontWeight={weight} wordSpacing={10} fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" paintOrder="stroke fill">{text.replace(/ /g,'\u00a0')}</text>;
+let hbRuntime: typeof import('harfbuzzjs');
+let hbFont: hb.Font;
+let hbFace: hb.Face;
+function shapedRuns(runs:{text:string;fill:string}[],x:number,y:number,size:number,stroke:string,strokeWidth:number,anchor:'middle'|'start'|'end'='middle'){
+ const scale=size/hbFace.upem;
+ const shaped=runs.map(run=>{
+  const buffer=new hbRuntime.Buffer();buffer.addText(run.text.replace(/\u00a0/g,' '));buffer.guessSegmentProperties();hbRuntime.shape(hbFont,buffer);
+  const infos=buffer.getGlyphInfos(),positions=buffer.getGlyphPositions();
+  const width=positions.reduce((sum,p)=>sum+p.xAdvance,0);
+  return {run,infos,positions,width};
+ });
+ const total=shaped.reduce((sum,s)=>sum+s.width,0)*scale;
+ let cursor=x-(anchor==='middle'?total/2:anchor==='end'?total:0);
+ const ext=hbFont.hExtents(),baseline=y+(ext.ascender+ext.descender)*scale/2;
+ return <g stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" paintOrder="stroke fill">
+  {shaped.map((s,ri)=>{const start=cursor;cursor+=s.width*scale;let pen=start;return <g key={ri} fill={s.run.fill}>{s.infos.map((info,i)=>{const pos=s.positions[i]!,gx=pen+pos.xOffset*scale,gy=baseline-pos.yOffset*scale;pen+=pos.xAdvance*scale;const d=hbFont.glyphToPath(info.codepoint);return d?<path key={i} d={d} transform={`translate(${gx} ${gy}) scale(${scale} ${-scale})`}/>:null;})}</g>;})}
+ </g>;
+}
+function Text({x,y,text,size=68,weight=900,anchor='middle',stroke='#0a0710',strokeWidth=8,fill='#fff'}:{x:number;y:number;text:string;size?:number;fill?:string;weight?:number;anchor?:'middle'|'start'|'end';stroke?:string;strokeWidth?:number}){
+ return shapedRuns([{text,fill}],x,y,size,stroke,strokeWidth,anchor);
 }
 function Caption({snap}:{snap:Snap}){
  if(!snap.sub)return null;const sub=snap.sub,lines=wrapSegments(sub.text,27),font=lines.length>3?58:66;const top=1680-(lines.length-1)*font*1.12/2;
  return <g>
    <rect x={26} y={1580} width={1028} height={300} rx={35} fill="#080611" fillOpacity={.54}/>
-  <text x={540} y={top} textAnchor="middle" dominantBaseline="middle" fontFamily="Hind Siliguri, Noto Sans Bengali, sans-serif" fontSize={font} fontWeight={900} stroke="#0a0710" strokeWidth={9} strokeLinejoin="round" paintOrder="stroke fill">
-   {lines.map((line,i)=><tspan key={i} x={540} dy={i===0?0:font*1.12}>{line.map((seg,j)=><tspan key={j} fill={seg.yellow?'#ffd400':'#fff'}>{seg.text}</tspan>)}</tspan>)}
-  </text>
+   {lines.map((line,i)=>{
+    const runs:{text:string;fill:string}[]=[];
+    for(const seg of line){const fill=seg.yellow?'#ffd400':'#fff',prev=runs[runs.length-1];if(prev&&prev.fill===fill)prev.text+=seg.text;else runs.push({text:seg.text,fill});}
+    return <g key={i}>{shapedRuns(runs,540,top+i*font*1.12,font,'#0a0710',9)}</g>;
+   })}
  </g>;
 }
 function Overlay({t,snap}:{t:number;snap:Snap}){
@@ -103,6 +125,9 @@ async function svgToOverlay(svg:string):Promise<Buffer>{
 }
 
 async function main(){
+ hbRuntime=await import('harfbuzzjs');
+ const fontBytes=await fs.readFile(FONT);const fontBuffer=fontBytes.buffer.slice(fontBytes.byteOffset,fontBytes.byteOffset+fontBytes.byteLength);
+ const fontBlob=new hbRuntime.Blob(fontBuffer);hbFace=new hbRuntime.Face(fontBlob);hbFont=new hbRuntime.Font(hbFace);hbFont.setScale(hbFace.upem,hbFace.upem);
  // FFmpeg is supplied by the imageio wheel in the sibling Comfy environment.
  const ff=path.resolve('../ComfyUI/.venv/lib/python3.11/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2');
  const proc=spawn(ff,['-y','-loglevel','error','-f','image2pipe','-vcodec','png','-framerate',String(FPS),'-i','pipe:0','-an','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',OUT],{stdio:['pipe','ignore','inherit']});
