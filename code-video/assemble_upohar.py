@@ -53,10 +53,10 @@ tracks=[
  ('upohar-voice-narrator-02.wav',27.6,1.35),
  ('upohar-voice-narrator-03.wav',33.1,1.20),
  ('upohar-voice-tony-01.wav',47.2,1.56),
- ('upohar-voice-narrator-04.wav',52.3,.82),
+ ('upohar-voice-narrator-04.wav',52.3,.98),
  ('upohar-voice-doom-01.wav',60.1,1.30),
  ('upohar-voice-strange-01.wav',62.7,.82),
- ('upohar-voice-narrator-05.wav',72.3,1.45),
+ ('upohar-voice-narrator-05.wav',72.3,1.30),
  ('upohar-voice-narrator-06.wav',83.3,1.50),
 ]
 cmd=[FF,'-y','-loglevel','error','-i',str(video)]
