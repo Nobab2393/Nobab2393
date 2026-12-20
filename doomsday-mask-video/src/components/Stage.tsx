@@ -1,7 +1,7 @@
 import type { Line, Overlay, Panel, Project } from '../lib/anim';
 import { activeShot, bn, cameraAt, clamp } from '../lib/anim';
-import { CharacterFigure, getCharacterState } from './Character';
-import { Background, PropView } from './Backgrounds';
+import { RichCharacterFigure } from './QualityCharacter';
+import { QualityBackground, QualityProp } from './QualityBackgrounds';
 
 interface Word { w: string; key: boolean }
 function parseWords(text: string): Word[] {
@@ -69,19 +69,20 @@ function PanelView({ panel, t, local, duration, project, uid }: { panel: Panel; 
       </defs>
       <g clipPath={`url(#${clipId})`}>
         <g transform={`translate(${vp.cx} ${vp.cy}) scale(${cam.z}) translate(${-cam.x} ${-cam.y})`}>
-          <Background id={panel.bg} t={t} uid={uid} />
-          {(panel.props ?? []).map((p, i) => <PropView key={i} p={p} t={t} />)}
+          <QualityBackground id={panel.bg} t={t} uid={uid} />
+          {(panel.props ?? []).map((p, i) => <QualityProp key={i} p={p} t={t} />)}
           {(panel.cast ?? []).map((m, i) => (
-            <CharacterFigure
+            <RichCharacterFigure
               key={`${m.id}-${i}`}
               kind={m.id}
               x={m.x}
               y={m.y}
               s={m.s}
               t={t}
-              redEyes={m.redEyes}
+              cues={project.cues}
+              lines={project.lines}
               maskOffAt={project.maskOffAt}
-              state={getCharacterState(project.cues, project.lines, m.id, t)}
+              redEyes={m.redEyes}
             />
           ))}
         </g>
