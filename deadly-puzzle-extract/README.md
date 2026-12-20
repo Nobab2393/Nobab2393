@@ -16,3 +16,12 @@ python mix_audio.py
 ```
 
 `render.tsx` uses the supplied story, characters and animation engine. `audio/` contains replacement speech; `public/NotoSansBengali.ttf` is the Noto Sans Bengali font (see `FONT-LICENSE.txt`). Intermediate files in `work/` are not needed for playback.
+
+## Scored edition
+
+`deadly-puzzle-part1-with-score-1080x1920.mp4` adds a synthesized suspense drone, dissonant score, gas hiss and timed effects (heartbeat, clock, alarms, impacts and glitch) based on the original source's cues. It is an approximation of the browser-generated audio, not a recording of the original soundtrack. The original narration and picture remain unchanged. To reproduce it after the steps above, install SciPy and run:
+
+```
+npx tsx render.tsx --timeline-only
+python add_score.py
+```
