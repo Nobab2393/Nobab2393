@@ -341,6 +341,16 @@ def main():
     peak = np.abs(vo).max() + 1e-9
     vo = vo / peak * 0.92
 
+    # ── সাইডচেইন ডাকিং: VO চলাকালীন মিউজিক/এসএফএক্স নেমে আসে
+    blk = 480
+    nb = len(vo) // blk
+    envb = np.abs(vo[:nb * blk]).reshape(nb, blk).max(axis=1)
+    envb = np.convolve(envb, np.ones(5) / 5.0, mode="same")
+    envb = np.clip(envb / (envb.max() + 1e-9) * 2.0, 0.0, 1.0)
+    duck = np.repeat(1.0 - 0.42 * envb, blk)
+    duck = np.concatenate([duck, np.ones(len(mix) - len(duck), np.float32)])
+    mix = mix * duck.astype(np.float32)
+
     out = mix * 0.62 + vo * 0.95
     # soft clip
     out = np.tanh(out * 1.15) * 0.92
@@ -358,8 +368,11 @@ def main():
 
     vid = os.path.join(ROOT, "build", "iron-man-ep04.mp4")
     final = os.path.join(ROOT, "build", "iron-man-ep04-final.mp4")
+    # ভিডিওতে ফেড-ইন/আউট বেক করা হয় — লুপের সিম seams মসৃণ করতে
+    fade = "fade=t=in:st=0:d=0.30,fade=t=out:st=89.52:d=0.48"
     subprocess.run([FF, "-y", "-v", "error", "-i", vid, "-i", wav_path,
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+                    "-vf", fade, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
                     "-shortest", "-movflags", "+faststart", final], check=True)
     print("final", final, os.path.getsize(final) / 1e6, "MB")
 

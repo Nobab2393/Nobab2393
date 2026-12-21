@@ -8,8 +8,21 @@ const HITS: [number, number][] = [
   [57.0, 0.35], [60.0, 0.35], [66.0, 0.35], [74.0, 0.85], [86.4, 0.5], [88.2, 0.45],
 ];
 
+/** হিটের মোট শক্তি 0..1 — স্কোয়াশ/জুম-পাঞ্চের জন্য */
+export function hitEnergy(t: number) {
+  let e = 0;
+  for (const [ts, a] of HITS) {
+    const d = t - ts;
+    if (d >= 0 && d < 0.9) e += Math.exp(-d * 9) * a;
+  }
+  return clamp(e, 0, 1);
+}
+
 export function shakeAt(t: number) {
-  let x = 0, y = 0, r = 0;
+  // হাতে-ধরা ক্যামেরার মৃদু ড্রিফট (হিট-শেকের উপর)
+  let x = Math.sin(t * 1.27) * 1.7 + Math.sin(t * 0.53 + 2.1) * 1.1;
+  let y = Math.cos(t * 1.11 + 0.7) * 1.3 + Math.sin(t * 0.41 + 1.2) * 0.9;
+  let r = Math.sin(t * 0.37) * 0.09;
   for (const [ts, a] of HITS) {
     const d = t - ts;
     if (d > 0 && d < 1.4) {

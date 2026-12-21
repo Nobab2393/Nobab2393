@@ -47,10 +47,12 @@ export function actorState(
   const gs = mine.filter((c) => c.g && c.g !== "none" && (c.t1 === undefined || t <= c.t1));
   if (gs.length) {
     const g = gs[gs.length - 1];
-    const tin = clamp((t - g.t0) / 0.28);
+    const lin = clamp((t - g.t0) / 0.28);
+    // easeOutBack — অ্যান্টিসিপেশন + ওভারশুট snap
+    const back = 1 + 1.9 * Math.pow(lin - 1, 3) + 0.9 * Math.pow(lin - 1, 2);
     const tout = g.t1 ? 1 - clamp((t - (g.t1 - 0.3)) / 0.3) : 1;
     st.g = g.g!;
-    st.gAmt = Math.min(tin, tout);
+    st.gAmt = Math.min(back, tout);
   }
   // blink: cue-র ০.১৪ s + মাঝে মাঝে নিজে থেকে
   let blink = 0;

@@ -3,7 +3,7 @@ import { clamp, lerp, smooth } from "@/lib/anim";
 import Character from "./Character";
 import { Bg, Prop } from "./Backgrounds";
 import { actorState } from "@/lib/pose";
-import { flashAt, Motes, shakeAt, SpeedLines } from "@/lib/fx";
+import { flashAt, hitEnergy, Motes, shakeAt, SpeedLines } from "@/lib/fx";
 
 const W = 1080, H = 1920;
 
@@ -20,8 +20,9 @@ export function shotIndex(project: Project, t: number) {
   return project.shots.length - 1;
 }
 
-function camTransform(panel: Panel, t: number, shotT0: number, shotT1: number) {
-  const r = panel.rect ?? { x: 0, y: 0, w: W, h: H };
+type Cam = { fx: number; fy: number; z: number };
+
+function camParams(panel: Panel, t: number, shotT0: number, shotT1: number): Cam {
   const p = shotT1 > shotT0 ? clamp((t - shotT0) / (shotT1 - shotT0)) : 0;
   const e = smooth(p);
   const c = panel.cam;
@@ -42,7 +43,20 @@ function camTransform(panel: Panel, t: number, shotT0: number, shotT1: number) {
       fy = lerp(fy, ty, wgt);
     }
   }
-  return `translate(${r.x + r.w / 2} ${r.y + r.h / 2}) scale(${z}) translate(${-fx} ${-fy})`;
+  return { fx, fy, z };
+}
+
+/**
+ * ডেপথ-লেয়ার ট্রান্সফর্ম। d=1 → ক্যামেরার নিজের প্লেন, d<1 → দূরের (কম নড়ে),
+ * d>1 → সামনের (বেশি নড়ে) — এতে পুশ/প্যানে প্যারালাক্স তৈরি হয়।
+ */
+function layerXform(panel: Panel, cam: Cam, d: number) {
+  const r = panel.rect ?? { x: 0, y: 0, w: W, h: H };
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const s = d < 1 ? Math.max(1.045, 1 + (cam.z - 1) * d) : 1 + (cam.z - 1) * d;
+  const tx = cx + (cam.fx - cx) * d;
+  const ty = cy + (cam.fy - cy) * d;
+  return `translate(${cx} ${cy}) scale(${s}) translate(${-tx} ${-ty})`;
 }
 
 export default function StageFrame({ project, t }: { project: Project; t: number }) {
@@ -51,6 +65,7 @@ export default function StageFrame({ project, t }: { project: Project; t: number
   const line = lineAt(project, t);
   const sk = shakeAt(t);
   const fl = flashAt(t);
+  const hit = hitEnergy(t);
   const speed = clamp((t - 87.9) / 1.6) * (t < 89.6 ? 1 : 0.4);
 
   return (
@@ -75,12 +90,23 @@ export default function StageFrame({ project, t }: { project: Project; t: number
 
       <rect width={W} height={H} fill="#05060a" />
 
-      <g transform={`translate(${540 + sk.x} ${960 + sk.y}) rotate(${sk.r}) scale(1.035) translate(-540 -960)`}>
-      {shot.panels.map((panel, i) => (
+      <g transform={`translate(${540 + sk.x} ${960 + sk.y}) rotate(${sk.r}) scale(${1.035 + hit * 0.012}) translate(-540 -960)`}>
+      {shot.panels.map((panel, i) => {
+        const cam = camParams(panel, t, shot.t0, shot.t1);
+        const xBg = layerXform(panel, cam, 0.34);
+        const xMote = layerXform(panel, cam, 0.55);
+        const xBack = layerXform(panel, cam, 0.78);
+        const xCast = layerXform(panel, cam, 1);
+        const xFront = layerXform(panel, cam, 1.13);
+        return (
         <g key={i} clipPath={panel.rect ? `url(#clip${i})` : undefined}>
-          <g transform={camTransform(panel, t, shot.t0, shot.t1)}>
+          <g transform={xBg}>
             <Bg kind={panel.bg} t={t} />
+          </g>
+          <g transform={xMote}>
             <Motes t={t} />
+          </g>
+          <g transform={xBack}>
             {(panel.props ?? []).filter((pr) => !pr.front).map((pr, j) => {
               const on = (pr.t0 === undefined || t >= pr.t0) && (pr.t1 === undefined || t <= pr.t1);
               if (!on) return null;
@@ -94,17 +120,25 @@ export default function StageFrame({ project, t }: { project: Project; t: number
                 </g>
               );
             })}
+          </g>
+          <g transform={xCast}>
             {panel.cast
               .slice()
               .sort((a, b) => a.s - b.s)
               .map((a) => {
                 const st = actorState(project, a.id, t, line);
+                const stPast = actorState(project, a.id, Math.max(0, t - 0.09), line);
+                const sq = 1 + hit * 0.02;
                 return (
                   <g key={a.id} transform={`translate(${a.x + st.dx} ${a.y}) scale(${a.s})`}>
-                    <Character kind={a.id} st={st} t={t} kneel={a.kneel} />
+                    <g transform={`scale(${sq} ${2 - sq})`}>
+                      <Character kind={a.id} st={st} stPast={stPast} t={t} kneel={a.kneel} />
+                    </g>
                   </g>
                 );
               })}
+          </g>
+          <g transform={xFront}>
             {(panel.props ?? []).filter((pr) => pr.front).map((pr, j) => {
               const on = (pr.t0 === undefined || t >= pr.t0) && (pr.t1 === undefined || t <= pr.t1);
               if (!on) return null;
@@ -120,7 +154,8 @@ export default function StageFrame({ project, t }: { project: Project; t: number
             })}
           </g>
         </g>
-      ))}
+        );
+      })}
       </g>
 
       {/* স্প্লিট-স্ক্রিনের মাঝের রেখা */}

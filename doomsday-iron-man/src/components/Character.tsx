@@ -88,16 +88,19 @@ const LOOK_D = {
 } as const;
 
 export default function Character({
-  kind, st, t, kneel = false,
-}: { kind: Kind; st: ActorState; t: number; kneel?: boolean }) {
+  kind, st, t, kneel = false, stPast,
+}: { kind: Kind; st: ActorState; t: number; kneel?: boolean; stPast?: ActorState }) {
   const p = PAL[kind];
   const breathe = Math.sin(t * 2.1 + (kind === "peter" ? 1 : 0)) * 1.6;
   const crouch = kneel ? 1 : 0;
 
-  // ── হেড পোজ
-  const headRot =
-    st.head === "tilt" ? 7 : st.head === "down" ? 3 : st.head === "back" ? -5 : 0;
-  const headDY = st.head === "down" ? 10 : st.head === "up" ? -8 : st.head === "back" ? 6 : 0;
+  // ── হেড পোজ (৯০ms ল্যাগ — ফলো-থ্রু/ওভারল্যাপ)
+  const rotOf = (x: ActorState) =>
+    x.head === "tilt" ? 7 : x.head === "down" ? 3 : x.head === "back" ? -5 : 0;
+  const dyOf = (x: ActorState) =>
+    x.head === "down" ? 10 : x.head === "up" ? -8 : x.head === "back" ? 6 : 0;
+  const headRot = lerp(rotOf(stPast ?? st), rotOf(st), 0.62);
+  const headDY = lerp(dyOf(stPast ?? st), dyOf(st), 0.62);
   const headDX = st.head === "shake" ? Math.sin(t * 9) * 7 : 0;
 
   // ── হাত

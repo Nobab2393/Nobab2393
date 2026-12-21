@@ -12,7 +12,7 @@ import sys
 import time
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -292,6 +292,7 @@ def main():
             png = subprocess.run(["node", os.path.join(HERE, "stills.cjs"), str(t)],
                                  capture_output=True, cwd=ROOT).stdout
             im = Image.open(io.BytesIO(png)).convert("RGBA")
+            im = post_fx(im, t)
             compose(im, t)
             im.convert("RGB").save(os.path.join(ROOT, "build", "stills", "s%06.2f.png" % t))
             print("still", t)
@@ -306,7 +307,7 @@ def main():
         capture_output=True, text=True).stdout.strip()
     cmd = [ff, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
            "-s", "%dx%d" % (W, H), "-r", str(fps), "-i", "-",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]
     enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     node = subprocess.Popen(["node", os.path.join(HERE, "frames.cjs"), "--fps", str(fps),
@@ -321,6 +322,7 @@ def main():
         rgb = node.stdout.read(size)
         im = (Image.frombytes("RGB", (W, H), rgb) if size == W * H * 3
               else Image.frombytes("RGBA", (W, H), rgb)).convert("RGBA")
+        im = post_fx(im, t_from + i / fps)
         compose(im, t_from + i / fps)
         enc.stdin.write(im.convert("RGB").tobytes())
         if i % 120 == 0:
@@ -334,6 +336,53 @@ def main():
     except subprocess.TimeoutExpired:
         node.kill()
     print("done", out, os.path.getsize(out) / 1e6, "MB", flush=True)
+
+
+# ───────── সিনেমাটিক পোস্ট-এফএক্স ─────────
+HIT_T = [0.9, 5.0, 8.0, 13.45, 16.4, 21.6, 26.05, 26.5, 31.2, 36.2, 43.0,
+         46.9, 55.4, 57.0, 60.0, 66.0, 74.0, 86.4, 88.2]
+_GRAIN = None
+
+
+def _grain_tiles():
+    global _GRAIN
+    if _GRAIN is None:
+        _GRAIN = []
+        for k in range(4):
+            rng = np.random.default_rng(1000 + k)
+            _GRAIN.append(rng.normal(0.0, 5.0, (H, W, 1)).astype(np.int16))
+    return _GRAIN
+
+
+def _hit(t):
+    e = 0.0
+    for ts in HIT_T:
+        d = t - ts
+        if 0.0 <= d < 0.5:
+            e += np.exp(-d * 10.0)
+    return float(min(1.0, e))
+
+
+def post_fx(im, t):
+    """ব্লুম + ফিল্ম গ্রেইন + হিটে ক্রোম্যাটিক স্প্লিট — ক্যাপশনের নিচে।"""
+    rgb = im.convert("RGB")
+    sm = rgb.resize((W // 4, H // 4), Image.BILINEAR)
+    a = np.asarray(sm, dtype=np.float32)
+    lum = a.max(axis=2, keepdims=True)
+    m = np.clip((lum - 138.0) / 112.0, 0.0, 1.0) ** 1.25
+    gl = np.clip(a * m, 0, 255).astype(np.uint8)
+    gimg = Image.fromarray(gl, "RGB").filter(ImageFilter.GaussianBlur(7.5))
+    gimg = gimg.resize((W, H), Image.BILINEAR)
+    gimg = ImageChops.multiply(gimg, Image.new("RGB", (W, H), (158, 152, 146)))
+    rgb = ImageChops.screen(rgb, gimg)
+    arr = np.asarray(rgb, dtype=np.int16) + _grain_tiles()[int(t / 3.0) % 4]
+    h = _hit(t)
+    if h > 0.05:
+        sh = int(round(1 + 4 * h))
+        arr = arr.copy()
+        arr[:, sh:, 0] = arr[:, :-sh, 0]
+        arr[:, :-sh, 2] = arr[:, sh:, 2]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
 
 def compose(im, t):
@@ -360,7 +409,17 @@ def compose(im, t):
         for i, pg in enumerate(pages):
             if t >= pg["t0"]:
                 pi = i
-        im.alpha_composite(caption_layer(l, pi), (0, 1200))
+        lay = caption_layer(l, pi)
+        age = t - pages[pi]["t0"]
+        e = min(1.0, max(0.0, age / 0.24))
+        if e < 1.0:
+            e2 = e * e * (3 - 2 * e)
+            lay = lay.copy()
+            ch = np.asarray(lay.split()[3], dtype=np.float32) * e2
+            lay.putalpha(Image.fromarray(ch.astype(np.uint8), "L"))
+            im.alpha_composite(lay, (0, 1200 + int((1 - e2) ** 2 * 30)))
+        else:
+            im.alpha_composite(lay, (0, 1200))
 
 
 if __name__ == "__main__":
