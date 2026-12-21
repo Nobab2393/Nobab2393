@@ -76,8 +76,8 @@ const HAND: Record<GestureName, { L: [number, number]; R: [number, number] }> = 
   fist: { L: [-38, 196], R: [-4, -46] },
   openPalms: { L: [-150, -66], R: [150, -66] },
   switch: { L: [-40, 196], R: [26, 132] },
-  maskUp: { L: [-38, 196], R: [-40, -78] },
-  maskOff: { L: [-38, 196], R: [-40, -78] },
+  maskUp: { L: [-38, 196], R: [46, -46] },
+  maskOff: { L: [-38, 196], R: [46, -46] },
   freeze: { L: [-74, 168], R: [74, 168] },
   gasp: { L: [-96, -128], R: [96, -128] },
   aim: { L: [-120, -80], R: [230, -30] },
@@ -156,6 +156,7 @@ export default function Character({
             <g key={s}>
               <path d={`M ${s * 34} ${hipY} L ${s * 40} ${-128} L ${s * 44} -14`} fill="none" stroke={INK} strokeWidth={46} strokeLinecap="round" strokeLinejoin="round" />
               <path d={`M ${s * 34} ${hipY} L ${s * 40} ${-128} L ${s * 44} -14`} fill="none" stroke={p.pants} strokeWidth={38} strokeLinecap="round" strokeLinejoin="round" />
+              <path d={`M ${s * 34} ${hipY} L ${s * 40} ${-128} L ${s * 44} -14`} fill="none" stroke="#000" strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" opacity={0.18} transform={`translate(${s * 8} 0)`} />
               <ellipse cx={s * 48} cy={-8} rx={36} ry={17} fill={p.shoes} stroke={INK} strokeWidth={4} />
             </g>
           ))}
@@ -163,13 +164,17 @@ export default function Character({
       )}
 
       {/* পিঠের আলখাল্লা */}
-      {p.cloak && (
-        <path
-          d={`M -58 ${shY - 6} L 58 ${shY - 6} L 84 ${hipY + 60} L -84 ${hipY + 60} Z`}
-          fill={p.cloakSh}
-          opacity={0.95}
-        />
-      )}
+      {p.cloak && (() => {
+        const sw = Math.sin(t * 1.7) * 7;
+        const sw2 = Math.sin(t * 1.7 + 1.2) * 9;
+        return (
+          <path
+            d={`M -58 ${shY - 6} L 58 ${shY - 6} L ${84 + sw} ${hipY + 66} Q 0 ${hipY + 88} ${-84 + sw2} ${hipY + 66} Z`}
+            fill={p.cloakSh}
+            opacity={0.97}
+          />
+        );
+      })()}
 
       {/* টরসো */}
       <path
@@ -187,11 +192,17 @@ export default function Character({
       {p.cloak && (
         <path d={`M -56 ${shY - 8} L -18 ${shY - 16} L -14 ${hipY + 6} L -40 ${hipY + 16} Z`} fill={p.cloak} opacity={0.9} />
       )}
+      {/* রিম লাইট */}
+      <path
+        d={`M -54 ${shY + 2} Q -46 ${(shY + hipY) / 2} -42 ${hipY + 10}`}
+        fill="none" stroke="#ffffff" strokeWidth={4} strokeLinecap="round" opacity={0.14}
+      />
 
       {/* বুকে arc reactor (ডুম / টনি) */}
       {(kind === "doom" || kind === "tony") && (
         <g>
-          <circle cx={0} cy={-300 + crouch * 96 + breathe} r={34} fill="#bfe9ff" opacity={0.22 + 0.1 * Math.sin(t * 3)} />
+          <circle cx={0} cy={-300 + crouch * 96 + breathe} r={52} fill="#bfe9ff" opacity={0.16 + 0.08 * Math.sin(t * 3)} />
+          <circle cx={0} cy={-300 + crouch * 96 + breathe} r={30} fill="#dff4ff" opacity={0.3 + 0.12 * Math.sin(t * 3)} />
           <circle cx={0} cy={-300 + crouch * 96 + breathe} r={19} fill="#eaf7ff" stroke="#7fc4e8" strokeWidth={4} />
           <circle cx={0} cy={-300 + crouch * 96 + breathe} r={7} fill="#ffffff" />
         </g>
@@ -206,6 +217,8 @@ export default function Character({
 
         {/* কান-মাথা */}
         <circle r={64} fill={p.skin} stroke={INK} strokeWidth={5} />
+        <path d="M 10 -63 A 64 64 0 0 1 10 63 Z" fill={p.skinSh} opacity={0.28} />
+        <path d="M -58 -26 A 64 64 0 0 1 -22 -58" fill="none" stroke="#ffffff" strokeWidth={4} strokeLinecap="round" opacity={0.22} />
         {st.maskAmt < 0.5 && (
           <path d="M -62 -14 Q -58 -74 0 -78 Q 58 -74 62 -14 Q 34 -46 0 -44 Q -34 -46 -62 -14 Z" fill={p.hair} />
         )}
@@ -230,9 +243,9 @@ export default function Character({
               fill="#12331e" stroke="#0a1e13" strokeWidth={5} strokeLinejoin="round" />
             <path d="M -80 26 Q -86 -46 -56 -80 Q -30 -70 -40 -20 L -56 34 Z" fill="#1d4a2e" opacity={0.7} />
             {/* মুখোশ */}
-            <path d="M -62 -34 Q -58 26 -34 50 Q -16 70 0 70 Q 16 70 34 50 Q 58 26 62 -34 Q 34 -64 0 -64 Q -34 -64 -62 -34 Z"
+            <path d="M -68 -32 Q -64 30 -37 55 Q -18 76 0 76 Q 18 76 37 55 Q 64 30 68 -32 Q 36 -68 0 -68 Q -36 -68 -68 -32 Z"
               fill="#9aa3ad" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-            <path d="M 14 -60 Q 46 -54 62 -34 Q 58 26 34 50 Q 20 62 8 66 Q 22 20 14 -60 Z" fill="#7d868f" opacity={0.75} />
+            <path d="M 14 -64 Q 50 -58 68 -32 Q 64 30 37 55 Q 21 68 8 72 Q 24 22 14 -64 Z" fill="#7d868f" opacity={0.75} />
             <path d="M -34 -50 Q 0 -58 34 -50" fill="none" stroke="#69909f" strokeWidth={4} opacity={0.45} />
             {/* চোখের ফাঁক */}
             <path d="M -46 -14 L -14 -10 L -14 2 L -46 -2 Z" fill="#080c0a" stroke="#4a535c" strokeWidth={3} />
@@ -257,7 +270,8 @@ export default function Character({
             {[-24, 24].map((x) => (
               <g key={x}>
                 <ellipse cx={x} cy={-6} rx={16} ry={shock || fear ? 18 : 15} fill="#fbfdff" stroke={INK} strokeWidth={3.5} />
-                <ellipse cx={x + eye[0] * (shock ? 0.7 : 1)} cy={-6 + eye[1] * (shock ? 0.7 : 1)} r={shock ? 5.5 : 7.5} fill={p.iris} />
+                <circle cx={x + eye[0] * (shock ? 0.7 : 1)} cy={-6 + eye[1] * (shock ? 0.7 : 1)} r={shock ? 5.5 : 8.2} fill={p.iris} />
+                <circle cx={x + eye[0] * (shock ? 0.7 : 1)} cy={-6 + eye[1] * (shock ? 0.7 : 1)} r={4.2} fill="#0b0708" opacity={0.85} />
                 <circle cx={x + eye[0] - 2.5} cy={-9 + eye[1]} r={2.4} fill="#ffffff" opacity={0.9} />
                 {lid > 0.5 && <rect x={x - 17} y={-6 - 16 + lid * 0.1} width={34} height={16} fill={p.skin} />}
               </g>
@@ -272,7 +286,11 @@ export default function Character({
             )}
             {/* মুখ */}
             {mouthOpen > 0.08 ? (
-              <ellipse cx={0} cy={32} rx={mouthW * 0.52} ry={8 + mouthOpen * 9} fill="#3a1418" stroke={INK} strokeWidth={3} />
+              <g>
+                <ellipse cx={0} cy={32} rx={mouthW * 0.52} ry={8 + mouthOpen * 9} fill="#3a1418" stroke={INK} strokeWidth={3} />
+                <ellipse cx={0} cy={36 + mouthOpen * 5} rx={mouthW * 0.3} ry={3 + mouthOpen * 3} fill="#c2606a" opacity={0.85} />
+                <path d={`M ${-mouthW * 0.5} ${30} L ${mouthW * 0.5} ${30}`} stroke="#fbfdff" strokeWidth={3} opacity={0.55} />
+              </g>
             ) : (
               <path
                 d={happy ? "M -16 30 Q 0 46 16 30" : cry ? "M -14 34 Q 0 24 14 34" : "M -12 33 L 12 33"}
@@ -304,7 +322,7 @@ function Arm({
   return (
     <g opacity={back ? 0.92 : 1}>
       <path d={`M ${side * 54} ${shY} L ${a.ex} ${a.ey}`} stroke={INK} strokeWidth={40} strokeLinecap="round" />
-      <path d={`M ${side * 54} ${shY} L ${a.ex} ${a.ey}`} stroke={p.sleeve} strokeWidth={31} strokeLinecap="round" />
+      <path d={`M ${side * 54} ${shY} L ${a.ex} ${a.ey}`} stroke={back ? p.sleeveSh : p.sleeve} strokeWidth={31} strokeLinecap="round" />
       <path d={`M ${a.ex} ${a.ey} L ${a.hx} ${a.hy}`} stroke={INK} strokeWidth={34} strokeLinecap="round" />
       <path d={`M ${a.ex} ${a.ey} L ${a.hx} ${a.hy}`} stroke={skinOut} strokeWidth={26} strokeLinecap="round" />
       <circle cx={a.hx} cy={a.hy} r={19} fill={p.glove} stroke={INK} strokeWidth={4} />

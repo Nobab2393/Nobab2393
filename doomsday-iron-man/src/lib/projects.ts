@@ -20,7 +20,7 @@ export const ironManShots: Shot[] = [
         { k: "brokenShield", x: 430, y: 1630, s: 1.35 },
         { k: "arcReactorProp", x: 870, y: 1160, s: 1.15 },
       ],
-      cam: cam(full(1.32, 520, 1240), full(1.06, 560, 1040)),
+      cam: cam(full(1.15, 520, 1150), full(1.04, 560, 1000)),
     }],
   },
   // [00:05–00:22] THE INEVITABLE APOCALYPSE
@@ -35,7 +35,7 @@ export const ironManShots: Shot[] = [
   { t0: 38, t1: 47, panels: [{ bg: "timeline", cast: [{ id: "doom", x: 540, y: 1620, s: 1.55 }], props: [{ k: "timelineWeb", x: 540, y: 820, s: 1.6 }], cam: cam(full(1), full(1.18, 540, 900)) }] },
   { t0: 47, t1: 55, panels: [battle(cam(full(1), full(1.18, 640, 900)))] },
   // [00:55–01:14] THE TICKING CLOCK
-  { t0: 55, t1: 63, panels: [{ bg: "rip", timer: true, cast: [peterK(320, 1.6), doomAt(800, 1.75)], props: [{ k: "powerEngine", x: 800, y: 1040, s: 1.0, front: true }], cam: cam(full(1), full(1.2, 600, 950)) }] },
+  { t0: 55, t1: 63, panels: [{ bg: "rip", timer: true, cast: [peterK(320, 1.6), doomAt(800, 1.75)], props: [{ k: "powerEngine", x: 800, y: 1040, s: 0.82, front: true }], cam: cam(full(1), full(1.2, 600, 950)) }] },
   { t0: 63, t1: 74, panels: [{ bg: "rip", timer: true, cast: [peterK(360, 1.9), { id: "strange", x: 700, y: 1560, s: 1.4 }, { id: "doom", x: 920, y: 1500, s: 1.1 }], props: [{ k: "detonator", x: 250, y: 1240, s: 1.2, front: true }], cam: cam(full(1.1, 520, 1050), full(1.45, 450, 1100)) }] },
   // [01:14–01:25] THE BRUTAL DILEMMA
   {

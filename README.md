@@ -22,3 +22,20 @@
 একটাই ডোরাকাটা কলার/মাফলার, সাদা স্ক্লেরা + মোটা মণি + হাইলাইট চোখ, নিচে সাদা বোল্ড নাম
 আর ধূসর এক-লাইন ট্যাগলাইন। ল্যাটিন আর বাংলা ক্যাপশন দুটোই চলে।
 ভবিষ্যতের প্রতিটা প্রাণী/মাসকট শিট এই ভাষায় — `python3 style-reference/animal-cards/demo.py`.
+
+## ডুমসডে · EP 04 — «অন্ধকারের আয়রন ম্যান» (৯০s, 1080×1920, 60fps)
+
+[`doomsday-iron-man/iron-man-ep04.mp4`](doomsday-iron-man/iron-man-ep04.mp4) — সম্পূর্ণ ফিল্ম,
+[থাম্বনেইল](doomsday-iron-man/iron-man-ep04-thumb.png) · [অ্যাপ সোর্স](doomsday-iron-man) ·
+[ওয়ান-ক্লিক জিপ](doomsday-iron-man.zip)।
+
+Next.js-অ্যাপ (`doomsday-iron-man`) একই SVG স্টেজ ইঞ্জিন দিয়ে ছবি আঁকে — হুক ওভারলে, হলুদ-হাইলাইট
+বাংলা ক্যাপশন, ২৬s-এ মাস্ক-অফ রিভিল, টাইমলাইন-ওয়েব, স্প্লিট স্ক্রিন, শেষে রিঅ্যাক্টর জুম → সিমলেস লুপ।
+ভিডিও রেন্ডার দুই ধাপে:
+
+```bash
+cd doomsday-iron-man
+node tools/build.mjs                                     # TSX → CJS বান্ডল
+python3 tools/make_video.py --fps 60 --out build/iron-man-ep04.mp4
+python3 tools/make_audio.py                              # VO + SFX + মিউজিক মিক্স → build/iron-man-ep04-final.mp4
+```

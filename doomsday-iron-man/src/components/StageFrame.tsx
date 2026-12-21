@@ -3,6 +3,7 @@ import { clamp, lerp, smooth } from "@/lib/anim";
 import Character from "./Character";
 import { Bg, Prop } from "./Backgrounds";
 import { actorState } from "@/lib/pose";
+import { flashAt, Motes, shakeAt, SpeedLines } from "@/lib/fx";
 
 const W = 1080, H = 1920;
 
@@ -48,6 +49,9 @@ export default function StageFrame({ project, t }: { project: Project; t: number
   const si = shotIndex(project, t);
   const shot = project.shots[si];
   const line = lineAt(project, t);
+  const sk = shakeAt(t);
+  const fl = flashAt(t);
+  const speed = clamp((t - 87.9) / 1.6) * (t < 89.6 ? 1 : 0.4);
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-full w-full" preserveAspectRatio="xMidYMid slice">
@@ -71,10 +75,12 @@ export default function StageFrame({ project, t }: { project: Project; t: number
 
       <rect width={W} height={H} fill="#05060a" />
 
+      <g transform={`translate(${540 + sk.x} ${960 + sk.y}) rotate(${sk.r}) scale(1.035) translate(-540 -960)`}>
       {shot.panels.map((panel, i) => (
         <g key={i} clipPath={panel.rect ? `url(#clip${i})` : undefined}>
           <g transform={camTransform(panel, t, shot.t0, shot.t1)}>
             <Bg kind={panel.bg} t={t} />
+            <Motes t={t} />
             {(panel.props ?? []).filter((pr) => !pr.front).map((pr, j) => {
               const on = (pr.t0 === undefined || t >= pr.t0) && (pr.t1 === undefined || t <= pr.t1);
               if (!on) return null;
@@ -115,11 +121,15 @@ export default function StageFrame({ project, t }: { project: Project; t: number
           </g>
         </g>
       ))}
+      </g>
 
       {/* স্প্লিট-স্ক্রিনের মাঝের রেখা */}
       {shot.panels.length > 1 && <rect x={0} y={958} width={W} height={5} fill="#05060a" />}
 
+      {speed > 0.02 && <SpeedLines t={t} cx={850} cy={1080} amt={speed} />}
+
       <rect width={W} height={H} fill="url(#vig)" pointerEvents="none" />
+      <rect width={W} height={H} fill="#ffffff" opacity={fl} pointerEvents="none" />
       <rect x={0} y={H - 620} width={W} height={620} fill="url(#botFade)" opacity={0.55} pointerEvents="none" />
     </svg>
   );
