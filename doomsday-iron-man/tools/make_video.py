@@ -21,6 +21,37 @@ sys.path.insert(0, STUDIO)
 import bntext as B  # noqa: E402
 
 W, H = 1080, 1920
+
+# ── VO-অনুযায়ী টানা টাইমলাইন (src/lib/timeline.json)
+_TL = json.load(open(os.path.join(ROOT, "src", "lib", "timeline.json")))
+TL_TOTAL = float(_TL["total"])
+
+
+def warp(t):
+    a = _TL["anchors"]
+    if t <= a[0][0]:
+        return a[0][1]
+    for i in range(1, len(a)):
+        if t <= a[i][0]:
+            o0, n0 = a[i - 1]
+            o1, n1 = a[i]
+            k = (t - o0) / max(o1 - o0, 1e-9)
+            return n0 + (n1 - n0) * k
+    return a[-1][1]
+
+
+def unwarp(n):
+    a = _TL["anchors"]
+    if n <= a[0][1]:
+        return a[0][0]
+    for i in range(1, len(a)):
+        if n <= a[i][1]:
+            o0, n0 = a[i - 1]
+            o1, n1 = a[i]
+            k = (n - n0) / max(n1 - n0, 1e-9)
+            return o0 + (o1 - o0) * k
+    return a[-1][0]
+
 GOLD = (255, 212, 0)
 WHITE = (245, 246, 250)
 DIM = (176, 184, 198)
@@ -267,10 +298,10 @@ def countdown(t):
 # ───────── মেইন ─────────
 def main():
     fps = 60
-    dur = 90.0
+    dur = TL_TOTAL
     out = os.path.join(ROOT, "build", "iron-man-ep04.mp4")
     stills = None
-    t_from, t_to = 0.0, 90.0
+    t_from, t_to = 0.0, TL_TOTAL
     args = sys.argv[1:]
     for i, a in enumerate(args):
         if a == "--fps":
@@ -292,8 +323,9 @@ def main():
             png = subprocess.run(["node", os.path.join(HERE, "stills.cjs"), str(t)],
                                  capture_output=True, cwd=ROOT).stdout
             im = Image.open(io.BytesIO(png)).convert("RGBA")
-            im = post_fx(im, t)
-            compose(im, t)
+            tv = unwarp(t)
+            im = post_fx(im, tv)
+            compose(im, tv)
             im.convert("RGB").save(os.path.join(ROOT, "build", "stills", "s%06.2f.png" % t))
             print("still", t)
         return
@@ -322,8 +354,9 @@ def main():
         rgb = node.stdout.read(size)
         im = (Image.frombytes("RGB", (W, H), rgb) if size == W * H * 3
               else Image.frombytes("RGBA", (W, H), rgb)).convert("RGBA")
-        im = post_fx(im, t_from + i / fps)
-        compose(im, t_from + i / fps)
+        tv = unwarp(t_from + i / fps)
+        im = post_fx(im, tv)
+        compose(im, tv)
         enc.stdin.write(im.convert("RGB").tobytes())
         if i % 120 == 0:
             el = time.time() - t0

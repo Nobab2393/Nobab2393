@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 import StageFrame from "../src/components/StageFrame";
 import { ONDHOKARER_IRON_MAN } from "../src/lib/projects";
+import { DURATION as TL_DURATION } from "../src/lib/timeline";
 
 export const W = 1080, H = 1920;
 
@@ -28,4 +29,4 @@ export async function framePNG(t: number): Promise<Buffer> {
     .toBuffer();
 }
 
-export const DURATION = ONDHOKARER_IRON_MAN.duration;
+export const DURATION = TL_DURATION;

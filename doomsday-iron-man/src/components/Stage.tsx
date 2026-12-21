@@ -5,6 +5,7 @@ import type { Line, Project, Speaker } from "@/lib/anim";
 import { clamp, NAMES } from "@/lib/anim";
 import { audio } from "@/lib/audio";
 import StageFrame, { lineAt, shotIndex } from "./StageFrame";
+import { DURATION as TL_DURATION, unwarp, warp } from "@/lib/timeline";
 
 const WHO_COL: Record<string, string> = {
   peter: "#c22430", doom: "#1d7a44", strange: "#c23a5a", tony: "#f2b632", narrator: "#7fe8ff",
@@ -81,7 +82,7 @@ export default function Stage({
 
   const si = shotIndex(project, t);
   const shot = project.shots[si];
-  const line = lineAt(project, t);
+  const line = lineAt(project, unwarp(t));
 
   // ── অডিও ইভেন্ট / VO / মিউজিক
   const syncAudio = useCallback((now: number, seek = false) => {
@@ -120,7 +121,7 @@ export default function Stage({
       last.current = now;
       setT((prev) => {
         let nt = prev + dt;
-        if (nt >= project.duration) {
+        if (nt >= TL_DURATION) {
           nt = 0;
           sfxIdx.current = 0;
           lineIdx.current = -1;
@@ -135,7 +136,7 @@ export default function Stage({
     return () => {
       if (raf.current) cancelAnimationFrame(raf.current);
     };
-  }, [playing, project.duration, syncAudio]);
+  }, [playing, TL_DURATION, syncAudio]);
 
   useEffect(() => () => { audio.stopVoice(); if (raf.current) cancelAnimationFrame(raf.current); }, []);
 
@@ -144,13 +145,13 @@ export default function Stage({
     const q = new URLSearchParams(window.location.search);
     const qs = q.get("t");
     if (qs) {
-      const v = clamp(parseFloat(qs) || 0, 0, project.duration - 0.05);
+      const v = clamp(parseFloat(qs) || 0, 0, TL_DURATION - 0.05);
       setT(v);
       setStarted(true);
       lineIdx.current = -1;
       sfxIdx.current = 0;
     }
-  }, [project.duration]);
+  }, [TL_DURATION]);
 
   // কীবোর্ড
   useEffect(() => {
@@ -322,9 +323,9 @@ export default function Stage({
           <button onClick={toggleMute} title="মিউট" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 text-white/70 hover:text-white">
             {muted ? "🔇" : "🔊"}
           </button>
-          <span className="w-24 shrink-0 font-mono text-xs text-white/50">{fmt(t)} / {fmt(project.duration)}</span>
+          <span className="w-24 shrink-0 font-mono text-xs text-white/50">{fmt(t)} / {fmt(TL_DURATION)}</span>
           <input
-            type="range" min={0} max={project.duration} step={0.05} value={t}
+            type="range" min={0} max={TL_DURATION} step={0.05} value={t}
             onChange={(e) => seek(parseFloat(e.target.value))}
             className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#a1121f]"
             style={{ accentColor: "#a1121f" }}
@@ -332,7 +333,8 @@ export default function Stage({
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {chapters.map((c) => {
-            const active = t >= c.t && t < (chapters[chapters.indexOf(c) + 1]?.t ?? project.duration);
+            const ct = warp(c.t);
+            const active = t >= ct && t < (chapters[chapters.indexOf(c) + 1] ? warp(chapters[chapters.indexOf(c) + 1].t) : TL_DURATION);
             return (
               <button
                 key={c.name}

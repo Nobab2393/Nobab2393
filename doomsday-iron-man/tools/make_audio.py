@@ -12,8 +12,22 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SR = 48000
-DUR = 90.0
+_TL = json.load(open(os.path.join(ROOT, "src", "lib", "timeline.json")))
+DUR = float(_TL["total"])
 N = int(DUR * SR)
+
+
+def warp(t):
+    a = _TL["anchors"]
+    if t <= a[0][0]:
+        return a[0][1]
+    for i in range(1, len(a)):
+        if t <= a[i][0]:
+            o0, n0 = a[i - 1]
+            o1, n1 = a[i]
+            k = (t - o0) / max(o1 - o0, 1e-9)
+            return n0 + (n1 - n0) * k
+    return a[-1][1]
 
 FF = subprocess.run([sys.executable, "-c", "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"],
                     capture_output=True, text=True).stdout.strip()
@@ -251,6 +265,16 @@ def tighten(x, thr=0.015, min_gap=0.14, keep=0.06):
     return y
 
 
+def room(x):
+    """খুব হালকা রুম-আর্লি-রিফ্লেকশন — TTS-এর শুষ্কতা কাটাতে।"""
+    y = x.copy()
+    for d, g in ((0.029, 0.15), (0.047, 0.11), (0.071, 0.07), (0.109, 0.04)):
+        k = int(d * SR)
+        if k < len(x):
+            y[k:] += x[:-k] * np.float32(g)
+    return (y / np.float32(1.16)).astype(np.float32)
+
+
 def fit_vo(path, dur, pitch=1.0, max_speed=1.9):
     """VO ফাইল → dur সেকেন্ডে ফিট (atempo), pitch-shift সহ।"""
     tmp = "/tmp/vo_fit.wav"
@@ -263,7 +287,7 @@ def fit_vo(path, dur, pitch=1.0, max_speed=1.9):
     x0 = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
     x0 = tighten(x0)
     cur = len(x0) / SR
-    speed = float(np.clip(cur / max(dur, 0.3), 0.85, max_speed))
+    speed = float(np.clip(cur / max(dur, 0.3), 0.90, max_speed))
     # tightened সিগন্যালটা wav-এ লিখে atempo
     import wave as _w
     with _w.open(tmp, "wb") as w:
@@ -296,10 +320,11 @@ def main():
 
     music = np.zeros(N, np.float32)
     # mood beds
-    bounds = [(m[0], MOODS[i + 1][0] if i + 1 < len(MOODS) else DUR) for i, m in enumerate(MOODS)]
-    for (t0, t1), (_, mood) in zip(bounds, MOODS):
+    bounds = [(m[0], MOODS[i + 1][0] if i + 1 < len(MOODS) else 90.0) for i, m in enumerate(MOODS)]
+    for (t0o, t1o), (_, mood) in zip(bounds, MOODS):
         if mood == "none":
             continue
+        t0, t1 = warp(t0o), warp(t1o)
         seg = bed(mood, t1 - t0 + 1.2)
         add(music, seg, t0, 0.5)
 
@@ -310,11 +335,11 @@ def main():
             g = {"tick": 0.10, "boom": 0.8, "braam": 0.75, "siren": 0.4, "heartbeat": 0.9,
                  "glass": 0.5, "zap": 0.45, "whoosh": 0.5, "whisper": 0.5, "clank": 0.6,
                  "crunch": 0.55}.get(k, 0.5)
-            add(sfxbus, s, t0, g)
+            add(sfxbus, s, warp(t0), g)
 
     # ভ্যাকুয়াম সাইলেন্স 25.95–27.45
     gate = np.ones(N, np.float32)
-    a, b = int(25.9 * SR), int(27.5 * SR)
+    a, b = int(warp(25.9) * SR), int(warp(27.5) * SR)
     g0, g1 = int(0.05 * SR), int(0.35 * SR)
     gate[a:min(a + g0, N)] = np.linspace(1, 0.02, min(g0, N - a))
     gate[min(a + g0, N):b] = 0.02
@@ -323,19 +348,24 @@ def main():
     mix = (music * 0.55 + sfxbus * 0.85) * gate
 
     # হার্টবিট গেটের বাইরে
-    add(mix, sfx("heartbeat"), 26.45, 0.95)
-    add(mix, sfx("heartbeat"), 86.4, 0.7)
-    add(mix, sfx("whoosh"), 88.2, 0.6)
+    add(mix, sfx("heartbeat"), warp(26.45), 0.95)
+    add(mix, sfx("heartbeat"), warp(86.4), 0.7)
+    add(mix, sfx("whoosh"), warp(88.2), 0.6)
 
     # VO
     vo = np.zeros(N, np.float32)
-    pitch_map = {"narrator": 1.0, "doom": 0.62, "peter": 1.32, "strange": 1.06, "tony": 0.92}
+    pitch_map = {"narrator": 1.0, "doom": 0.82, "peter": 1.15, "strange": 1.04, "tony": 0.95}
     for i, (l, f) in enumerate(zip(LINES, files)):
-        nxt = LINES[i + 1]["t0"] if i + 1 < len(LINES) else l["t1"]
-        dur = max(l["t1"] - l["t0"], nxt - l["t0"] - 0.25) - 0.08
-        x, sp, cur = fit_vo(os.path.join(vo_dir, f), dur, pitch_map.get(l["who"], 1.0))
-        add(vo, x, l["t0"] + 0.05, 1.0)
-        print("  %-8s %.1f→%.1fs  fit ×%.2f  src %.1fs" % (l["who"], l["t0"], dur, sp, cur))
+        t0, t1 = warp(l["t0"]), warp(l["t1"])
+        dur = max(t1 - t0 - 0.14, 1.0)
+        x, sp, cur = fit_vo(os.path.join(vo_dir, f), dur, pitch_map.get(l["who"], 1.0), max_speed=1.12)
+        # প্রতি ক্লিপের লাউডনেস সমান করা (RMS) — সব লাইন সমান শোনাবে
+        r = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
+        x = x * np.float32(min(0.115 / r, 3.2))
+        x = np.tanh(x * 1.06) * np.float32(0.94)
+        x = room(x)
+        add(vo, x, t0 + 0.07, 1.0)
+        print("  %-8s %6.2f→%6.2fs  tempo ×%.2f  src %.1fs" % (l["who"], t0, dur, sp, cur))
 
     vo = lp_fast(vo, 9000)
     peak = np.abs(vo).max() + 1e-9
@@ -369,7 +399,7 @@ def main():
     vid = os.path.join(ROOT, "build", "iron-man-ep04.mp4")
     final = os.path.join(ROOT, "build", "iron-man-ep04-final.mp4")
     # ভিডিওতে ফেড-ইন/আউট বেক করা হয় — লুপের সিম seams মসৃণ করতে
-    fade = "fade=t=in:st=0:d=0.30,fade=t=out:st=89.52:d=0.48"
+    fade = "fade=t=in:st=0:d=0.30,fade=t=out:st=%.2f:d=0.48" % (DUR - 0.48)
     subprocess.run([FF, "-y", "-v", "error", "-i", vid, "-i", wav_path,
                     "-vf", fade, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",

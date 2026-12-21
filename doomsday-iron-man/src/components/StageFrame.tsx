@@ -4,6 +4,7 @@ import Character from "./Character";
 import { Bg, Prop } from "./Backgrounds";
 import { actorState } from "@/lib/pose";
 import { flashAt, hitEnergy, Motes, shakeAt, SpeedLines } from "@/lib/fx";
+import { unwarp } from "@/lib/timeline";
 
 const W = 1080, H = 1920;
 
@@ -59,7 +60,9 @@ function layerXform(panel: Panel, cam: Cam, d: number) {
   return `translate(${cx} ${cy}) scale(${s}) translate(${-tx} ${-ty})`;
 }
 
-export default function StageFrame({ project, t }: { project: Project; t: number }) {
+export default function StageFrame({ project, t: tRaw }: { project: Project; t: number }) {
+  // ভিডিও-ঘড়ি → স্ক্রিপ্ট-ঘড়ি (VO-র জন্য টানা টাইমলাইন)
+  const t = unwarp(tRaw);
   const si = shotIndex(project, t);
   const shot = project.shots[si];
   const line = lineAt(project, t);
