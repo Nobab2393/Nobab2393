@@ -356,14 +356,14 @@ def main():
 
     # VO
     vo = np.zeros(N, np.float32)
-    # কণ্ঠের চরিত্র: প্রায়-প্রাকৃতিক পিচ, আলাদা করা হয় ইকিউ + টেম্পো দিয়ে (ফরম্যান্ট বিকৃতি ছাড়া)
-    pitch_map = {"narrator": 1.0, "doom": 0.90, "peter": 1.10, "strange": 1.02, "tony": 0.97}
+    # সব কণ্ঠই স্বাভাবিক পিচে (১.০×) — চরিত্র বোঝানো হয় শুধু হালকা ইকিউ + টেম্পো দিয়ে
+    pitch_map = {"narrator": 1.0, "doom": 1.0, "peter": 1.0, "strange": 1.0, "tony": 1.0}
     eq_map = {
-        "doom": "bass=g=3.0:f=170,treble=g=-1.5:f=3200",
-        "peter": "treble=g=2.0:f=2800,bass=g=-1.0:f=150",
-        "strange": "bass=g=1.5:f=200,treble=g=1.0:f=3000",
-        "tony": "bass=g=1.0:f=180",
-        "narrator": "bass=g=0.8:f=160",
+        "doom": "bass=g=2.2:f=175,treble=g=-0.8:f=3600",
+        "peter": "treble=g=1.2:f=3000",
+        "strange": "bass=g=0.8:f=190",
+        "tony": "bass=g=0.6:f=180",
+        "narrator": "bass=g=0.4:f=160",
     }
     for i, (l, f) in enumerate(zip(LINES, files)):
         t0, t1 = warp(l["t0"]), warp(l["t1"])
