@@ -275,7 +275,7 @@ def room(x):
     return (y / np.float32(1.16)).astype(np.float32)
 
 
-def fit_vo(path, dur, pitch=1.0, max_speed=1.9):
+def fit_vo(path, dur, pitch=1.0, max_speed=1.9, eq=""):
     """VO ফাইল → dur সেকেন্ডে ফিট (atempo), pitch-shift সহ।"""
     tmp = "/tmp/vo_fit.wav"
     # ১) পিচ-শিফট (ফর্ম্যান্টসহ) → ২) নীরবতা চেপে ছোট → ৩) atempo দিয়ে উইন্ডোতে ফিট
@@ -295,6 +295,8 @@ def fit_vo(path, dur, pitch=1.0, max_speed=1.9):
         w.writeframes((np.clip(x0, -1, 1) * 32767).astype(np.int16).tobytes())
     tmp2 = "/tmp/vo_fit2.wav"
     filt = []
+    if eq:
+        filt.append(eq)
     if abs(speed - 1.0) > 0.01:
         filt += ["atempo=%.4f" % min(speed, 2.0)]
         if speed > 2.0:
@@ -354,11 +356,20 @@ def main():
 
     # VO
     vo = np.zeros(N, np.float32)
-    pitch_map = {"narrator": 1.0, "doom": 0.82, "peter": 1.15, "strange": 1.04, "tony": 0.95}
+    # কণ্ঠের চরিত্র: প্রায়-প্রাকৃতিক পিচ, আলাদা করা হয় ইকিউ + টেম্পো দিয়ে (ফরম্যান্ট বিকৃতি ছাড়া)
+    pitch_map = {"narrator": 1.0, "doom": 0.90, "peter": 1.10, "strange": 1.02, "tony": 0.97}
+    eq_map = {
+        "doom": "bass=g=3.0:f=170,treble=g=-1.5:f=3200",
+        "peter": "treble=g=2.0:f=2800,bass=g=-1.0:f=150",
+        "strange": "bass=g=1.5:f=200,treble=g=1.0:f=3000",
+        "tony": "bass=g=1.0:f=180",
+        "narrator": "bass=g=0.8:f=160",
+    }
     for i, (l, f) in enumerate(zip(LINES, files)):
         t0, t1 = warp(l["t0"]), warp(l["t1"])
         dur = max(t1 - t0 - 0.14, 1.0)
-        x, sp, cur = fit_vo(os.path.join(vo_dir, f), dur, pitch_map.get(l["who"], 1.0), max_speed=1.12)
+        x, sp, cur = fit_vo(os.path.join(vo_dir, f), dur, pitch_map.get(l["who"], 1.0),
+                            max_speed=1.12, eq=eq_map.get(l["who"], ""))
         # প্রতি ক্লিপের লাউডনেস সমান করা (RMS) — সব লাইন সমান শোনাবে
         r = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
         x = x * np.float32(min(0.115 / r, 3.2))
