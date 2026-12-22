@@ -31,11 +31,11 @@ VOICE_MAP = {
     "beat-ending-card": ["s5c.mp3"],
 }
 
-SILENCE_LEN = {"beat-reveal-silence": 2.2, "beat-ending-1": 2.8}
+SILENCE_LEN = {"beat-reveal-silence": 1.4, "beat-ending-1": 1.6}
 # লোডশেডিংয়ের পর VO শুরুর আগে সত্যিকারের অন্ধকার-নীরবতা
-EXTRA_LEAD = {"beat-open-1": 1.6}
-LEAD = 0.45
-TAIL = 0.60
+EXTRA_LEAD = {}
+LEAD = 0.28
+TAIL = 0.34
 MIN_BEAT = 1.0
 
 FF = subprocess.run(
@@ -90,7 +90,7 @@ def main():
                            "new1": round(beats_out[-1]["new1"], 3),
                            "beats": beats_out})
 
-    total = round(cursor + 1.0, 3)
+    total = round(cursor + 0.8, 3)
     tl = {"fps": FPS, "total": total, "scenes": scenes_out}
     out = os.path.join(ROOT, "src", "lib", "timeline.json")
     json.dump(tl, open(out, "w"), indent=1)

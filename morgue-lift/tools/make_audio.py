@@ -314,39 +314,73 @@ def build_vo():
 
 
 def write_env():
-    """VO-র আসল RMS এনভেলপ → 24fps jaw/viseme (ঠোঁট অডিওকে মানবে)।"""
+    """VO-র আসল এনভেলপ + স্পেকট্রাল ভিসিমে → 24fps jaw/viseme।
+
+    খোলা-বন্ধ আসে RMS থেকে; মুখের *আকৃতি* (AA/EE/OO) আসে ওই ফ্রেমের
+    স্পেকট্রাল সেন্টয়েড ও ব্যান্ড-এনার্জি থেকে — র‍্যান্ডম নয়।
+    """
     hop = SR // FPS
     nf = int(np.ceil(DUR * FPS))
     e = np.zeros(nf, np.float32)
+    feats = []
+    win = np.hanning(hop).astype(np.float32)
     for k in range(nf):
         seg = VO[k * hop:(k + 1) * hop]
-        e[k] = np.sqrt(np.mean(seg ** 2)) if len(seg) else 0.0
+        if len(seg) < hop:
+            seg = np.pad(seg, (0, hop - len(seg)))
+        e[k] = np.sqrt(np.mean(seg ** 2))
+        mag = np.abs(np.fft.rfft(seg * win))
+        fr = np.fft.rfftfreq(hop, 1 / SR)
+        lo = mag[(fr >= 150) & (fr < 700)].sum()
+        mid = mag[(fr >= 700) & (fr < 1800)].sum()
+        hi = mag[(fr >= 1800) & (fr < 4200)].sum()
+        tot = lo + mid + hi + 1e-9
+        cent = float((mag * fr).sum() / (mag.sum() + 1e-9))
+        feats.append((lo / tot, mid / tot, hi / tot, cent))
+
     raw = e / max(float(np.percentile(e, 95)), 1e-6)
     w = 9
     pad = np.pad(raw, w // 2, mode="edge")
     base = np.array([pad[i:i + w].min() for i in range(len(raw))], dtype=np.float32)
-    x = np.clip((raw - base * 1.02) / 0.48, 0, 1) ** 0.72
+    x = np.clip((raw - base * 1.02) / 0.45, 0, 1) ** 0.70
     jaw, prev = [], 0.0
     for v in x:
         cur = float(v)
-        prev = cur if cur > prev else prev * 0.60 + cur * 0.40
+        prev = cur if cur > prev else prev * 0.58 + cur * 0.42
         if prev < 0.10:
-            prev = 0.0
+            prev = 0.0                      # ঠোঁট সম্পূর্ণ বন্ধ
         jaw.append(round(min(1.0, prev), 3))
-    vis = []
-    for k, j in enumerate(jaw):
-        if j < 0.07:
-            vis.append("CLOSED")
-        elif j > 0.62:
-            vis.append("AA")
-        elif j > 0.38:
-            vis.append("OO" if (k // 3) % 2 == 0 else "EE")
+
+    # ভিসিমে: স্পেকট্রাল বৈশিষ্ট্য + ২-ফ্রেম হিস্টেরেসিস (ফ্লিকার বন্ধ)
+    vis, held, hold_n = [], "CLOSED", 0
+    for k, jv in enumerate(jaw):
+        if jv < 0.12:
+            want = "CLOSED"
         else:
-            vis.append("SMALL" if (k // 2) % 2 == 0 else "EE")
+            lo, mid, hi, cent = feats[k]
+            if lo > 0.66 and cent < 1500:
+                want = "OO"
+            elif hi > 0.52:
+                want = "EE"
+            elif jv > 0.42:
+                want = "AA"
+            else:
+                want = "SMALL"
+        if want == held:
+            hold_n = 0
+        else:
+            hold_n += 1
+            if hold_n >= 2 or want == "CLOSED" or held == "CLOSED":
+                held, hold_n = want, 0
+        vis.append(held)
+
     json.dump({"fps": FPS, "jaw": jaw, "vis": vis},
               open(os.path.join(ROOT, "src", "lib", "vo-env.json"), "w"))
-    print("vo-env %d frames @%dfps, speaking %d%%" %
-          (nf, FPS, int(100 * np.mean(np.array(jaw) > 0.07))))
+    from collections import Counter
+    c = Counter(vis)
+    print("vo-env %d frames @%dfps — open %d%%; %s" % (
+        nf, FPS, int(100 * np.mean(np.array(jaw) > 0.10)),
+        "  ".join("%s %d%%" % (k, int(100 * v / nf)) for k, v in c.most_common())))
 
 
 # ───────── main ─────────

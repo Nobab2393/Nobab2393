@@ -539,43 +539,71 @@ function drawCelHead({
     ctx.quadraticCurveTo(0, emotion === "sad" ? -2.5 : 1.5, 8, 0);
     ctx.stroke();
   } else {
-    // Speaking visemes
+    // ───────── Speaking visemes (audio-driven) ─────────
+    // j = 0 → ঠোঁট পুরো বন্ধ, j = 1 → পুরো খোলা
+    const j = Math.max(0, Math.min(1, jawDrop / 16));
     const tremble =
       mouthMode === "talk_scared_tremble" ? Math.sin(t * 28) * 1.1 : 0;
-    const shoutBoost = mouthMode === "talk_shout" ? 1.35 : 1.0;
+    const shoutBoost = mouthMode === "talk_shout" ? 1.3 : 1.0;
+    const openH = 1.8 + 9.5 * j;          // ঠোঁট খোলার উচ্চতা
+    const openW = 8.6 * (1 + 0.16 * j) * (viseme === "EE" ? 1.22 : viseme === "OO" ? 0.74 : 1);
 
-    if (viseme === "CLOSED") {
+    if (j < 0.10) {
+      // বন্ধ ঠোঁট — উপরের ও নিচের ঠোঁট মিলে যায়, ফাঁক নেই
       ctx.beginPath();
-      ctx.moveTo(-9, tremble);
-      ctx.lineTo(9, tremble);
+      ctx.moveTo(-9.6, tremble);
+      ctx.quadraticCurveTo(0, -2.4 + tremble, 9.6, tremble);
       ctx.stroke();
-    } else if (viseme === "AA") {
-      ctx.fillStyle = "#5B1218";
       ctx.beginPath();
-      ctx.ellipse(0, 1 + tremble, 9 * shoutBoost, 7 * shoutBoost, 0, 0, Math.PI * 2);
+      ctx.moveTo(-9.6, tremble);
+      ctx.quadraticCurveTo(0, 2.8 + tremble, 9.6, tremble);
+      ctx.stroke();
+      // নিচের ঠোঁটে হালকা শেড
+      ctx.fillStyle = "rgba(150, 62, 74, 0.55)";
+      ctx.beginPath();
+      ctx.moveTo(-8.4, 0.6 + tremble);
+      ctx.quadraticCurveTo(0, 3.0 + tremble, 8.4, 0.6 + tremble);
+      ctx.quadraticCurveTo(0, 1.4 + tremble, -8.4, 0.6 + tremble);
       ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(-5, -4, 10, 2.5);
-    } else if (viseme === "OO") {
-      ctx.fillStyle = "#5B1218";
-      ctx.beginPath();
-      ctx.ellipse(0, 1 + tremble, 5.2, 5.8 * shoutBoost, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (viseme === "EE") {
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.roundRect(-11, -3 + tremble, 22, 6, 3);
-      ctx.fill();
-      ctx.stroke();
     } else {
-      // SMALL
-      ctx.fillStyle = "#5B1218";
-      ctx.beginPath();
-      ctx.ellipse(0, 0.5 + tremble, 6.5, 3.5 * shoutBoost, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      const cy = 0.6 + tremble + openH * 0.16;
+      if (viseme === "EE") {
+        // চ্যাপ্টা-চওড়া, দাঁত দেখা যায়
+        ctx.fillStyle = "#3B0A0F";
+        ctx.beginPath();
+        ctx.roundRect(-openW, cy - openH * 0.30 * shoutBoost, openW * 2, openH * 0.60 * shoutBoost, openH * 0.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.roundRect(-openW * 0.80, cy - openH * 0.30 * shoutBoost + 0.8, openW * 1.60, Math.max(1.4, openH * 0.13), 1.0);
+        ctx.fill();
+      } else if (viseme === "OO") {
+        // গোল-গোল ঠোঁট
+        ctx.fillStyle = "#3B0A0F";
+        ctx.beginPath();
+        ctx.ellipse(0, cy, openW * 0.42, openH * 0.52 * shoutBoost, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // AA / SMALL — লম্বা ডিম্বাকৃতি, উপরে দাঁতের রেখা ও নিচে জিহ্বা
+        ctx.fillStyle = "#3B0A0F";
+        ctx.beginPath();
+        ctx.ellipse(0, cy, openW, openH * 0.6 * shoutBoost, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        const th = Math.max(1.5, openH * 0.16);
+        ctx.beginPath();
+        ctx.roundRect(-openW * 0.74, cy - openH * 0.56 * shoutBoost, openW * 1.48, th, 1);
+        ctx.fill();
+        if (j > 0.45) {
+          ctx.fillStyle = "#B4555F";
+          ctx.beginPath();
+          ctx.ellipse(0, cy + openH * 0.34 * shoutBoost, openW * 0.52, openH * 0.24, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
   }
   ctx.restore();
@@ -1042,6 +1070,11 @@ export function renderFullCelFrame({
       }
     : computeLipSyncState(beat, beatLocalTime, beatDur, overrideSpeaking);
   const blinking = isBlinkingAtTime(globalTime, beat.extraBlinkAt);
+  // অডিও-এনভেলপ থাকলে ঠোঁট আসল কথা বলার সাথে চলে; শুধু সত্যিকারের নীরবতায়
+  // beat-এর acting-মুখ (gasp/pressed/lip-bite) থাকবে
+  const isTalkingNow =
+    !!lipOverride && (lipOverride.jawOpen > 0.02 || lipOverride.viseme !== "CLOSED");
+  const effectiveMouthMode: MouthMode = isTalkingNow ? "talk_calm" : beat.mouthMode;
 
   ctx.save();
   ctx.translate(0, -72);
@@ -1054,7 +1087,7 @@ export function renderFullCelFrame({
     eyeline: beat.eyeline,
     browAngle: faceSpec.browAngle,
     browHeight: faceSpec.browHeight,
-    mouthMode: beat.mouthMode,
+    mouthMode: effectiveMouthMode,
     viseme: lipSync.viseme,
     jawDrop: lipSync.jawDrop,
     isBlinking: blinking,
