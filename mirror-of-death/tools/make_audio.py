@@ -245,6 +245,57 @@ def fit_vo(path, dur, max_speed=1.12):
     return decode(out), speed, cur
 
 
+def build_vo():
+    """VO ট্র্যাক + আসল ঠোঁট-এনভেলপ (প্রতি ফ্রেমে, 60fps) এক্সপোর্ট।"""
+    vo = np.zeros(N, np.float32)
+    files = sorted(f for f in os.listdir(os.path.join(ROOT, "assets", "vo")) if f.endswith(".mp3"))
+    for i, f in zip((1, 2, 3, 4), files):
+        a, b = SCENES[i]
+        dur = max(b - a - 0.16, 1.0)
+        x, sp, cur = fit_vo(os.path.join(ROOT, "assets", "vo", f), dur)
+        r = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
+        x = x * np.float32(min(0.115 / r, 3.0))
+        x = np.tanh(x * 1.05) * np.float32(0.95)
+        add(vo, x, a + 0.08, 1.0)
+        print("  scene %d  %.2f→%.2fs  tempo ×%.2f  src %.2fs" % (i, a, dur, sp, cur))
+    vo = hp(vo, 70)
+
+    fps = 60
+    hop = SR // fps
+    nf = int(np.ceil(DUR * fps))
+    env = np.zeros(nf, np.float32)
+    for k in range(nf):
+        seg = vo[k * hop:(k + 1) * hop]
+        env[k] = np.sqrt(np.mean(seg ** 2)) if len(seg) else 0.0
+    # ভিত্তি: প্রতি ~0.18s উইন্ডোর সর্বনিম্ন (সিলেবল-ফ্লোর) — এর নিচে গেলে মুখ বন্ধ
+    raw = env / max(float(np.percentile(env, 95)), 1e-6)
+    w = 11
+    pad = np.pad(raw, w // 2, mode="edge")
+    base = np.array([pad[i:i + w].min() for i in range(len(raw))], dtype=np.float32)
+    x = np.clip((raw - base * 1.02) / 0.50, 0, 1) ** 0.75
+    jaw, prev = [], 0.0
+    for v in x:
+        cur = float(v)
+        prev = cur if cur > prev else prev * 0.62 + cur * 0.38
+        if prev < 0.10:
+            prev = 0.0
+        jaw.append(round(min(1.0, prev), 3))
+    vis = []
+    for k, j in enumerate(jaw):
+        if j < 0.07:
+            vis.append("REST")
+        elif j > 0.62:
+            vis.append("AA")
+        elif j > 0.38:
+            vis.append("OO" if (k // 3) % 2 == 0 else "EE")
+        else:
+            vis.append("SMALL" if (k // 2) % 2 == 0 else "EE")
+    with open(os.path.join(ROOT, "src", "lib", "vo-env.json"), "w") as fh:
+        json.dump({"fps": fps, "jaw": jaw, "vis": vis}, fh)
+    print("vo-env %d frames, speaking %d%%" % (nf, int(100 * np.mean(np.array(jaw) > 0.07))))
+    return vo
+
+
 def main():
     music = np.zeros(N, np.float32)
     # সিন-ভিত্তিক ড্রোন
@@ -284,20 +335,7 @@ def main():
 
     mix = music * 0.5 + sfxbus * 0.9
 
-    # VO
-    vo = np.zeros(N, np.float32)
-    files = sorted(f for f in os.listdir(os.path.join(ROOT, "assets", "vo")) if f.endswith(".mp3"))
-    for i, f in zip((1, 2, 3, 4), files):
-        a, b = SCENES[i]
-        dur = max(b - a - 0.16, 1.0)
-        x, sp, cur = fit_vo(os.path.join(ROOT, "assets", "vo", f), dur)
-        r = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
-        x = x * np.float32(min(0.115 / r, 3.0))
-        x = np.tanh(x * 1.05) * np.float32(0.95)
-        add(vo, x, a + 0.08, 1.0)
-        print("  scene %d  %.2f→%.2fs  tempo ×%.2f  src %.2fs" % (i, a, dur, sp, cur))
-
-    vo = hp(vo, 70)  # ড্রোনের সাথে সংঘর্ষ কমাতে
+    vo = build_vo()  # VO + ঠোঁটের এনভেলপ
     # ডাকিং
     blk = 480
     nb = len(vo) // blk

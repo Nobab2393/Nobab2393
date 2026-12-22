@@ -2,6 +2,7 @@ import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { DEFAULT_SCENES } from "../src/lib/story-seed";
 import { renderStudioFrame } from "../src/lib/cel-renderer";
 import TL from "../src/lib/timeline.json";
+import VENV from "../src/lib/vo-env.json";
 
 export const W = 1080, H = 1920;
 export const FONT = "/home/user/Nobab2393/stickman-studio/fonts/NotoSansBengali-VF.ttf";
@@ -40,12 +41,19 @@ function ctxFor() {
   return { c, ctx };
 }
 
+export function lipAt(t: number) {
+  const j = VENV.jaw;
+  const i = Math.max(0, Math.min(j.length - 1, Math.round(t * VENV.fps)));
+  return { jawOpen: j[i] as number, viseme: (VENV.vis[i] ?? "REST") as never };
+}
+
 export function draw(t: number, opts: { subs?: boolean } = {}) {
   const { c, ctx } = ctxFor();
   renderStudioFrame(ctx, W, H, {
     currentSec: t,
     scenes: SCENES as never,
     showSubtitles: opts.subs !== false,
+    lipOverride: lipAt(t),
   });
   return { c, ctx };
 }

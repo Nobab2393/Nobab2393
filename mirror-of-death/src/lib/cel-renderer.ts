@@ -23,6 +23,8 @@ export interface SceneRenderData {
 
 export interface RenderOptions {
   currentSec: number;
+  /** আসল VO-এনভেলপ থেকে আসা ঠোঁট (থাকলে টেক্সট-টাইমিং বাদ) */
+  lipOverride?: { jawOpen: number; viseme: VisemeCode };
   scenes: SceneRenderData[];
   shayanPalette?: CharacterPalette;
   reflectionPalette?: CharacterPalette;
@@ -110,7 +112,7 @@ export function drawCharacterHead(
   ctx.scale(scale, scale);
 
   const outline = palette.outline;
-  const jawDrop = jawOpen * 9;
+  const jawDrop = jawOpen * 20;
 
   // Back hair silhouette (always behind face)
   drawCelPolygon(
@@ -402,14 +404,14 @@ export function drawCharacterHead(
     // Active phoneme visemes
     ctx.beginPath();
     if (viseme === "AA") {
-      ctx.ellipse(0, my + 4, 14, 12 + jawOpen * 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, my + 4 + jawOpen * 3, 13 + jawOpen * 3, 6 + jawOpen * 15, 0, 0, Math.PI * 2);
     } else if (viseme === "OO") {
-      ctx.ellipse(0, my + 3, 8, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, my + 3 + jawOpen * 2, 8 + jawOpen * 2, 6 + jawOpen * 10, 0, 0, Math.PI * 2);
     } else if (viseme === "EE") {
-      ctx.ellipse(0, my + 2, 16, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, my + 2 + jawOpen * 1.5, 16, 4 + jawOpen * 6, 0, 0, Math.PI * 2);
     } else {
       // SMALL
-      ctx.ellipse(0, my + 2, 10, 5.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, my + 2, 10, 3.5 + jawOpen * 5, 0, 0, Math.PI * 2);
     }
     ctx.fillStyle = "#5B1318";
     ctx.fill();
@@ -420,7 +422,7 @@ export function drawCharacterHead(
     // Tongue accent
     if (viseme === "AA" || viseme === "SMALL") {
       ctx.beginPath();
-      ctx.ellipse(0, my + 10, 7, 4, 0, 0, Math.PI);
+      ctx.ellipse(0, my + 6 + jawOpen * 9, 6.5, 3 + jawOpen * 3, 0, 0, Math.PI);
       ctx.fillStyle = "#E11D48";
       ctx.fill();
     }
@@ -1431,7 +1433,7 @@ export function renderStudioFrame(
 
   // ═══ 2. SHAYAN CHARACTER LAYER ═══
   const inAudioSilence = currentSec >= relT(0.9615) && currentSec < activeScene.endSec;
-  const lip = sampleLipSync(
+  const lipBase = sampleLipSync(
     activeBeat.spokenText,
     activeBeat.startSec,
     activeBeat.endSec,
@@ -1439,6 +1441,14 @@ export function renderStudioFrame(
     activeBeat.expression,
     inAudioSilence
   );
+  const lip = opts.lipOverride
+    ? {
+        ...lipBase,
+        viseme: opts.lipOverride.viseme,
+        jawOpen: opts.lipOverride.jawOpen,
+        isSpeaking: opts.lipOverride.jawOpen > 0.05,
+      }
+    : lipBase;
 
   const shayanScale = (width / 1080) * 1.75;
   const shayanX =
