@@ -17,15 +17,15 @@ FPS = 24
 
 # beat id -> সম্ভাব্য ভয়েস ফাইল (প্রথমটা পাওয়া গেলেই ব্যবহার)
 VOICE_MAP = {
-    "beat-hook-1": ["beats/beat-hook-1.wav", "s1.mp3"],
-    "beat-buildup-1": ["beats/beat-buildup-1.wav", "s2a.mp3"],
-    "beat-buildup-2": ["beats/beat-buildup-2.wav", "s2b.mp3"],
-    "beat-buildup-3": ["beats/beat-buildup-3.wav", "s2c.mp3"],
-    "beat-open-1": ["beats/beat-open-1.wav", "s3a.mp3"],
-    "beat-open-2": ["beats/beat-open-2.wav", "s3b.mp3"],
-    "beat-reveal-1": ["beats/beat-reveal-1.wav", "s4a.mp3"],
+    "beat-hook-1": ["s1.mp3"],
+    "beat-buildup-1": ["s2a.mp3", "beats/beat-buildup-1.wav"],
+    "beat-buildup-2": ["s2b.mp3", "beats/beat-buildup-2.wav"],
+    "beat-buildup-3": ["s2c.mp3", "beats/beat-buildup-3.wav"],
+    "beat-open-1": ["s3a.mp3", "beats/beat-open-1.wav"],
+    "beat-open-2": ["s3b.mp3", "beats/beat-open-2.wav"],
+    "beat-reveal-1": ["s4a.mp3", "beats/beat-reveal-1.wav"],
     "beat-reveal-silence": [],
-    "beat-reveal-2": ["beats/beat-reveal-2.wav", "s4b.mp3"],
+    "beat-reveal-2": ["s4b.mp3", "beats/beat-reveal-2.wav"],
     "beat-ending-1": [],
     "beat-ending-whisper": ["s5_whisper.mp3"],
     "beat-ending-card": ["s5c.mp3"],
@@ -67,8 +67,9 @@ def main():
                 vlen = dur_of(path)
                 start = cursor + LEAD + EXTRA_LEAD.get(b["id"], 0.0)
                 end = start + vlen + TAIL
+                b0 = cursor if EXTRA_LEAD.get(b["id"]) else start - LEAD
                 beats_out.append(
-                    {"id": b["id"], "new0": round(start - LEAD, 3),
+                    {"id": b["id"], "new0": round(b0, 3),
                      "new1": round(end, 3), "vo": fname,
                      "voStart": round(start, 3), "voDur": round(vlen, 3)}
                 )

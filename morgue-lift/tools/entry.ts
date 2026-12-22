@@ -70,10 +70,12 @@ export function draw(t: number, opts: { subs?: boolean } = {}) {
   const { c, ctx } = ctxFor();
   const scene =
     SCENES.find((s) => t >= s.startTime && t < s.endTime) ??
-    (t < 0 ? SCENES[0] : SCENES[SCENES.length - 1]);
+    [...SCENES].reverse().find((s) => t >= s.startTime) ??
+    SCENES[0];
   const beat =
     scene.beats.find((b) => t >= b.startTime && t < b.endTime) ??
-    scene.beats[scene.beats.length - 1];
+    [...scene.beats].reverse().find((b) => t >= b.startTime) ??
+    scene.beats[0];
 
   renderFullCelFrame({
     ctx: ctx as never,

@@ -1,6 +1,6 @@
 {
  "fps": 24,
- "total": 96.265,
+ "total": 105.18,
  "scenes": [
   {
    "i": 1,
@@ -22,120 +22,119 @@
    "i": 2,
    "code": "BUILDUP",
    "new0": 11.09,
-   "new1": 36.38,
+   "new1": 41.72,
    "beats": [
     {
      "id": "beat-buildup-1",
      "new0": 11.09,
-     "new1": 21.0,
-     "vo": "beats/beat-buildup-1.wav",
+     "new1": 22.42,
+     "vo": "s2a.mp3",
      "voStart": 11.54,
-     "voDur": 8.86
+     "voDur": 10.28
     },
     {
      "id": "beat-buildup-2",
-     "new0": 21.0,
-     "new1": 32.09,
-     "vo": "beats/beat-buildup-2.wav",
-     "voStart": 21.45,
-     "voDur": 10.04
+     "new0": 22.42,
+     "new1": 35.27,
+     "vo": "s2b.mp3",
+     "voStart": 22.87,
+     "voDur": 11.8
     },
     {
      "id": "beat-buildup-3",
-     "new0": 32.09,
-     "new1": 36.38,
-     "vo": "beats/beat-buildup-3.wav",
-     "voStart": 32.54,
-     "voDur": 3.24
+     "new0": 35.27,
+     "new1": 41.72,
+     "vo": "s2c.mp3",
+     "voStart": 35.72,
+     "voDur": 5.4
     }
    ]
   },
   {
    "i": 3,
    "code": "OPEN_LOOP",
-   "new0": 37.98,
-   "new1": 59.14,
+   "new0": 41.72,
+   "new1": 64.38,
    "beats": [
     {
      "id": "beat-open-1",
-     "new0": 37.98,
-     "new1": 50.7,
-     "vo": "beats/beat-open-1.wav",
-     "voStart": 38.43,
-     "voDur": 11.67
+     "new0": 41.72,
+     "new1": 55.57,
+     "vo": "s3a.mp3",
+     "voStart": 43.77,
+     "voDur": 11.2
     },
     {
      "id": "beat-open-2",
-     "new0": 50.7,
-     "new1": 59.14,
-     "vo": "beats/beat-open-2.wav",
-     "voStart": 51.15,
-     "voDur": 7.39
+     "new0": 55.57,
+     "new1": 64.38,
+     "vo": "s3b.mp3",
+     "voStart": 56.02,
+     "voDur": 7.76
     }
    ]
   },
   {
    "i": 4,
    "code": "REVEAL",
-   "new0": 59.14,
-   "new1": 81.36,
+   "new0": 64.38,
+   "new1": 89.52,
    "beats": [
     {
      "id": "beat-reveal-1",
-     "new0": 59.14,
-     "new1": 70.34,
-     "vo": "beats/beat-reveal-1.wav",
-     "voStart": 59.59,
-     "voDur": 10.15
+     "new0": 64.38,
+     "new1": 77.39,
+     "vo": "s4a.mp3",
+     "voStart": 64.83,
+     "voDur": 11.96
     },
     {
      "id": "beat-reveal-silence",
-     "new0": 70.34,
-     "new1": 72.54,
+     "new0": 77.39,
+     "new1": 79.59,
      "vo": null,
      "voStart": null,
      "voDur": null
     },
     {
      "id": "beat-reveal-2",
-     "new0": 72.54,
-     "new1": 81.36,
-     "vo": "beats/beat-reveal-2.wav",
-     "voStart": 72.99,
-     "voDur": 7.77
+     "new0": 79.59,
+     "new1": 89.52,
+     "vo": "s4b.mp3",
+     "voStart": 80.04,
+     "voDur": 8.88
     }
    ]
   },
   {
    "i": 5,
    "code": "VOICE_ENDING",
-   "new0": 81.36,
-   "new1": 95.265,
+   "new0": 89.52,
+   "new1": 104.18,
    "beats": [
     {
      "id": "beat-ending-1",
-     "new0": 81.36,
-     "new1": 84.16,
+     "new0": 89.52,
+     "new1": 92.32,
      "vo": null,
      "voStart": null,
      "voDur": null
     },
     {
      "id": "beat-ending-whisper",
-     "new0": 84.16,
-     "new1": 88.45,
+     "new0": 92.32,
+     "new1": 96.61,
      "vo": "s5_whisper.mp3",
-     "voStart": 84.61,
+     "voStart": 92.77,
      "voDur": 3.24
     },
     {
      "id": "beat-ending-card",
-     "new0": 88.45,
-     "new1": 95.265,
-     "vo": null,
-     "voStart": null,
-     "voDur": null,
-     "estimated": true
+     "new0": 96.61,
+     "new1": 104.18,
+     "vo": "s5c.mp3",
+     "voStart": 97.06,
+     "voDur": 6.52
     }
    ]
   }

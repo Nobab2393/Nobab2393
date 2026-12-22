@@ -437,11 +437,22 @@ def main():
     add_st(sfx_sting(), card["new0"] + 0.06, 0.5, 0.0)
     add_st(sfx_knock(), en["new1"] - 1.2, 0.7, 0.0)
 
-    # ── সাইলেন্স-বিট: বেড চেপে ফাঁকা করা (লোডশেডিং ও পিনপতন) ──
-    for a, b in ((cut, cut + 1.0), (rs["new0"] + 0.05, rs["new1"] - 0.25)):
+    # ── সাইলেন্স-বিট: ঝট করে কাট, তারপর প্রায় শূন্য রুম-টোন ──
+    def dip(a, b, floor=0.02, drop=0.05):
         i, j = int(a * SR), int(b * SR)
-        L[i:j] *= np.linspace(1, 0.04, j - i)
-        R[i:j] *= np.linspace(1, 0.04, j - i)
+        n = j - i
+        if n <= 0:
+            return
+        t = np.arange(n) / SR
+        g = floor + (1 - floor) * np.exp(-t / drop)
+        ramp = int(0.10 * SR)
+        if n > ramp:
+            g[-ramp:] = np.linspace(g[-ramp - 1], 1.0, ramp)
+        L[i:j] *= g.astype(np.float32)
+        R[i:j] *= g.astype(np.float32)
+
+    dip(cut, cut + 1.86, floor=0.015)                  # লোডশেডিং
+    dip(rs["new0"] + 0.04, rs["new1"] - 0.30, floor=0.012)  # পিনপতন
 
     # ── ডাকিং (VO চলাকালে বেড নিচে) ──
     blk = 480
