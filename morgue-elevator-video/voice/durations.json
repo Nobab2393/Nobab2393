@@ -1,0 +1,52 @@
+[
+  {
+    "id": "hook",
+    "file": "work/audio/voice/hook.wav",
+    "duration": 10.96
+  },
+  {
+    "id": "buildup-1",
+    "file": "work/audio/voice/buildup-1.wav",
+    "duration": 10.01
+  },
+  {
+    "id": "buildup-2",
+    "file": "work/audio/voice/buildup-2.wav",
+    "duration": 13
+  },
+  {
+    "id": "sayan-door",
+    "file": "work/audio/voice/sayan-door.wav",
+    "duration": 4.22
+  },
+  {
+    "id": "open-1",
+    "file": "work/audio/voice/open-1.wav",
+    "duration": 11.9
+  },
+  {
+    "id": "open-2",
+    "file": "work/audio/voice/open-2.wav",
+    "duration": 8.44
+  },
+  {
+    "id": "reveal-1",
+    "file": "work/audio/voice/reveal-1.wav",
+    "duration": 9.94
+  },
+  {
+    "id": "reveal-2",
+    "file": "work/audio/voice/reveal-2.wav",
+    "duration": 11.17
+  },
+  {
+    "id": "whisper",
+    "file": "work/audio/voice/whisper.wav",
+    "duration": 2.53
+  },
+  {
+    "id": "ending",
+    "file": "work/audio/voice/ending.wav",
+    "duration": 6.38
+  }
+]
