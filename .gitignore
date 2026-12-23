@@ -24,3 +24,7 @@ morgue-lift/tools/_bundle.cjs
 morgue-lift/node_modules/
 dora-ben/build/
 dora-ben/node_modules/
+
+lohar-collar/build/
+lohar-collar/node_modules/
+lohar-collar/src/frame.bundle.mjs

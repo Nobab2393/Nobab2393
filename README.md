@@ -53,6 +53,17 @@ python3 tools/make_audio.py                              # VO + SFX + মিউ�
 pitch হালকা (ডুম ০.৮২ / পিটার ১.১৫), প্রতি লাইন RMS-নরমালাইজড + হালকা রুম-রিফ্লেকশন।
 বদলাতে হলে: `python3 tools/make_timeline.py && node tools/build.mjs` → রি-রেন্ডার।
 
+## লোহার কলার — ৪৫ সেকেন্ডের অ্যানিমে থ্রিলার (পার্ট ১, 1080×1920, 24fps)
+
+[`lohar-collar/lohar-collar.mp4`](lohar-collar/lohar-collar.mp4) · [থাম্বনেইল](lohar-collar/lohar-collar-thumb.png) ·
+[কোড + README](lohar-collar).
+
+ব্যবহারকারীর দেওয়া React/SVG অ্যাপ (Stage/World/Character/Overlay/timeline/audio) **হুবহু চালিয়ে**
+ভিডিও বের করা — ব্রাউজার ছাড়া: `react-dom/server` SSR → `sharp` (librsvg) রাস্টার →
+`index.css`-এর grain/scan/vignette/CSS-filter numpy-পোর্ট → x264. অডিও = `audio.ts`-এর
+৭টা লেয়ার + ২৫টা কিউ + হার্টবিট + ফরম্যান্ট বাবল-এর numpy পোর্ট।
+৪৫.০ s, ৩৪ MB, শূন্য-নীরবতা ৩৬–৩৭ s (peak 0.0), লুপ-ফাঁদ `RESET 42.6`.
+
 ## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
 
 [`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·
