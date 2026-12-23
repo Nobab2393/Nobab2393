@@ -22,3 +22,5 @@ doomsday-iron-man/tools/_bundle.cjs
 morgue-lift/build/
 morgue-lift/tools/_bundle.cjs
 morgue-lift/node_modules/
+dora-ben/build/
+dora-ben/node_modules/

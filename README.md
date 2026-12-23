@@ -52,3 +52,20 @@ python3 tools/make_audio.py                              # VO + SFX + মিউ�
 ফিল্ম ৯০ s → **১০৬.০৪ s** (৬৩৬৩ ফ্রেম)। VO এখন **০.৯০–১.১১×** টেম্পোতে (আগে ২.২× পর্যন্ত),
 pitch হালকা (ডুম ০.৮২ / পিটার ১.১৫), প্রতি লাইন RMS-নরমালাইজড + হালকা রুম-রিফ্লেকশন।
 বদলাতে হলে: `python3 tools/make_timeline.py && node tools/build.mjs` → রি-রেন্ডার।
+
+## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
+
+[`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·
+[কোড + README](dora-ben).
+
+কোডের `buildDoraBen()` (১১ লাইন, beat anchor, ১৪ ক্যাম-কি, ৫ শেক, ১২ prop, ৯ নতুন SFX,
+১s dead-silence) হুবহু পোর্ট করে নিজের cel-shaded রেন্ডারারে বানানো: সানসেট ছাদ, ডোরেমন,
+বেন → ক্রিস্টামস্টোন, গোলাপি beam, Anywhere Door, ছোট্ট সবুজ ঘড়ি twist, loop card।
+VO ১× (voice-90), লিপসিঙ্ক অডিও-এনভেলপ + স্পেকট্রাল ভিসিমে। ⚠️ fan-made (IP ঝুঁকি কোড-নোটেই)।
+
+## মর্গের লিফটে ৩ নম্বর যাত্রী — পার্ট ১/৩ (১:৩৭, 1080×1920, 24fps)
+
+[`morgue-lift/morgue-lift.mp4`](morgue-lift/morgue-lift.mp4) ·
+[থাম্বনেইল](morgue-lift/morgue-lift-thumb.png) · [README](morgue-lift/README.md)।
+`seedData` + `celRenderer` হেডলেস রেন্ডার, VO-টাইমড টাইমলাইন, ফুল সাউন্ড ডিজাইন,
+ঠোঁট সম্পূর্ণ বন্ধ হয় এমন লিপসিঙ্ক (spectral viseme)।
