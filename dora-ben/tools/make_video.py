@@ -51,7 +51,7 @@ def main():
     print("frames", n, "fps", fps, "%.2fs" % (t_to - t_from), flush=True)
     enc = subprocess.Popen([ff, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", "%dx%d" % (W, H), "-r", str(fps), "-i", "-",
-                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", os.environ.get("CRF", "23"),
                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", out],
                            stdin=subprocess.PIPE)
     t0 = time.time()
