@@ -1,1 +1,85 @@
 # Nobab2393
+
+## স্টাইল (ডিফল্ট)
+
+নতুন সব প্রজেক্টের চরিত্র **2D cel-shaded** লুকে — [`style-reference/STYLE.md`](style-reference/STYLE.md),
+রেফারেন্স প্লেট [`style-reference/cel-shaded/reference.png`](style-reference/cel-shaded/reference.png)।
+**চরিত্রের অ্যাঙ্কর শিট** (২০২৬-১১-২৩ থেকে নতুন মানদণ্ড) —
+[`style-reference/cel-shaded/anika-anchor.png`](style-reference/cel-shaded/anika-anchor.png): ফুল-বডি, ক্রিম প্লেট,
+দুই টোন, সমান ওজনের কালো কনট্যুর — সামনের সব নতুন চরিত্র এই ভাষায়।
+ফ্ল্যাট বেস + একটাই শ্যাডো টোন + কালো কনট্যুর, উষ্ণ ক্রিম ব্যাকগ্রাউন্ড, ফুল-বডি।
+
+আগের প্যাস্টেল কার্ড-লুক (`style-reference/pastel-cast.md`) শুধু «মরে বাঁচা» / «যমের অফিস»-এর
+ধারাবাহিকতার জন্য; নয়ার সিরিজ আর POV ফিল্ম আগের মতোই আছে।
+
+## প্রাণী / মাসকট কাস্ট কার্ড
+
+**প্রাণী-কাস্ট, মাসকট আর ক্যারেক্টার-কার্ড শিটের স্টাইল** (২০২৬-১১-২৩, ব্যবহারকারীর রেফারেন্স) —
+[`style-reference/animal-cards/STYLE.md`](style-reference/animal-cards/STYLE.md),
+রেফারেন্স [`ref-animal-cards.png`](style-reference/animal-cards/ref-animal-cards.png),
+কোড [`kit.py`](style-reference/animal-cards/kit.py)।
+চারকোল পেজে পাঁচটা প্যাস্টেল কার্ড (২৪৮×৪৯৬, ব্যাসার্ধ ১৮), ফ্ল্যাট বডি + ক্রিম পেট,
+একটাই ডোরাকাটা কলার/মাফলার, সাদা স্ক্লেরা + মোটা মণি + হাইলাইট চোখ, নিচে সাদা বোল্ড নাম
+আর ধূসর এক-লাইন ট্যাগলাইন। ল্যাটিন আর বাংলা ক্যাপশন দুটোই চলে।
+ভবিষ্যতের প্রতিটা প্রাণী/মাসকট শিট এই ভাষায় — `python3 style-reference/animal-cards/demo.py`.
+
+## ডুমসডে · EP 04 — «অন্ধকারের আয়রন ম্যান» (১:৪৬, 1080×1920, 60fps)
+
+[`doomsday-iron-man/iron-man-ep04.mp4`](doomsday-iron-man/iron-man-ep04.mp4) — সম্পূর্ণ ফিল্ম,
+[থাম্বনেইল](doomsday-iron-man/iron-man-ep04-thumb.png) · [অ্যাপ সোর্স](doomsday-iron-man) ·
+[ওয়ান-ক্লিক জিপ](doomsday-iron-man.zip)।
+
+Next.js-অ্যাপ (`doomsday-iron-man`) একই SVG স্টেজ ইঞ্জিন দিয়ে ছবি আঁকে — হুক ওভারলে, হলুদ-হাইলাইট
+বাংলা ক্যাপশন, ২৬s-এ মাস্ক-অফ রিভিল, টাইমলাইন-ওয়েব, স্প্লিট স্ক্রিন, শেষে রিঅ্যাক্টর জুম → সিমলেস লুপ।
+ভিডিও রেন্ডার দুই ধাপে:
+
+```bash
+cd doomsday-iron-man
+node tools/build.mjs                                     # TSX → CJS বান্ডল
+python3 tools/make_video.py --fps 60 --out build/iron-man-ep04.mp4
+python3 tools/make_audio.py                              # VO + SFX + মিউজিক মিক্স → build/iron-man-ep04-final.mp4
+```
+
+**সিনেমাটিক পাস (v2):** ক্যামেরার গভীরে প্যারালাক্স (ব্যাকগ্রাউন্ড d=0.34 / কণা 0.55 / প্রপ 0.78 / ক্যারেক্টার 1.0 / সামনের প্রপ 1.13),
+হাতে-ধরা ক্যামেরার ড্রিফট, হিটে স্কোয়াশ + ক্রোম্যাটিক স্প্লিট, গেস্চারের easeOutBack snap, মাথার ৯০ms ফলো-থ্রু,
+পোস্ট-এফএক্সে ব্লুম + ফিল্ম গ্রেইন, ক্যাপশনের স্লাইড-ইন, VO-তে মিউজিকের সাইডচেইন ডাকিং আর লুপের দুই মাথায় ফেড।
+
+**কণ্ঠ (v4):** সব চরিত্র **১.০× পিচে** (কোনো ফরম্যান্ট শিফট নেই) — চরিত্র আলাদা বোঝানো হয় শুধু হালকা ইকিউ
+(ডুম সামান্য বেস-হেভি, পিটার উজ্জ্বল) আর টেম্পো দিয়ে; লাইনগুলো ০.৯০–১.১১×, ধীর লাইন শুধু ধীর।
+
+**ভয়েসওভার-টাইমড টাইমলাইন (v3):** VO-র স্বাভাবিক দৈর্ঘ্য (মোট ১০৩.৫ s কথ্য) ধরে
+`tools/make_timeline.py` টাইমলাইন টেনে দেয় — `src/lib/timeline.json`-এ পিসওয়াইজ-লিনিয়ার anchor,
+ফিল্ম ৯০ s → **১০৬.০৪ s** (৬৩৬৩ ফ্রেম)। VO এখন **০.৯০–১.১১×** টেম্পোতে (আগে ২.২× পর্যন্ত),
+pitch হালকা (ডুম ০.৮২ / পিটার ১.১৫), প্রতি লাইন RMS-নরমালাইজড + হালকা রুম-রিফ্লেকশন।
+বদলাতে হলে: `python3 tools/make_timeline.py && node tools/build.mjs` → রি-রেন্ডার।
+
+## লোহার কলার — ৪৫ সেকেন্ডের অ্যানিমে থ্রিলার (পার্ট ১, 1080×1920, 24fps)
+
+[`lohar-collar/lohar-collar.mp4`](lohar-collar/lohar-collar.mp4) · [থাম্বনেইল](lohar-collar/lohar-collar-thumb.png) ·
+[কোড + README](lohar-collar).
+
+ব্যবহারকারীর দেওয়া React/SVG অ্যাপ (Stage/World/Character/Overlay/timeline/audio) **হুবহু চালিয়ে**
+ভিডিও বের করা — ব্রাউজার ছাড়া: `react-dom/server` SSR → `sharp` (librsvg) রাস্টার →
+`index.css`-এর grain/scan/vignette/CSS-filter numpy-পোর্ট → x264. অডিও = `audio.ts`-এর
+৭টা লেয়ার + ২৫টা কিউ + হার্টবিট + ফরম্যান্ট বাবল-এর numpy পোর্ট।
+৪৫.০ s, ৩৪ MB, শূন্য-নীরবতা ৩৬–৩৭ s (peak 0.0), লুপ-ফাঁদ `RESET 42.6`.
+
+## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
+
+[`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·
+[কোড + README](dora-ben).
+
+কোডের `buildDoraBen()` (১১ লাইন, beat anchor, ক্যাম-কি, ৫ শেক, ১২ prop, ৯ নতুন SFX,
+১s dead-silence) হুবহু পোর্ট করে নিজের cel-shaded রেন্ডারারে বানানো: সানসেট ছাদ, ডোরেমন,
+বেন → ক্রিস্টামস্টোন, গোলাপি beam, Anywhere Door, ছোট্ট সবুজ ঘড়ি twist, loop card।
+VO ১× (voice-90), লিপসিঙ্ক অডিও-এনভেলপ + স্পেকট্রাল ভিসিমে।
+**v2** (১১ MB, ৪৮.০ s): ১৬ ক্যাম-কি রি-ফ্রেম, ডোরেমন/বেন/ক্রিস্টামস্টোন রিড্র, জ্বলন্ত গোলাপি
+পোর্টাল, reveal-এর পর বেন আবার মানুষ (বন্ধুত্বের শেষ), dead-silence −৯১ dB, পিক −১.১ dB।
+⚠️ fan-made (IP ঝুঁকি কোড-নোটেই)।
+
+## মর্গের লিফটে ৩ নম্বর যাত্রী — পার্ট ১/৩ (১:৩৭, 1080×1920, 24fps)
+
+[`morgue-lift/morgue-lift.mp4`](morgue-lift/morgue-lift.mp4) ·
+[থাম্বনেইল](morgue-lift/morgue-lift-thumb.png) · [README](morgue-lift/README.md)।
+`seedData` + `celRenderer` হেডলেস রেন্ডার, VO-টাইমড টাইমলাইন, ফুল সাউন্ড ডিজাইন,
+ঠোঁট সম্পূর্ণ বন্ধ হয় এমন লিপসিঙ্ক (spectral viseme)।

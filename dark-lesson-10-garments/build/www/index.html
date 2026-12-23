@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="bn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>রূপমহল · ডাউনলোড</title>
+<style>
+  :root { --paper:#ece4d2; --ink:#1a1714; --ink-s:#685f56; --brick:#963e2c; --indigo:#2b305e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 22px 64px; background: var(--paper); color: var(--ink);
+    font-family: "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  h1 { font-size: 32px; margin: 0 0 6px; letter-spacing: .5px; text-align: center; }
+  .sub { color: var(--ink-s); font-size: 15px; margin: 0 0 12px; text-align: center; }
+  .rule { width: 84px; height: 3px; background: var(--brick); margin: 0 0 30px; }
+  .card {
+    width: 100%; max-width: 470px; background: #f4ecdb; border: 2px solid var(--ink);
+    padding: 22px 24px 24px; margin: 0 0 18px; box-shadow: 6px 6px 0 rgba(26,23,20,.12);
+  }
+  .card h2 { font-size: 19px; margin: 0 0 2px; }
+  .card .meta { color: var(--ink-s); font-size: 13px; margin: 0 0 16px; }
+  .card p { margin: 0 0 14px; color: var(--ink-s); font-size: 14px; line-height: 1.55; }
+  a.dl {
+    display: block; text-align: center; padding: 15px 10px; border: 2px solid var(--ink);
+    background: var(--ink); color: var(--paper); text-decoration: none; font-size: 17px;
+    font-weight: 600; letter-spacing: .3px; margin-bottom: 10px;
+  }
+  a.dl.alt { background: transparent; color: var(--ink); }
+  a.dl:active { transform: translate(1px,1px); }
+  .note { max-width: 470px; color: var(--ink-s); font-size: 13px; line-height: 1.6; text-align: center; margin-top: 10px; }
+  a.gh { display:block; text-align:center; font-size:13px; color:var(--ink-s); margin:8px 0 0; }
+  a.gh:hover { color:var(--brick); }
+  img.sheet { width: 100%; border: 2px solid var(--ink); margin-top: 12px; }
+</style>
+
+<h1>রূপমহল · পর্ব ১ — «হারানো দ্বীপ»</h1>
+<p class="sub">কার্টুন ডিটেকটিভ · পুরান ঢাকার এক হল · চার ভুয়া পেশা · ভাসমান মঞ্চ · ৩ কণ্ঠ · ১:৪৯ · ৯:১৬</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>পুতুল কাস্ট — জয়েন্টসহ রিগ <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 720×1280 · 30 fps · ০:০৭ · ১৪ জয়েন্ট · ৪ চরিত্র · একই রিগ</p>
+  <p>আলাদা আলাদা কাটা অঙ্গ — মাথা, গলা, torso, উরু, নলা, হাতা, হাত — কিন্তু প্রতিটা হাত-পা
+  আঁকা হয় <b>একটানা নলে</b>, জয়েন্টে নরম ভাঁজ। পোজ দিই শুধু কোণ দিয়ে; হাড়ের দৈর্ঘ্য বদলায় না, তাই কোন পোজেই
+  জয়েন্ট ফাঁক হয় না। ডেমোয় পুতুল নিজে হাঁটে, হাত নাড়ে, মাথা কাত করে — কোনো সুতো নেই।
+  আরিফ, সিকদার, বাবা, কিশোর চারজনই এক রিগে, একই ক্রিম-রঙা লুকে — কোনো সুতো নেই, নিজে দাঁড়ায়; চোখে সাদা তারা আর হাইলাইট।</p>
+  <a class="dl" href="pp-joints-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (0.9 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/puppet/demo.py">GitHub · puppet/demo.py</a>
+  <a class="dl alt" href="pp-joints-sheet.png?dl=1" download>কাস্ট শিট · ৪×৩ পোজ (PNG)</a>
+  <a class="dl alt" href="pp-ref-1.png?dl=1" download>রেফারেন্স ১ · সামনে/৩-৪/পেছনে + কাটা অংশ (PNG)</a>
+  <a class="dl alt" href="pp-ref-2.png?dl=1" download>রেফারেন্স ২ · মাথার ভাব/উচ্চতা/রঙ (PNG)</a>
+  <img class="sheet" src="pp-ref-1.png" alt="2d cutout puppet character reference sheet">
+  <img class="sheet" src="pp-joints-sheet.png" alt="puppet cast with joints sheet">
+</div>
+
+<div class="card">
+  <h2>সালাম, স্যার · পার্ট ১ — পুরো ফিল্ম <span style="color:var(--brick)">· নতুন রঙ</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · 30 fps · ২:০০ · ৩৬০০ ফ্রেম · voice-45 · বাংলা সাবটাইটেল · ক্রিম-সাদা রঙ</p>
+  <p>চব্বিশটি দৃশ্য, একটানা ভেক্টর ক্যামেরা। আরিফ, সিকদার, বাবা আর কিশোর আরিফ — চারজনই
+  <b>পুরো শরীর</b>। ঠোঁট ভয়েসের নিঃশ্বাস-ধরনের সঙ্গে মেলে (RMS এনভেলোপ), পলক আর চোখের
+  নড়াচড়া এগিয়ে চলে, কাঁধে হাত, ক্ষুর, ড্যাশবোর্ডের লাল আলো — সব কোডে আঁকা।
+  সাদা পোশাক, কাঁধে আড়াআড়ি রঙিন sash, পাতলা বাদামি রেখা — নতুন ক্রিম-রঙের ফ্ল্যাট লুক,
+  চোখে সাদা তারা আর ছোট হাইলাইট (নতুন করে রেন্ডার করা)।
+  নিচে ড্রোন আর হৃদস্পন্দনের স্তর, ভয়েস এলেই নিজে থেকে নেমে যায়; শেষ লাইনের আগে রাইজার,
+  কালোতে কাটে বুম।</p>
+  <p class="note">গল্প: আয়না → বাবার গ্রেপ্তার → আট বছর → কবির হোসেন → নকল সই → “মামা।”</p>
+  <a class="dl" href="sf1-full-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (8.0 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/flat/salam-sir-flat-part1-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/flat/salam-sir-flat-part1-1080x1920.mp4">১০৮০p · ১৪.৭ MB (GitHub)</a>
+  <a class="dl alt" href="sf1-teaser-720.mp4?dl=1" download>টিজার · ০:২২ (1.5 MB)</a>
+  <a class="dl alt" href="sf1-contact.png?dl=1" download>কনট্যাক্ট শিট · ১২ ফ্রেম (PNG)</a>
+  <img class="sheet" src="sf1-contact.png" alt="salam sir flat part 1 contact sheet">
+</div>
+
+<div class="card">
+  <h2>সালাম, স্যার · পার্ট ১ — সিনেম্যাটিক কাট <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · ২৪ fps · ১:৫৫ · ২০ শট · দুই কণ্ঠ · বাংলা টাইপোগ্রাফি</p>
+  <p>পুরো ফিল্ম নতুন করে — <b>পেইন্ট করা প্লেট</b>, প্রতিটা শটে আলোর উৎস মোটিভেটেড।
+  ভেজা রাস্তায় অ্যাম্বাসেডর, আয়নায় সিকদারের চোখ, থানার বৃষ্টি, জেলের খাঁচার বাল্ব,
+  ভাঙা আয়নায় ক্ষুর, লেমিনেটেড আইডি, ড্যাশবোর্ডের রেকর্ডার, নকল সই, চিরকুট আর
+  পেছনের সিটে “কবির না… আরিফ?”। প্রতি ফ্রেমে (২৪/সে) গভীরতা-প্যারালাক্স, ধোঁয়া, আলোর সুইপ, বৃষ্টি, টিল-অরেঞ্জ গ্রেড, গ্রেইন,
+  নিচে সাবটাইটেল।</p>
+  <p class="note">শিকদারের সংলাপে ঠোঁট কণ্ঠের তালে নড়ে (দুই প্লেট + অডিও এনভেলোপ);
+  বর্ণনার লাইনে মুখ স্থির — কাটে কাটে এগোয়।</p>
+  <a class="dl" href="sp-cine-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (13.3 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-puppet/salam-sir-p2-cine-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-puppet/salam-sir-p2-cine-1080x1920.mp4">১০৮০p · ৫৮ MB (GitHub)</a>
+  <a class="dl alt" href="sp-cine-contact.png?dl=1" download>কনট্যাক্ট শিট · ২০ ফ্রেম (PNG)</a>
+  <img class="sheet" src="sp-cine-contact.png" alt="salam sir cinematic cut contact sheet">
+</div>
+
+<div class="card">
+  <h2>সালাম, স্যার · পার্ট ১ — পুতুল সংস্করণ · পুরনো <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · ২৪ fps · ১:৫৮ · ১৯ শট · দুই কণ্ঠ · বাংলা সাবটাইটেল</p>
+  <p>একই গল্প, এবার <b>কাটআউট পুতুলে</b> — ম্যারিওনেট রিগের নরম জয়েন্ট, একটানা হাত-পা।
+  রাতের প্যালেট, আয়নার ভেতর আরিফ, বাবার জেল, আইডি কার্ড “কবির হোসেন”, ড্যাশবোর্ডের লাল
+  রেকর্ডার, চিরকুট, আর পেছনের সিটে সিকদার। কথার সঙ্গে ঠোঁট মেলে VO-র RMS এনভেলোপে,
+  সাবটাইটেল লাইন ধরে বদলায়, ক্যামেরা ease-করা জুম/প্যানে চলে।</p>
+  <p class="note">সিকদারের কণ্ঠ আলাদা; ন্যারেশন আগের ভয়েস-৪৫ সেটে। শেষে “পার্ট ২ · মামা কেন?”</p>
+  <a class="dl" href="sp-p1-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (6.9 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-puppet/salam-sir-puppet-p1-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-puppet/salam-sir-puppet-p1-1080x1920.mp4">১০৮০p · 25.6 MB (GitHub)</a>
+  <a class="dl alt" href="sp-cast.png?dl=1" download>চরিত্র রেফারেন্স শিট (PNG)</a>
+  <a class="dl alt" href="sp-p1-contact.png?dl=1" download>কনট্যাক্ট শিট · ১৬ ফ্রেম (PNG)</a>
+  <img class="sheet" src="sp-cast.png" alt="salam sir puppet cast reference sheet">
+  <img class="sheet" src="sp-p1-contact.png" alt="salam sir puppet part 1 contact sheet">
+</div>
+
+<div class="card">
+  <h2>ফ্ল্যাট ভেক্টর — নতুন স্টাইল (লক করা) <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · 30 fps · ০:১০ · পাঁচ চরিত্র · কোড থেকে আঁকা</p>
+  <p>আপনার দেওয়া বোর্ডটাই এখন কোড — <code>flat/style.py</code>। পাঁচটি চরিত্র (দাদু, রহিম,
+  মীনা, তুহিন, মিঠু) কয়েকটি প্যারামিটার দিয়ে আঁকা হয়েছে: চুল, চশমা, দাড়ি, টিকা, কানের দুল,
+  শাড়ি/কুর্তা/টাই/স্ট্র্যাপ, গ্রিড ও ডট প্যাটার্ন। কার্ডের নিচে ফ্ল্যাট অফসেট-ছায়া,
+  কোনো ব্লার নেই। উপরে প্রতিটি চরিত্র একটি করে আসে, একবার পলক পড়ে, তারপর সরে যায়।
+  নিয়ম, প্যালেট ও মাপ লেখা আছে <code>flat/STYLE.md</code>-এ।</p>
+  <a class="dl" href="fl-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (0.5 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/flat/flat-style-intro-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="fl-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (1.0 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/flat/flat-style-intro-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="fl-contact.png?dl=1" download>কনট্যাক্ট শিট · ৬ ফ্রেম (PNG)</a>
+  <img class="sheet" src="fl-contact.png" alt="flat vector style test contact sheet">
+</div>
+
+<div class="card">
+  <h2>সালাম, স্যার · ২ডি কাগজের পুতুল — পাপেট নমুনা <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · 30 fps · ০:১২ · ১০ টুকরো · শান্ত স্টুডিও</p>
+  <p>মুখের নমুনার জোড়া — এবার ক্যামেরা সরে গিয়ে পুরো পুতুল। হাত তোলা, দুই হাত, কোমর-হাঁটুর
+  ওজন বদল, আর মাঝখানে পুতুলটা টুকরোয় ভেঙে ভেসে ওঠে — প্রতিটির নিচে আলাদা ছায়া, তারপর আবার
+  জোড়া। শেষে কাগজটা শূন্যে ঘুরিয়ে পাল্টা দিক — কার্ড উল্টানোর মতো। সবই <b>on twos</b>।</p>
+  <a class="dl" href="spp-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (1.0 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/paper/salam-sir-01-paper-puppet-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="spp-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (3.9 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/paper/salam-sir-01-paper-puppet-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="spp-contact.png?dl=1" download>কনট্যাক্ট শিট · ১৫ ফ্রেম (PNG)</a>
+  <img class="sheet" src="spp-contact.png" alt="salam sir 2d paper puppet contact sheet">
+</div>
+
+<div class="card">
+  <h2>সালাম, স্যার · কাগজের পুতুল — অ্যানিমেশন নমুনা <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · 30 fps · ০:০৭ · স্টপ-মোশন (on twos)</p>
+  <p>সাত সেকেন্ডের পরীক্ষা: মুখটি সত্যিই নড়ে কি না। পলক পড়ে, চোখ এক জায়গা থেকে আরেক জায়গায়
+  ঝাঁপ দেয়, আর ঠোঁট আসল কথার সাথে মেলে — <b>rupmohel-01/visemes.py</b>-এর ভিসিম (আ / ই / ও /
+  চাপা / বন্ধ) ধরে, শুধু আওয়াজের মাপ নয়। শব্দটা ফিল্মের K1 ব্লকেরই (<code>voice-63</code>),
+  তাই ঠোঁট আর কথা একই টেপ। শরীর দুটি ফ্রেমে একটি পোজে বদলায় — কাগজের পুতুল যেমন হয়।</p>
+  <a class="dl" href="shs-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (0.8 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/paper/salam-sir-01-paper-sample-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="shs-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (3.0 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/paper/salam-sir-01-paper-sample-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="shs-contact.png?dl=1" download>কনট্যাক্ট শিট · ১২ ফ্রেম (PNG)</a>
+  <img class="sheet" src="shs-contact.png" alt="salam sir paper sample contact sheet">
+</div>
+
+<div class="card">
+  <h2>সালাম, স্যার · পেপার-কাট পাপেট <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · 30 fps · 2:00 · কাগজের ১০ টুকরো · ছায়া-স্তর</p>
+  <p>একই গল্প, একই কণ্ঠ — এবার সবকিছু কাগজ। শরীরের প্রতিটি টুকরো আলাদা কাগজের টুকরো, প্রতিটির
+  নিচে নিজের ছায়া; সাবটাইটেল একটা ছেঁড়া ক্রিম কাগজের চিরকুট, টাইটেল আর টিজার কাগজের কার্ড।
+  প্লেটগুলো স্তরে স্তরে কাটা কাগজের কোলাজ, আর পুরো ফ্রেমে কাগজের আঁশ। রিগটা একই — কাঁধ,
+  কনুই, কোমর, হাঁটু — শুধু এবার হাত-পা নড়লে ছায়াও নড়ে।</p>
+  <a class="dl" href="shp-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (15.5 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/paper/salam-sir-01-paper-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="shp-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (64.9 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/paper/salam-sir-01-paper-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="shp-contact.png?dl=1" download>কনট্যাক্ট শিট · ১০ ব্লক (PNG)</a>
+  <img class="sheet" src="shp-contact.png" alt="contact sheet salam sir paper">
+</div>
+
+<div class="card">
+  <h2>সালাম, স্যার · পাপেট সংস্করণ <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · 30 fps · 2:00 · ১০ টুকরো রিগ · কাঁধ-কনুই-কোমর-হাঁটু</p>
+  <p>একই গল্প, একই কণ্ঠ — এবার শরীর <b>দশ টুকরো পাপেট</b>, আর জয়েন্ট সত্যিকারের। কাঁধ ঘোরালে
+  কনুইও সাথে ঘোরে, কনুই ভাঁজ করলে হাত তার পিভটে দোলে (forward kinematics)। প্রতি জয়েন্টে
+  চারপাশের রঙ থেকে নমুনা করা একটা গোল "বল" বসানো — কাটা ঢাকে, আর পাপেটের মতো দেখায়।
+  আরিফ হাঁটে, সিকদার গাড়িতে বসে, বাবা হাতকড়া নিয়ে দাঁড়ায়, কেউ কাঁধে হাত রাখে।</p>
+  <a class="dl" href="ssc-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (8.8 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/cel/salam-sir-01-cel-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="ssc-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (31.0 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/cel/salam-sir-01-cel-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="ssc-contact.png?dl=1" download>কনট্যাক্ট শিট · ১০ ব্লক (PNG)</a>
+  <img class="sheet" src="ssc-contact.png" alt="contact sheet salam sir puppet">
+</div>
+
+<div class="card">
+  <h2>সালাম, স্যার · পর্ব ১/৩ <span style="color:var(--brick)">· নতুন</span></h2>
+  <p class="meta">৯:১৬ · 1080×1920 · 30 fps · 2:00 · ১০ ব্লক · এক কণ্ঠ</p>
+  <p>প্রতিদিন সকাল আটটায় আমি একজনকে সালাম দিই — যে আমার বাবার পুরো জীবনটা কেড়ে নিয়েছে।
+  আট বছর ধরে আমি তার গাড়ি চালাই, নাম বদলে, চেহারা বদলে; সে আমাকে ড্রাইভার ভাবে। তার
+  প্রতিটা গোপন কথা আমার ড্যাশবোর্ডে জমা হচ্ছে। এক রাতে একটা তালাবন্ধ ব্যাগ আমার হাতে আসে —
+  ভেতরে নকল সইয়ের খাতা, আর নিচে এক লাইন হাতের লেখা, যা আমি চিনি। কারণ সেই হাতেই আমি বড়
+  হয়েছি। <b>“কবির না… আরিফ।”</b> — পার্ট ২: <b>মামা কেন?</b></p>
+  <a class="dl" href="ss1-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (9.5 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/salam-sir-01-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="ss1-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (63.6 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/salam-sir-01/salam-sir-01-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="ss1-contact.png?dl=1" download>কনট্যাক্ট শিট · ১০ ব্লক (PNG)</a>
+  <img class="sheet" src="ss1-contact.png" alt="contact sheet salam sir">
+</div>
+
+<div class="card">
+  <h2>SHERU BHAI · Monday Ka Franchise <span style="color:var(--brick)">· नया</span></h2>
+  <p class="meta">9:16 · 1080×1920 · 30 fps · 1:32.73 · 10 scenes · 20 lines · 3 voices (45 / 58 / 59)</p>
+  <p>Mini Sheru hates Mondays. So Sheru Bhai calls <b>Lomdi Bhai</b> and buys <b>every Monday on
+  Earth</b> — and shuts them down. What follows is the most expensive parenting mistake in history:
+  a permanent Sunday, shut shops, stuck salaries, no ice cream — and by day five the kid is
+  begging for Monday back. Sheru pays a second trillion to undo it, because the only thing he
+  loves more than money is his beta's mood. <b>“Isliye bolta hoon — Sheru Bhai ki barabari koi
+  nahi kar sakta!”</b></p>
+  <a class="dl" href="sh1-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (10.6 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/sheru-bhai-01/sheru-bhai-01-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="sh1-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (53.5 MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/sheru-bhai-01/sheru-bhai-01-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="sh1-contact.png?dl=1" download>কনট্যাক্ট শিট · ১০ শট (PNG)</a>
+  <img class="sheet" src="sh1-contact.png" alt="contact sheet sheru bhai monday ka franchise">
+</div>
+
+<div class="card">
+  <h2>রূপমহল · পর্ব ১/১ <span style="color:var(--brick)">· নতুন সিরিজ</span></h2>
+  <p class="meta">9:16 · 1080×1920 · ৩০ fps · ১:৪৯.৩৭ · ২২ শট · ২১ কাট · ১০ লাইন · তিন কণ্ঠ · ঠোঁট স্থির</p>
+  <p>পুরান ঢাকার পুরনো সিনেমা হল <b>রূপমহল</b> — টিনের ছাদ, লাল মখমলের চেয়ার, ছয় মাস ধরে ভাঙা
+  ঝাড়বাতি। মঞ্চে চারটা বাচ্চা, চারটাই ভুয়া পেশা: <b>রানি টিয়া</b>, <b>উকিল রাফি</b>,
+  <b>ডিটেকটিভ সজীব</b> আর <b>নাচিয়ে টুকু</b>। নাট্যদা ইশাকের «হারানো দ্বীপ» দুই দিন পরে,
+  অথচ শেষ দৃশ্যই লেখা হয়নি — তারপর তিনি অন্তর্ধান। পড়ে থাকে একটা <b>ভেজা জুতো</b>,
+  একটা <b>ছেঁড়া টিকিট</b>, আর পর্দায় আধা-আঁকা দ্বীপ। তদন্ত গড়াল নদীর ঘাটে, যেখানে
+  দ্বীপটা আসলে একটা ভেলা — আর মঞ্চটা কখনো হারায়নি, শুধু ভাসতে শিখেছে।</p>
+  <a class="dl" href="rm1-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (১৬ MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/rupmohel-01/rupmohel-01-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="rm1-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (৭৭ MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/rupmohel-01/rupmohel-01-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="rm1-contact.png?dl=1" download>কনট্যাক্ট শিট · ২২ শট (PNG)</a>
+  <img class="sheet" src="rm1-contact.png" alt="contact sheet rupmohel episode 1">
+</div>
+
+<div class="card">
+  <h2>নীরব কল · পার্ট ৩/৩ <span style="color:var(--brick)">· শেষ পর্ব</span></h2>
+  <p class="meta">9:16 · 1080×1920 · ৩০ fps · ২:১৮.৫৬ · ৪০ শট · ৩৯ কাট · ১৮ লাইন · দুটো কণ্ঠ · ঠোঁট স্থির</p>
+  <p>দেয়ালঘড়িটা নামানো হল, পেছনে লোহার দরজা — হাতল নেই, শুধু একটা ছোট স্পিকার। সাত বছর আগে
+  মিরপুরের ফ্ল্যাটে একটা খুন দেখেছিল তিশা, খুনি তখনকার <b>ডিআইজি জাফর কবির</b>। হাবিব স্যার তাকে
+  লুকিয়ে ফাইলে লিখেছিলেন <b>«স্বেচ্ছায় পলাতক»</b>। দরজাটা খোলে শুধু ঠাকুরদার দোলনা-গানে, রাকিবের
+  গলায় — আর দশম টিকের ফাঁকটা তিশা নিজেই ছিল। শেষ লাইনটা সরাসরি লেন্সে:
+  <b>«আপনি কি শুনছেন?»</b></p>
+  <a class="dl" href="sc3-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (১৫ MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/silent-call-03/nirbot-call-p3-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="sc3-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (৮৭ MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/silent-call-03/nirbot-call-p3-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="sc3-contact.png?dl=1" download>কনট্যাক্ট শিট · ৪০ শট (PNG)</a>
+  <img class="sheet" src="sc3-contact.png" alt="contact sheet nirbot call part 3">
+</div>
+
+<div class="card">
+  <h2>নীরব কল · পার্ট ২/৩</h2>
+  <p class="meta">9:16 · 1080×1920 · ২৪ fps · ২:২৯ · ৩৩ শট · ৩২ কাট · ১৬ লাইন · এক কণ্ঠ (voice-55) · ঠোঁট স্থির</p>
+  <p>হাবিব স্যারের চোখে চোখ রেখে রাকিব হাসে — যে লোক সবকিছু জানে, তার সামনে কিছু না জানার অভিনয়।
+  এক সেকেন্ডের জন্য থেমে যায় সেই হাসি («কিছু জিনিস ফেলে দেওয়া যায় না»)। ভোর চারটায় রেকর্ড রুমের
+  হলদে ফাইল: <b>তিশা রহমান, ১৪, নিখোঁজ</b> — কেস বন্ধ করেছিলেন <b>এসআই হাবিব আহমেদ</b>, তিন দিনে।
+  তারপর রাউটিং লগে <b>EXT-09</b>, যেটা কখনো রেজিস্টার্ড ছিল না। আর কেবিনের ড্রয়ারে নিজের নিয়োগপত্র,
+  লাল কালিতে — «ছেলেটাকে কাছে রাখো। ও-ই একমাত্র চাবি।»</p>
+  <a class="dl" href="sc2-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (১৬ MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/silent-call-02/nirbot-call-p2-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="sc2-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (৯১ MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/silent-call-02/nirbot-call-p2-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="sc2-contact.png?dl=1" download>কনট্যাক্ট শিট · ৩৩ শট (PNG)</a>
+  <img class="sheet" src="sc2-contact.png" alt="contact sheet nirbot call part 2">
+</div>
+
+<div class="card">
+  <h2>নীরব কল · পার্ট ১/৩</h2>
+  <p class="meta">9:16 · 1080×1920 · ২৪ fps · ২:২৯ · ২৭ শট · ২৬ কাট · ১৩ লাইন · এক কণ্ঠ · পরিষ্কার কণ্ঠ · নয়ার (কন্ট্রোল রুমের নীল)</p>
+  <p>রাত ২:১৪, ৯৯৯ ডেস্ক। লাইনে কেউ কথা বলে না — শুধু <b>ঠক</b>। একবার বিপদ, একবার হ্যাঁ।
+  তারপর লাইনের ভেতরে দেয়ালঘড়ির টিক (প্রতি দশম টিকে ফাঁক), আর গুনগুন — «ঘুম পাড়ানি মাসি পিসি»।
+  ট্রেসে ঠিকানা ফ্ল্যাট ৪বি, সুবাস্তু ভিলা — সাত বছর আগে কেটে দেওয়া নিজের বাড়ির নম্বর।
+  মোর্সে লেখা হয় <b>H A B I B</b>, আর সুপারভাইজারের কব্জিতে ব্রেসলেটটা <b>তিশার</b>।</p>
+  <a class="dl" href="sc1-720.mp4?dl=1" download>ডাউনলোড · ৭২০p (১৫ MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/silent-call-01/nirbot-call-01-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="sc1-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p (৮৯ MB)</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/silent-call-01/nirbot-call-01-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+  <a class="dl alt" href="sc1-contact.png?dl=1" download>কনট্যাক্ট শিট · ২৭ শট (PNG)</a>
+  <img class="sheet" src="sc1-contact.png" alt="contact sheet nirbot call part 1">
+</div>
+
+
+<p class="note">একই নিয়ম: ক্লিক করলেই ফাইল নামবে, না নামলে রাইট-ক্লিক / চেপে ধরে «Save link as…»।</p>
+
+<div class="card">
+  <h2>পার্ট ৩ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ২:০৮ · ৩১ শট · ৩০ কাট, সবটাই নীরবতায় · ৪ চরিত্র · worst drift +১৫ ms · ১৮ MB</p>
+  <a class="dl" href="gf3-720.mp4?dl=1" download>ডাউনলোড · ৭২০p</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/ghost-fm-03/raat-dutar-ghoshona-p3-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পার্ট ৩ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ১২৭.৭৮ s · ৩০৬৭ ফ্রেম · ১২ লাইন · peak ০.৯৩ · rms −২৪.৭ dBFS · ৯৩ MB</p>
+  <p class="note"><b>নতুন:</b> চরিত্ররা এখন ঘরের আলোয় গায়ে-গায়ে মিশে আছে — প্রতিটা প্লেটের বাল্ব/লণ্ঠন/
+  জানালা থেকে আলোর দিক আর রঙ নেওয়া, পেছনের প্লেটের সাথে এক্সপোজার মিলিয়ে, মেঝের লাইন ধরে পা
+  বসিয়ে, পায়ের নিচে শ্যাডো আর আলোর বিপরীতে কাস্ট শ্যাডো, কিনারার ক্রিম ফ্রিঞ্জ তুলে দিয়ে।
+  সাথে ক্যামেরায় সামান্য হাত-কাঁপা, আর কনসোলের ইনসার্টগুলো নতুন ক্রপ করা — ডেস্কে ভেসে ওঠা
+  মুখটা আর ফ্রেমে আসে না।</p>
+  <p>জলিল বলে সালমা ম্যাডাম এই স্টেশনেরই লোক ছিলেন, রহমত স্যার ওঁর স্বামী — আর দুজন দুটো আলাদা
+  মিথ্যা বলেছিলেন। মিতু বলে, রেডিওটা বানানো হয়েছিল এক মৃত ছেলের সঙ্গে কথা বলতে, কিন্তু ছেলে তো
+  মরেনি। তাই শেষ ঘোষণাটা পড়তে হয় আরজের নিজের গলায় — «আজ রাতের শেষ ঘোষণা। রহমত আলী।»
+  স্ট্যাটিক থামে। তারপর একটা ক্লান্ত গলা বলে, «ভালো থাকিস, বাবা।»</p>
+  <a class="dl alt" href="gf3-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/ghost-fm-03/raat-dutar-ghoshona-p3-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>কনট্যাক্ট শিট · পার্ট ৩</h2>
+  <p class="meta">৩১টা শট, একটা পাতায় · 2202 × 3936</p>
+  <a class="dl alt" href="gf3-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="gf3-contact.png" alt="contact sheet raat dutar ghoshona part 3">
+</div>
+
+<div class="card">
+  <h2>পার্ট ২ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · বাংলা · ৩০ শট · ২৯ কাট, সবটাই নীরবতায় · আরজে + টেপ + পিয়ন · ঠোঁট-পলক সিঙ্ক</p>
+  <a class="dl" href="gf2-720.mp4?dl=1" download>ডাউনলোড · ৭২০p</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/ghost-fm-02/raat-dutar-ghoshona-p2-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ২:১২ · ৩০ শট · ১৫ লাইন · ২৯ কাট · ঠোঁট-পলক সিঙ্ক</p>
+  <p>মিতুর নম্বরে রিং করলে শোনা গেল — «২০১০ সাল থেকে বন্ধ»। জলিল চাচা ফিসফিস করে বললেন পুরোনো
+  ঘোষক রহমত আলীর কথা। আর্কাইভে লাল কালির লেবেল ওয়ালা একটা টেপ। টেপে সেই কণ্ঠ — হুবহু আরজের।
+  আর টেপের শেষে রহমত বলে, রেডিওটা সে-ই বানিয়েছিল; ওটা মৃতদের কথা বলে না, জীবিতদের নাম মুছে ফেলে।</p>
+  <p class="note" style="text-align:left;max-width:none">ভার্সন ২: ক্লোজ-আপে ঠোঁট লাইনের সাথে সিঙ্ক, ৩.৩ সেকেন্ডে একবার পলক; ওয়াইডে ফিগার স্থির, নড়াচড়া ক্যামেরায়।</p>
+  <a class="dl alt" href="gf2-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/ghost-fm-02/raat-dutar-ghoshona-p2-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পাঁচ রকম শর্ট · একই গল্প</h2>
+  <p class="meta">স্টাইল স্যাম্পল প্যাক · ৫টা ক্লিপ · ১০৮০×১৯২০ · ২৪ fps · একই কাস্ট, পাঁচটা ফরম্যাট</p>
+  <p>একই গল্প পাঁচভাবে: এক্সপ্লেইনার, নাটক (অংশ ১/২), ফেসফেস চ্যানেল, প্রেজেন্টার, আর শূন্য থেকে
+  (স্ক্রিপ্ট → ক্যারেক্টার → স্টোরিবোর্ড → অ্যানিমেশন → ক্যাপশন)। কোনটা কখন — লিখিত নোট
+  <code>ghost-fm-02/STYLES.md</code>।</p>
+  <a class="dl" href="gf2-style-explainer.mp4?dl=1" download>১ · এক্সপ্লেইনার · ১১s</a>
+  <a class="dl alt" href="gf2-style-drama.mp4?dl=1" download>২ · নাটক / সিরিজ · ১১s</a>
+  <a class="dl alt" href="gf2-style-faceless.mp4?dl=1" download>৩ · ফেসফেস চ্যানেল · ৯.৬s</a>
+  <a class="dl alt" href="gf2-style-presenter.mp4?dl=1" download>৪ · প্রেজেন্টার · ৯.৮s</a>
+  <a class="dl alt" href="gf2-style-scratch.mp4?dl=1" download>৫ · শূন্য থেকে · ১১.২s</a>
+  <img class="sheet" src="gf2-style-contact.png" alt="five short styles contact sheet">
+</div>
+
+<div class="card">
+  <h2>কনট্যাক্ট শিট · পার্ট ২</h2>
+  <a class="dl alt" href="gf2-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="gf2-contact.png" alt="contact sheet raat dutar ghoshona part 2">
+</div>
+
+<h1>রাত দুইটার ঘোষণা · পার্ট ১ — ভূত এফএম</h1>
+<p class="sub">রেডিও হরর · লাইভ কল · ব্যাটারিহীন ফিলিপস · লাল ON AIR · তিন কণ্ঠ · ২:০১ · ৯:১৬</p>
+<div class="rule"></div>
+
+<p class="note">নিচের যেকোনো বাটনে ক্লিক করলেই ফাইল সোজা নামবে। না নামলে লিংকে রাইট-ক্লিক / চেপে ধরে «Save link as…»।</p>
+
+<div class="card">
+  <h2>নতুন কাট · ২ডি সেল-শেড চরিত্র</h2>
+  <p class="meta">চরিত্রগুলো এখন আঁকা সেল-শীট থেকে — ফ্ল্যাট টোন, সমান ইঙ্ক, ক্যামেরা চলছে, ফিগার স্থির</p>
+  <p>পুরো ফিল্মটা আবার রেন্ডার করা হয়েছে, এবার ভেক্টর রিগের বদলে ২ডি সেল-শেড ড্রয়িং দিয়ে।
+  গল্প, কণ্ঠ, কাট আর ON AIR ঘড়ি — সব অপরিবর্তিত; শুধু মানুষগুলো এখন চরিত্র-শিটের মতো দেখতে।</p>
+  <a class="dl" href="gf1-cel-720.mp4?dl=1" download>ডাউনলোড · ৭২০p · ১১.৭ MB</a>
+  <a class="dl alt" href="gf1-cel-1080.mp4?dl=1" download>ডাউনলোড · ১০৮০p · ৪৬.৬ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/ghost-fm-01/raat-dutar-ghoshona-p1-cel-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>কনট্যাক্ট শিট · ২ডি সেল-শেড কাট</h2>
+  <a class="dl alt" href="gf1-cel-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="gf1-cel-contact.png" alt="contact sheet cel-shaded cut raat dutar ghoshona part 1">
+</div>
+
+
+<div class="card">
+  <h2>ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১০.৭ MB · বাংলা · ON AIR ঘড়ি ০১:৫৮ → ০২:০০ · হ্যান্ডসেট-ফিল্টার করা কলার</p>
+  <a class="dl" href="gf1-720.mp4?dl=1" download>ডাউনলোড · ১০.৭ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/ghost-fm-01/raat-dutar-ghoshona-p1-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৪৬.৬ MB · ২৬ শট · ২৫ কাট, সবটাই আসল নীরবতায় · ড্রিফট +১০ ms</p>
+  <p>আরজে নিশুতের লাইভ শো-তে কল এল কিশোরগঞ্জ থেকে। নানুবাড়ির নষ্ট রেডিওটার ব্যাটারি নেই, তার নেই —
+  তবু প্রতি রাতে দুইটায় চালু হয়, আর একটা নাম পড়ে। পরের সকালে সেই মানুষটা আর থাকে না। তিন রাত,
+  তিনটা নাম। তৃতীয়টা তাঁর নানুর। আর রেডিওর কণ্ঠটা… হুবহু আরজের।</p>
+  <a class="dl alt" href="gf1-1080.mp4?dl=1" download>ডাউনলোড · ৪৬.৬ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/ghost-fm-01/raat-dutar-ghoshona-p1-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>চরিত্র · ২ডি সেল-শেড শিট</h2>
+  <p class="meta">১২৪০×১৭০০ · ফ্ল্যাট বেস + একটাই শেড টোন · সমান ওজনের কালো ইঙ্ক · স্টাইল লক সহ</p>
+  <a class="dl alt" href="gf1-cast2d.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="gf1-cast2d.png" alt="2D cel-shaded character sheet raat dutar ghoshona part 1">
+</div>
+
+<div class="card">
+  <h2>চরিত্র · রিগ শিট</h2>
+  <a class="dl alt" href="gf1-cast.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="gf1-cast.png" alt="cast sheet raat dutar ghoshona part 1">
+</div>
+
+<div class="card">
+  <h2>কনট্যাক্ট শিট · ২৬ ফ্রেম</h2>
+  <a class="dl alt" href="gf1-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="gf1-contact.png" alt="contact sheet raat dutar ghoshona part 1">
+</div>
+
+<h1>সাত মিনিট পরে · পার্ট ৩ — ফাইনাল</h1>
+<p class="sub">সিসিটিভি হরর · রহিমের লাল চোখ · তেরো তলার দেয়াল · সাক্ষ্য · ফোনের সামনের ক্যামেরা · এক কণ্ঠ · ২:৩১ · ৯:১৬</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ২০.৮ MB · বাংলা ন্যারেশন · লাল কাউন্টডাউন ০৪:০০ → ০০:০০ · শেষে ফোন-ক্যামেরা</p>
+  <a class="dl" href="s7c-720.mp4?dl=1" download>ডাউনলোড · ২০.৮ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/seven-minutes-later-03/seven-minutes-later-p3-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৯৩ MB · ২৭ শট · ২৬ কাট, সবটাই আসল নীরবতায় · ড্রিফট +১২ ms</p>
+  <p>রহিম ভাই তার পেছনে দাঁড়িয়ে, বাঁ চোখের জায়গায় ছোট লাল আলো — «আমিই সাত নম্বর ক্যামেরা।»
+  তেরো তলার দেয়াল ভেতর থেকে আঁচড়ানো, ভেতর থেকে ফিসফিস। নাঈম ফোনে সাক্ষ্য দিল, ভোরে দেয়াল ভাঙল।
+  আর এক রাত পরে তার নিজের ফোনের সামনের ক্যামেরা নিজে থেকেই চালু হলো — লাল আলো এখন তার চোখেও।</p>
+  <a class="dl alt" href="s7c-1080.mp4?dl=1" download>ডাউনলোড · ৯৩ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/seven-minutes-later-03/seven-minutes-later-p3-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>চরিত্র · নাঈম · শেফালী · রহিম (লাল চোখ)</h2>
+  <a class="dl alt" href="s7c-cast.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="s7c-cast.png" alt="cast sheet seven minutes later part 3">
+</div>
+
+<div class="card">
+  <h2>কনট্যাক্ট শিট · ২৭ ফ্রেম</h2>
+  <a class="dl alt" href="s7c-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="s7c-contact.png" alt="contact sheet seven minutes later part 3">
+</div>
+
+<h1>সাত মিনিট পরে · পার্ট ২ — সাক্ষী</h1>
+<p class="sub">সিসিটিভি হরর · পালানো · রহিমের খাতা · তেরো তলা · লাল কাউন্টডাউন · এক কণ্ঠ · ২:১১ · ৯:১৬</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ২৩.৯ MB · বাংলা ন্যারেশন · লাল কাউন্টডাউন · চোখের পলক ছাড়া কোনো নড়াচড়া নেই</p>
+  <a class="dl" href="s7b-720.mp4?dl=1" download>ডাউনলোড · ২৩.৯ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/seven-minutes-later-02/seven-minutes-later-p2-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৯২ MB · ২৬ শট · ২৫ কাট, সবটাই আসল নীরবতায় · ড্রিফট +১৫ ms</p>
+  <p>নাঈম পালাল। গেট বাইরে থেকে তালা, ক্যামেরা এক-এ ফাঁকা চেয়ার — অথচ ক্যামেরা চার-এ লবির মেঝেতে
+  সে নিজেই পড়ে আছে, আর সাদা শাড়ি এবার তার ঠিক সামনে। রহিমের খাতা বলে বাকিটা। শেফালীর মুখ
+  কখনো দেখা যায় না — সে ঘোরে গ্লিচ কাটে, কথা আসে লাল অক্ষরে।</p>
+  <a class="dl alt" href="s7b-1080.mp4?dl=1" download>ডাউনলোড · ৯২ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/seven-minutes-later-02/seven-minutes-later-p2-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>চরিত্র · নাঈম · শেফালী · রহিমের খাতা</h2>
+  <a class="dl alt" href="s7b-cast.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="s7b-cast.png" alt="cast sheet seven minutes later part 2">
+</div>
+
+<div class="card">
+  <h2>কনট্যাক্ট শিট · ২৬ ফ্রেম</h2>
+  <a class="dl alt" href="s7b-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="s7b-contact.png" alt="contact sheet seven minutes later part 2">
+</div>
+
+<h1>সাত মিনিট পরে · পার্ট ১</h1>
+<p class="sub">সিসিটিভি হরর · নীলাচল টাওয়ার · ক্যামেরা সাত মিনিট এগিয়ে · এক কণ্ঠ · ২:১১ · ৯:১৬</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ২৩.৫ MB · বাংলা ন্যারেশন · চোখ পিটপিট করা ছাড়া কোনো নড়াচড়া নেই</p>
+  <a class="dl" href="s7-720.mp4?dl=1" download>ডাউনলোড · ২৩.৫ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/seven-minutes-later/seven-minutes-later-p1-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৯৩ MB · ২৪ শট · ২৩ কাট, সবটাই আসল নীরবতায় · ড্রিফট +১০ ms</p>
+  <p>পুরো ছবিটাই একটা সিসিটিভি ফিড — সবুজ, দানাদার, স্ক্যানলাইন, কোণে টিকটিক করা টাইমস্ট্যাম্প।
+  সাদা শাড়ির মুখ কখনো দেখানো হয় না; মাথা ঘোরানোও না — সেটা হয় গ্লিচ কাটে। শেষ সাত সেকেন্ডে
+  ক্যামেরা দেখায় নিজের ঘর, সাত মিনিট পরের ছবি।</p>
+  <a class="dl alt" href="s7-1080.mp4?dl=1" download>ডাউনলোড · ৯৩ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/seven-minutes-later/seven-minutes-later-p1-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>চরিত্র · নাঈম · সাদা শাড়ি</h2>
+  <a class="dl alt" href="s7-cast.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="s7-cast.png" alt="cast sheet seven minutes later">
+</div>
+
+<div class="card">
+  <h2>কনট্যাক্ট শিট · ২৪ ফ্রেম</h2>
+  <a class="dl alt" href="s7-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="s7-contact.png" alt="contact sheet seven minutes later">
+</div>
+
+<h1>এগারোটা এগারো · পার্ট ১</h1>
+<p class="sub">ভুল নম্বর · রোমান্টিক-মিস্ট্রি · এক কণ্ঠ · ২:০৮ · ৯:১৬</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>এগারোটা এগারো · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১৪.০ MB · বাংলা ন্যারেশন · cel-shaded · কোনো বডি-মুভমেন্ট নেই</p>
+  <a class="dl" href="ee-720.mp4?dl=1" download>ডাউনলোড · ১৪.০ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/eleven-eleven-01/eleven-eleven-p1-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>এগারোটা এগারো · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৫৮.৮ MB · ক্লক-টিক + ১১:১১ রিং · স্থির ফ্রেম, নড়ছে ক্যামেরা আর আলো</p>
+  <a class="dl alt" href="ee-1080.mp4?dl=1" download>ডাউনলোড · ৫৮.৮ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/eleven-eleven-01/eleven-eleven-p1-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>চরিত্র · আনিকা · সাব্বির · রায়ান</h2>
+  <a class="dl alt" href="ee-cast.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ee-cast.png" alt="cast sheet">
+</div>
+
+<div class="card">
+  <h2>কনট্যাক্ট শিট · ১২ ফ্রেম</h2>
+  <a class="dl alt" href="ee-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ee-contact.png" alt="contact sheet">
+</div>
+
+<h1>এগারোটা এগারো · পার্ট ২</h1>
+<p class="sub">আসল রায়ান · এক রাত, এক ঘর · এক কণ্ঠ · ২:১৮ · ৯:১৬</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>পার্ট ২ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১১.৬ MB · বাংলা ন্যারেশন · পরিষ্কার কণ্ঠ · cel-shaded · কোনো বডি-মুভমেন্ট নেই</p>
+  <a class="dl" href="ee2-720.mp4?dl=1" download>ডাউনলোড · ১১.৬ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/eleven-eleven-02/eleven-eleven-p2-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পার্ট ২ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৫৭.৪ MB · ২৭ শট · ২৬ কাট, সবটাই আসল নীরবতায়</p>
+  <p>কোল্ড ওপেন, রেক্যাপ নেই। রেকর্ডার, ডায়েরি, ১১:১১-এর কল, ফ্রেমের পেছনের ছবি —
+  সব ইনসার্ট স্থির ফ্রেমে, নড়ছে শুধু ক্যামেরা আর আলো।</p>
+  <a class="dl alt" href="ee2-1080.mp4?dl=1" download>ডাউনলোড · ৫৭.৪ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/eleven-eleven-02/eleven-eleven-p2-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>চরিত্র · আনিকা · সাব্বির · আসল রায়ান</h2>
+  <a class="dl alt" href="ee2-cast.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ee2-cast.png" alt="cast sheet part 2">
+</div>
+
+<div class="card">
+  <h2>পার্ট ২ · কনট্যাক্ট শিট · ১২ ফ্রেম</h2>
+  <a class="dl alt" href="ee2-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ee2-contact.png" alt="contact sheet part 2">
+</div>
+
+<h1>এগারোটা এগারো · পার্ট ৩ · ফাইনাল</h1>
+<p class="sub">ভুল নম্বর · কৃষ্ণচূড়ার নিচে লাল মাফলার · এক কণ্ঠ · ২:২৩ · ৯:১৬</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>পার্ট ৩ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১২.৬ MB · বাংলা ন্যারেশন · চোখের পলক ছাড়া কোনো নড়াচড়া নেই</p>
+  <a class="dl" href="ee3-720.mp4?dl=1" download>ডাউনলোড · ১২.৬ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/eleven-eleven-03/eleven-eleven-p3-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>পার্ট ৩ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৭২.৩ MB · ৩০ শট · ২৯ কাট, সবটাই আসল নীরবতায়</p>
+  <p>ঠান্ডা নীল থেকে ধীরে উষ্ণ সোনালি — স্মৃতি ফেরার শট থেকে গ্রেড বদলায়। স্ক্রিপ্টের দুই জায়গায়
+  সত্যিকারের নীরবতা: ব্রেকের তারের লাইনটার পর, আর «ভুল নম্বর»-এর আগে।</p>
+  <a class="dl alt" href="ee3-1080.mp4?dl=1" download>ডাউনলোড · ৭২.৩ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/eleven-eleven-03/eleven-eleven-p3-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>চরিত্র · আনিকা · সাব্বির · রায়ান</h2>
+  <a class="dl alt" href="ee3-cast.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ee3-cast.png" alt="cast sheet part 3">
+</div>
+
+<div class="card">
+  <h2>পার্ট ৩ · কনট্যাক্ট শিট · ১২ ফ্রেম</h2>
+  <a class="dl alt" href="ee3-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ee3-contact.png" alt="contact sheet part 3">
+</div>
+
+<h1>POV</h1>
+<p class="sub">ফার্স্ট-পার্সন · একটা বাড়ি, তিনটে প্রাণী · ফটো-রিয়ালিস্টিক · ১:১৫ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>POV · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ৯.৩ MB · কোনো ন্যারেশন নেই</p>
+  <a class="dl" href="pc-720.mp4?dl=1" download>ডাউনলোড · ৯.৩ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/pov-cat-and-mouse/pov-cat-and-mouse-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>POV · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৪৩.০ MB · ফিল্ম গ্রেন সহ</p>
+  <a class="dl alt" href="pc-1080.mp4?dl=1" download>ডাউনলোড · ৪৩.০ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/pov-cat-and-mouse/pov-cat-and-mouse-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>POV · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="pc-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="pc-contact.png" alt="contact sheet">
+</div>
+
+<div class="rule"></div>
+
+<h1>যমের অফিস</h1>
+<p class="sub">ডার্ক কমেডি · দুই কণ্ঠ · চরিত্রে অভিনয় · সম্পূর্ণ গল্প · ১:৫৮ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>যমের অফিস · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১৪.৫ MB · চরিত্রে অভিনয়</p>
+  <a class="dl" href="yo-720.mp4?dl=1" download>ডাউনলোড · ১৪.৫ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-comedy-02-yamer-office/dark-comedy-02-yamer-office-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>যমের অফিস · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ২৬.৪ MB · চরিত্রে অভিনয়</p>
+  <a class="dl alt" href="yo-1080.mp4?dl=1" download>ডাউনলোড · ২৬.৪ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-comedy-02-yamer-office/dark-comedy-02-yamer-office-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>যমের অফিস · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="yo-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="yo-contact.png" alt="contact sheet">
+</div>
+
+<div class="rule"></div>
+
+<h1>মরে বাঁচা</h1>
+<p class="sub">ডার্ক কমেডি · সম্পূর্ণ গল্প · নতুন প্যাস্টেল স্টাইল · ২:০৩ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>মরে বাঁচা · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১১.৮ MB</p>
+  <a class="dl" href="dc1-720.mp4?dl=1" download>ডাউনলোড · ১১.৮ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-comedy-01-more-bacha/dark-comedy-01-more-bacha-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>মরে বাঁচা · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ২১.৪ MB</p>
+  <a class="dl alt" href="dc1-1080.mp4?dl=1" download>ডাউনলোড · ২১.৪ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-comedy-01-more-bacha/dark-comedy-01-more-bacha-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>মরে বাঁচা · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="dc1-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="dc1-contact.png" alt="contact sheet">
+</div>
+
+<div class="rule"></div>
+
+<h1>এগারোটা দশ — পার্ট ৩ (ফাইনাল)</h1>
+<p class="sub">মার্ডার মিস্ট্রি · পার্ট ৩/৩ · ধানমন্ডি · ফাইল কখনও মরে না · ২:০১.৫ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>এগারোটা দশ · পার্ট ৩ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১১.০ MB</p>
+  <a class="dl" href="mm3-720.mp4?dl=1" download>ডাউনলোড · ১১.০ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/murder-mystery-03-eleven-ten/murder-mystery-03-eleven-ten-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>এগারোটা দশ · পার্ট ৩ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৫৪.৮ MB</p>
+  <a class="dl alt" href="mm3-1080.mp4?dl=1" download>ডাউনলোড · ৫৪.৮ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/murder-mystery-03-eleven-ten/murder-mystery-03-eleven-ten-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>এগারোটা দশ · পার্ট ৩ · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="mm3-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="mm3-contact.png" alt="contact sheet">
+</div>
+
+<div class="rule"></div>
+
+<h1>এগারোটা দশ — পার্ট ২</h1>
+<p class="sub">মার্ডার মিস্ট্রি · পার্ট ২/৩ · ধানমন্ডি · চারটে মিথ্যা ভাঙে · ২:০১.৯ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>এগারোটা দশ · পার্ট ২ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১০.২ MB</p>
+  <a class="dl" href="mm2-720.mp4?dl=1" download>ডাউনলোড · ১০.২ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/murder-mystery-02-eleven-ten/murder-mystery-02-eleven-ten-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>এগারোটা দশ · পার্ট ২ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৫৩.৭ MB</p>
+  <a class="dl alt" href="mm2-1080.mp4?dl=1" download>ডাউনলোড · ৫৩.৭ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/murder-mystery-02-eleven-ten/murder-mystery-02-eleven-ten-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>এগারোটা দশ · পার্ট ২ · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="mm2-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="mm2-contact.png" alt="contact sheet">
+</div>
+
+<div class="rule"></div>
+
+<h1>এগারোটা দশ</h1>
+<p class="sub">মার্ডার মিস্ট্রি · পার্ট ১/৩ · ধানমন্ডি · ঝড়ের রাত · ২:১১.৬ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>এগারোটা দশ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ৮.২ MB</p>
+  <a class="dl" href="mm1-720.mp4?dl=1" download>ডাউনলোড · ৮.২ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/murder-mystery-01-eleven-ten/murder-mystery-01-eleven-ten-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>এগারোটা দশ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৫৫.২ MB</p>
+  <a class="dl alt" href="mm1-1080.mp4?dl=1" download>ডাউনলোড · ৫৭.৪ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/murder-mystery-01-eleven-ten/murder-mystery-01-eleven-ten-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>এগারোটা দশ · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="mm1-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="mm1-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/murder-mystery-01-eleven-ten/murder-mystery-01-eleven-ten-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="rule"></div>
+<h1>তৃতীয় ডাক</h1>
+<p class="sub">ভয়ের গল্প · পর্ব ৩ · ফাইনাল · ফোন · স্মৃতি · আয়না · ২:১২.৬ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>তৃতীয় ডাক · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১২.১ MB</p>
+  <a class="dl" href="hd3-720.mp4?dl=1" download>ডাউনলোড · ১২.১ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-03-teesri-dak/horror-story-03-teesri-dak-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>তৃতীয় ডাক · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৫৮.৫ MB</p>
+  <a class="dl alt" href="hd3-1080.mp4?dl=1" download>ডাউনলোড · ৫৮.৫ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-03-teesri-dak/horror-story-03-teesri-dak-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>তৃতীয় ডাক · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="hd3-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="hd3-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-03-teesri-dak/horror-story-03-teesri-dak-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="rule"></div>
+<h1>দুইবার ডাক</h1>
+<p class="sub">ভয়ের গল্প · পর্ব ২ · খাটের নিচ · ফজর · শহরের ফোন · ২:০১.৭ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>দুইবার ডাক · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১১.১ MB</p>
+  <a class="dl" href="hd2-720.mp4?dl=1" download>ডাউনলোড · ১১.১ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-02-double-dak/horror-story-02-double-dak-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>দুইবার ডাক · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৫৪.৩ MB</p>
+  <a class="dl alt" href="hd2-1080.mp4?dl=1" download>ডাউনলোড · ৫৪.৩ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-02-double-dak/horror-story-02-double-dak-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>দুইবার ডাক · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="hd2-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="hd2-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-02-double-dak/horror-story-02-double-dak-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="rule"></div>
+<h1>ডাক</h1>
+<p class="sub">ভয়ের গল্প · পর্ব ১ · গ্রামের বাড়ি · রাত ২টা · ১:৪৭.৫ · ১০৮০×১৯২০</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>ডাক · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১০.৮ MB</p>
+  <a class="dl" href="hd1-720.mp4?dl=1" download>ডাউনলোড · ১০.৮ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-01-dak/horror-story-01-dak-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>ডাক · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৪৮.৬ MB</p>
+  <a class="dl alt" href="hd1-1080.mp4?dl=1" download>ডাউনলোড · ৪৮.৬ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-01-dak/horror-story-01-dak-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>ডাক · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="hd1-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="hd1-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/horror-story-01-dak/horror-story-01-dak-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="rule"></div>
+<h1>অতিথি ৩</h1>
+<p class="sub">স্পেস স্টোরি · অতিথি ৩ · তিন সপ্তাহ পরে · ১:৫০.৭ · ১০৮০×১৯২০ · ২৪ fps</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>অতিথি ৩ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১৩.০ MB</p>
+  <a class="dl" href="sa3-720.mp4?dl=1" download>ডাউনলোড · ১৩.০ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-alien-3/space-story-alien-3-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>অতিথি ৩ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৪৬.৩ MB</p>
+  <a class="dl alt" href="sa3-1080.mp4?dl=1" download>ডাউনলোড · ৪৬.৩ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-alien-3/space-story-alien-3-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>অতিথি ৩ · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="sa3-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="sa3-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-alien-3/space-story-alien-3-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="rule"></div>
+<h1>অতিথি ২</h1>
+<p class="sub">স্পেস স্টোরি · অতিথি ২ · ছোট জাহাজ · ১:৪৭ · ১০৮০×১৯২০ · ২৪ fps</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>অতিথি ২ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১৪.১ MB</p>
+  <a class="dl" href="sa2-720.mp4?dl=1" download>ডাউনলোড · ১৪.১ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-alien-2/space-story-alien-2-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>অতিথি ২ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৪৬.৩ MB</p>
+  <a class="dl alt" href="sa2-1080.mp4?dl=1" download>ডাউনলোড · ৪৬.৩ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-alien-2/space-story-alien-2-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>অতিথি ২ · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="sa2-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="sa2-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-alien-2/space-story-alien-2-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="rule"></div>
+<h1>অতিথি</h1>
+<p class="sub">স্পেস স্টোরি · পর্ব ১২ · মঙ্গল কলোনি · ১:৫২.৫ · ১০৮০×১৯২০ · ২৪ fps</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>স্পেস ১২ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১৫.৫ MB</p>
+  <a class="dl" href="ss12-720.mp4?dl=1" download>ডাউনলোড · ১৫.৫ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-12-guest/space-story-12-guest-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>স্পেস ১২ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৫৩.৪ MB</p>
+  <a class="dl alt" href="ss12-1080.mp4?dl=1" download>ডাউনলোড · ৫৩.৪ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-12-guest/space-story-12-guest-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>স্পেস ১২ · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="ss12-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ss12-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/space-story-12-guest/space-story-12-guest-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="rule"></div>
+<h1 style="font-size:34px">অন্ধকার পাঠ</h1>
+<h1>ঘণ্টা</h1>
+<p class="sub">অন্ধকার পাঠ · পর্ব ১৩ · রাতের ওয়ার্ড · ২:০০.৫০ · ১০৮০×১৯২০ · ২৪ fps</p>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>১৩ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১০.৮ MB</p>
+  <a class="dl" href="ep13-720x1280.mp4?dl=1" download>ডাউনলোড · ১০.৮ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-lesson-13-ward/dark-lesson-13-ward-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>১৩ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৩২.২ MB</p>
+  <a class="dl alt" href="ep13-1080x1920.mp4?dl=1" download>ডাউনলোড · ৩২.২ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-lesson-13-ward/dark-lesson-13-ward-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>১৩ · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="ep13-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ep13-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-lesson-13-ward/dark-lesson-13-ward-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>১২ · ফোনের জন্য · ৭২০p</h2>
+  <p class="meta">720×1280 · ২৪ fps · ১২.৬ MB</p>
+  <a class="dl" href="ep12-720x1280.mp4?dl=1" download>ডাউনলোড · ১২.৬ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-lesson-12-market/dark-lesson-12-market-720x1280.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>১২ · পুরো কোয়ালিটি · ১০৮০p</h2>
+  <p class="meta">1080×1920 · ২৪ fps · ৩০.৮ MB</p>
+  <a class="dl alt" href="ep12-1080x1920.mp4?dl=1" download>ডাউনলোড · ৩০.৮ MB</a>
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-lesson-12-market/dark-lesson-12-market-1080x1920.mp4">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>১২ · কন্টাক্ট শিট</h2>
+  <a class="dl alt" href="ep12-contact.png?dl=1" download>ডাউনলোড · PNG</a>
+  <img class="sheet" src="ep12-contact.png" alt="contact sheet">
+  <a class="gh" href="https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/dark-lesson-12-market/dark-lesson-12-market-contact.png">GitHub পেজ → ⤓ Download raw file</a>
+</div>
+
+<div class="card">
+  <h2>১১ · দশ প্লেট · স্কুল-হোস্টেল</h2>
+  <p class="meta">২:০০.৫০ · ১০৮০×১৯২০ · ২৪ fps</p>
+  <a class="dl alt" href="ep11-720x1280.mp4?dl=1" download>৭২০p · ১৩ MB</a>
+  <a class="dl alt" href="ep11-1080x1920.mp4?dl=1" download>১০৮০p · ৪৮.৬ MB</a>
+</div>
+
+<div class="card">
+  <h2>১০ · গেটে তালা</h2>
+  <p class="meta">গাজীপুরের গার্মেন্টস ফ্লোর · ২:০০.৬২</p>
+  <a class="dl alt" href="dark-lesson-10-720x1280.mp4?dl=1" download>৭২০p · ১৮ MB</a>
+  <a class="dl alt" href="dark-lesson-10-1080x1920.mp4?dl=1" download>১০৮০p · ৮০ MB</a>
+  <a class="dl alt" href="contact.png?dl=1" download>কন্টাক্ট শিট</a>
+</div>
+
+<p class="note">দুটো ভিডিওতেই শব্দ আছে — হেডফোনে দেখলে ভালো লাগবে।</p>
+</html>

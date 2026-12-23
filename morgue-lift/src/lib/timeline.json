@@ -1,0 +1,142 @@
+{
+ "fps": 24,
+ "total": 97.08,
+ "scenes": [
+  {
+   "i": 1,
+   "code": "HOOK",
+   "new0": 0.0,
+   "new1": 10.66,
+   "beats": [
+    {
+     "id": "beat-hook-1",
+     "new0": 0.0,
+     "new1": 10.66,
+     "vo": "s1.mp3",
+     "voStart": 0.28,
+     "voDur": 10.04
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "code": "BUILDUP",
+   "new0": 10.66,
+   "new1": 40.0,
+   "beats": [
+    {
+     "id": "beat-buildup-1",
+     "new0": 10.66,
+     "new1": 21.56,
+     "vo": "s2a.mp3",
+     "voStart": 10.94,
+     "voDur": 10.28
+    },
+    {
+     "id": "beat-buildup-2",
+     "new0": 21.56,
+     "new1": 33.98,
+     "vo": "s2b.mp3",
+     "voStart": 21.84,
+     "voDur": 11.8
+    },
+    {
+     "id": "beat-buildup-3",
+     "new0": 33.98,
+     "new1": 40.0,
+     "vo": "s2c.mp3",
+     "voStart": 34.26,
+     "voDur": 5.4
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "code": "OPEN_LOOP",
+   "new0": 40.0,
+   "new1": 60.2,
+   "beats": [
+    {
+     "id": "beat-open-1",
+     "new0": 40.0,
+     "new1": 51.82,
+     "vo": "s3a.mp3",
+     "voStart": 40.28,
+     "voDur": 11.2
+    },
+    {
+     "id": "beat-open-2",
+     "new0": 51.82,
+     "new1": 60.2,
+     "vo": "s3b.mp3",
+     "voStart": 52.1,
+     "voDur": 7.76
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "code": "REVEAL",
+   "new0": 60.2,
+   "new1": 83.68,
+   "beats": [
+    {
+     "id": "beat-reveal-1",
+     "new0": 60.2,
+     "new1": 72.78,
+     "vo": "s4a.mp3",
+     "voStart": 60.48,
+     "voDur": 11.96
+    },
+    {
+     "id": "beat-reveal-silence",
+     "new0": 72.78,
+     "new1": 74.18,
+     "vo": null,
+     "voStart": null,
+     "voDur": null
+    },
+    {
+     "id": "beat-reveal-2",
+     "new0": 74.18,
+     "new1": 83.68,
+     "vo": "s4b.mp3",
+     "voStart": 74.46,
+     "voDur": 8.88
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "code": "VOICE_ENDING",
+   "new0": 83.68,
+   "new1": 96.28,
+   "beats": [
+    {
+     "id": "beat-ending-1",
+     "new0": 83.68,
+     "new1": 85.28,
+     "vo": null,
+     "voStart": null,
+     "voDur": null
+    },
+    {
+     "id": "beat-ending-whisper",
+     "new0": 85.28,
+     "new1": 89.14,
+     "vo": "s5_whisper.mp3",
+     "voStart": 85.56,
+     "voDur": 3.24
+    },
+    {
+     "id": "beat-ending-card",
+     "new0": 89.14,
+     "new1": 96.28,
+     "vo": "s5c.mp3",
+     "voStart": 89.42,
+     "voDur": 6.52
+    }
+   ]
+  }
+ ]
+}

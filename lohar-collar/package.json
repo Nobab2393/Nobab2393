@@ -1,0 +1,7 @@
+{
+  "name": "lohar-collar",
+  "private": true,
+  "type": "module",
+  "scripts": { "build:renderer": "esbuild src/render.js --bundle --platform=node --format=cjs --external:sharp --outfile=build/render.cjs" },
+  "dependencies": { "react": "19.2.6", "react-dom": "19.2.6", "sharp": "0.34.4", "esbuild": "0.25.10" }
+}
