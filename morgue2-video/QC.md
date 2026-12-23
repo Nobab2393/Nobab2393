@@ -24,6 +24,10 @@ The selected source recordings contain **49.890 seconds of speech**. With their 
 
 All 16 spoken lines preserve the supplied text and order. The narrator/source voice recordings, reversed selected-whisper texture, mirror effects, three-shadow beat, lift crash, intercom revelation, no-pulse insert, “Ammu” call, head-professor reveal, direct-to-viewer line, and ending card are present. No actor face, Marvel mark, or added music bed is used.
 
+## Animation-quality pass
+
+This master keeps the dialogue, voice, timing, audio mix, subtitle text and story order unchanged. The visual pass adds two-segment kick/leg mechanics, planted support-leg motion, breathing volume, body sway, follow-through coat tails, swinging stethoscope, head nods, animated sweat and black-eye drips, hand-held camera drift with impact punch-ins, animated mirror reflections and ripples, progressive cracks and flying shards, trailing/reaching shadow figures, lift-drop parallax streaks, vibrating intercom, animated call waves, a transformed professor entrance, flexible reaching hands, subtitle entrances, impact flashes, vignette and deterministic fine grain.
+
 ## Scene anchors
 
 - Hook / three shadows: 0.000–8.148s
@@ -38,7 +42,7 @@ All 16 spoken lines preserve the supplied text and order. The narrator/source vo
 
 ## Deliverables
 
-- `mirror-killer-part2-1080x1920.mp4` — 11,798,272 bytes  
-  SHA-256: `4557cb20925466bbea5b56526922c0b99c206e37cc68033be7c6ddcd507c9753`
+- `mirror-killer-part2-1080x1920.mp4` — 28,569,369 bytes  
+  SHA-256: `cf098511354a1c21fc533effef70d77170ef6b6df41f1bf67ce5855c52c63780`
 - `morgue-mirror-killer-part2-bangla.srt` — 2,307 bytes  
   SHA-256: `df59e48ef226d8c40290027c6de016681171070af8931689f4da56631f556322`

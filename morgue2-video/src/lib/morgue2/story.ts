@@ -11,7 +11,8 @@ export interface MorgueProps extends SceneProps {
   intercom: number; openLoopText: number; noPulse: number;
   phoneAmmu: number; professorHand: number; professorReveal: number;
   blackEyes: number; mirrorEnding: number; finaleCard: number;
-  floorText: string; weightText: string;
+  impactFlash: number; fallImpact: number; cameraPunch: number;
+  shadowReach: number; floorText: string; weightText: string;
 }
 export type MorgueSfx = SfxEvent["type"] | "nailScratch" | "cableSnap" | "liftCrash" | "radioStatic" | "phoneRing" | "motherWail" | "horrorSting" | "coldWhisper";
 export interface MorgueSfxEvent { t: number; type: MorgueSfx }
@@ -230,6 +231,16 @@ export function buildMorgue2(): StoryData {
       blackEyes: smooth((t - blackEyesAt) / 0.35),
       mirrorEnding: smooth((t - endingAt) / 0.5),
       finaleCard: smooth((t - cardAt) / 0.5),
+      impactFlash: clamp(1 - Math.abs(t - crackAt) / 0.085),
+      fallImpact: clamp(1 - Math.abs(t - (fallAt + 0.5)) / 0.11),
+      cameraPunch: Math.max(
+        clamp(1 - Math.abs(t - kickAt) / 0.12),
+        clamp(1 - Math.abs(t - crackAt) / 0.18),
+        clamp(1 - Math.abs(t - (fallAt + 0.5)) / 0.22),
+        clamp(1 - Math.abs(t - handAt) / 0.2),
+        clamp(1 - Math.abs(t - revealAt) / 0.24),
+      ),
+      shadowReach: smooth((t - (shadowsAt + 0.35)) / 1.1),
       floorText: t < fallAt ? "লিফট" : "মাইনাস ১ — মর্গ",
       weightText: t < weightAt ? "ওজন: ৩ জন" : "২৪০ কেজি — ৪ জন!",
     };
