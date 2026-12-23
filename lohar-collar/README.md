@@ -32,7 +32,8 @@ cd lohar-collar
 npm install                                   # react, react-dom, esbuild, sharp
 npx esbuild src/frame.jsx --bundle --platform=node --format=esm --jsx=automatic \
   --outfile=src/frame.bundle.mjs --external:react --external:react-dom
-python3 tools/make_audio.py                   # → build/lc-audio.wav (48 kHz stereo)
+python3 tools/make_audio.py                   # → build/lc-audio.wav (48 kHz stereo, বেড)
+python3 tools/mix_vo.py                       # VO (assets/vo) + ডাকিং + লিমিটার → build/lc-final.wav
 python3 tools/make_video.py --out build/lohar-collar-raw.mp4
 python3 - <<'PY'                              # mux (-c:v copy)
 ...
@@ -53,6 +54,8 @@ python3 tools/thumb.py build/thumb-src.png lohar-collar-thumb.png
 ## যেটা হুবহু নয় (সৎভাবে)
 
 * **Orbitron** ফন্ট নেই (Google Fonts) — কাউন্টডাউন ডিজিট mono ফলব্যাকে বসে; বাংলা সব ঠিক।
-* **VO**: অ্যাপ `speechSynthesis`-এ বাংলা ভয়েস খোঁজে; হেডলেস রেন্ডারে ভয়েস ছিল না, তাই
-  narration নেই — গল্পটা সাবটাইটেল + সাউন্ড ডিজাইনে চলে (`SUBS[].speak` টেক্সটই ভবিষ্যতে TTS-এ বসানো যাবে)।
+* **VO**: অ্যাপ `speechSynthesis`-এ বাংলা ভয়েস খোঁজে (ব্রাউজারে যেটা মেলে); এখানে সেটার বদলে
+  **TTS (voice-91)** দিয়ে `SUBS[].speak`-এর ১০টা লাইন (`assets/vo/v01…v10.mp3`) বসানো হয়েছে।
+  লাইনগুলো নিজের window-এ ফিট করাতে `atempo` (পিচ অপরিবর্তিত): ১.০০–১.৮০× — শেষের চারটা লাইন
+  (৩৭.৩–৪৫ s) দ্রুত, কারণ ওখানে সাবটাইটেল-উইন্ডো মাত্র ৭.৭ সেকেন্ড।
 * `hue-rotate`/grain-blend CSS-এর ম্যাথ aproxim করা; স্ক্রিনে চোখে পার্থক্য নেই।

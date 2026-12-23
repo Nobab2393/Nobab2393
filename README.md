@@ -62,7 +62,8 @@ pitch হালকা (ডুম ০.৮২ / পিটার ১.১৫), প�
 ভিডিও বের করা — ব্রাউজার ছাড়া: `react-dom/server` SSR → `sharp` (librsvg) রাস্টার →
 `index.css`-এর grain/scan/vignette/CSS-filter numpy-পোর্ট → x264. অডিও = `audio.ts`-এর
 ৭টা লেয়ার + ২৫টা কিউ + হার্টবিট + ফরম্যান্ট বাবল-এর numpy পোর্ট।
-৪৫.০ s, ৩৪ MB, শূন্য-নীরবতা ৩৬–৩৭ s (peak 0.0), লুপ-ফাঁদ `RESET 42.6`.
+৪৫.০ s, ৩৪ MB, শূন্য-নীরবতা ৩৬–৩৭ s (peak 0.0), লুপ-ফাঁদ `RESET 42.6`।
+বাংলা VO (১০ লাইন, `assets/vo`) + বেড ডাকিং — `tools/mix_vo.py`।
 
 ## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
 
