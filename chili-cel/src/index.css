@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+body {
+  font-family: 'Hind Siliguri', system-ui, sans-serif;
+}
+
+/* ---------- Blink: every ~3.4s, full close for a couple of frames ---------- */
+@keyframes blink {
+  0%, 88%, 100% { transform: scaleY(0); }
+  92% { transform: scaleY(1); }
+  96% { transform: scaleY(0); }
+}
+@keyframes blinkLine {
+  0%, 88%, 100% { opacity: 0; }
+  92% { opacity: 1; }
+  96% { opacity: 0; }
+}
+.blink-lid { animation: blink 3.4s infinite; }
+.blink-line { animation: blinkLine 3.4s infinite; }
+
+/* ---------- Walk / arm swing (opposite arm + leg) ---------- */
+@keyframes walkA { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+@keyframes walkB { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(-20deg); } }
+@keyframes armA { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+@keyframes armB { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
+.walk-a { animation: walkA .9s ease-in-out infinite; }
+.walk-b { animation: walkB .9s ease-in-out infinite; }
+.arm-a { animation: armA .9s ease-in-out infinite; }
+.arm-b { animation: armB .9s ease-in-out infinite; }
+
+/* ---------- Idle breathing + shake + trembling mouth ---------- */
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1, 1.012); } }
+.breathe { animation: breathe 3s ease-in-out infinite; transform-origin: 100px 200px; }
+
+@keyframes shakeX { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.6px); } 75% { transform: translateX(1.6px); } }
+.shake { animation: shakeX .14s linear infinite; }
+
+@keyframes trem { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.2px); } }
+.tremble-mouth { animation: trem .12s linear infinite; }
+
+/* ---------- Secondary motion: tears, sweat, steam ---------- */
+@keyframes tearFall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(20px); opacity: 0; } }
+.tear { animation: tearFall 1.1s ease-in infinite; }
+.tear.b { animation-delay: .5s; }
+
+@keyframes sweatBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+.sweat { animation: sweatBob .6s ease-in-out infinite; }
+
+@keyframes steam { 0% { transform: translateY(0) scale(.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-16px) scale(1.2); opacity: 0; } }
+.steam { animation: steam 1s ease-out infinite; }
+
+/* ---------- Living background ---------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin-fast { animation: spin .45s linear infinite; }
+
+@keyframes tick { to { transform: rotate(360deg); } }
+.tick { animation: tick 60s steps(60) infinite; }
+
+@keyframes flick { 0%, 100% { opacity: 1; } 6% { opacity: .55; } 8% { opacity: 1; } 41% { opacity: .85; } 42% { opacity: 1; } 70% { opacity: .7; } 71% { opacity: 1; } }
+.bulb { animation: flick 2.3s infinite; }
+
+@keyframes bgdrift { to { background-position: 92px 0; } }
+.bgdrift { animation: bgdrift 12s linear infinite; }
+
+@keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.sway { animation: sway 3.2s ease-in-out infinite; }
+
+@keyframes curtain { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-3deg); } }
+.curtain { animation: curtain 3.8s ease-in-out infinite; transform-origin: top center; }
+
+@keyframes cloud { from { transform: translateX(-12px); } to { transform: translateX(18px); } }
+.cloud { animation: cloud 9s ease-in-out infinite alternate; }
+
+@keyframes puff {
+  0% { transform: translate(0, 0) scale(.5); opacity: 0; }
+  20% { opacity: .95; }
+  100% { transform: translate(var(--dx), -170px) scale(1.7); opacity: 0; }
+}
+.puff { animation: puff 2.6s ease-out infinite; }
+
+@keyframes glow { 0%, 100% { transform: scale(1); opacity: .6; } 50% { transform: scale(1.12); opacity: 1; } }
+.glow { animation: glow 1.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+
+@keyframes wob { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.wobble { animation: wob 1.6s ease-in-out infinite; }
+
+@keyframes warn { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.flicker-warn { animation: warn 1.1s steps(2, end) infinite; }
+
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+.pop { animation: pop .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+@keyframes heartVig { 0%, 100% { opacity: .15; } 15% { opacity: .9; } 30% { opacity: .25; } 45% { opacity: .75; } }
+.heart-vig { animation: heartVig .85s ease-in-out infinite; }
+
+@keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
+.scene-in { animation: sceneIn .35s ease-out both; }
+
+@keyframes subIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.sub-in { animation: subIn .3s ease-out both; }
+
+/* Bold subtitles: thick white, dark outline */
+.sub-outline {
+  text-shadow:
+    -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000,
+    0 4px 0 #000, 0 0 12px rgba(0, 0, 0, .6);
+}
+
+/* Playback pause: every CSS loop inside the stage halts */
+.paused *,
+.freeze * {
+  animation-play-state: paused !important;
+}
+@font-face{font-family:'Noto Bengali';src:url('./NotoSansBengali.ttf')} body{font-family:'Noto Bengali','Noto Color Emoji',sans-serif}.film *{transition:none!important} .film{width:360px;height:640px;position:relative;overflow:hidden}
