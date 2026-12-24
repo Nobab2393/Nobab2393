@@ -10,8 +10,8 @@
     "minY": 169,
     "maxX": 851,
     "maxY": 332,
-    "finalFrameMean": 118.945,
-    "finalFrameStdDev": 57.0766,
+    "finalFrameMean": 117.807,
+    "finalFrameStdDev": 56.9631,
     "extractExit": 0
   },
   {
@@ -25,8 +25,8 @@
     "minY": 160,
     "maxX": 797,
     "maxY": 335,
-    "finalFrameMean": 119.236,
-    "finalFrameStdDev": 56.62,
+    "finalFrameMean": 117.809,
+    "finalFrameStdDev": 56.5938,
     "extractExit": 0
   },
   {
@@ -40,8 +40,8 @@
     "minY": 172,
     "maxX": 839,
     "maxY": 953,
-    "finalFrameMean": 119.079,
-    "finalFrameStdDev": 57.062,
+    "finalFrameMean": 117.676,
+    "finalFrameStdDev": 56.9756,
     "extractExit": 0
   },
   {
@@ -55,8 +55,8 @@
     "minY": 160,
     "maxX": 797,
     "maxY": 335,
-    "finalFrameMean": 118.729,
-    "finalFrameStdDev": 56.7444,
+    "finalFrameMean": 117.348,
+    "finalFrameStdDev": 56.7026,
     "extractExit": 0
   },
   {
@@ -70,8 +70,8 @@
     "minY": 1631,
     "maxX": 798,
     "maxY": 1790,
-    "finalFrameMean": 150.304,
-    "finalFrameStdDev": 44.168,
+    "finalFrameMean": 148.496,
+    "finalFrameStdDev": 44.1519,
     "extractExit": 0
   },
   {
@@ -85,8 +85,8 @@
     "minY": 1619,
     "maxX": 770,
     "maxY": 1783,
-    "finalFrameMean": 126.977,
-    "finalFrameStdDev": 36.5961,
+    "finalFrameMean": 124.166,
+    "finalFrameStdDev": 36.1442,
     "extractExit": 0
   },
   {
@@ -100,8 +100,8 @@
     "minY": 798,
     "maxX": 821,
     "maxY": 1694,
-    "finalFrameMean": 125.956,
-    "finalFrameStdDev": 35.6806,
+    "finalFrameMean": 123.799,
+    "finalFrameStdDev": 35.3984,
     "extractExit": 0
   },
   {
@@ -115,8 +115,8 @@
     "minY": 1619,
     "maxX": 770,
     "maxY": 1783,
-    "finalFrameMean": 145.892,
-    "finalFrameStdDev": 43.0925,
+    "finalFrameMean": 144.336,
+    "finalFrameStdDev": 43.3227,
     "extractExit": 0
   },
   {
@@ -130,8 +130,8 @@
     "minY": 1620,
     "maxX": 771,
     "maxY": 1788,
-    "finalFrameMean": 152.138,
-    "finalFrameStdDev": 41.9615,
+    "finalFrameMean": 150.314,
+    "finalFrameStdDev": 41.8385,
     "extractExit": 0
   },
   {
@@ -145,8 +145,8 @@
     "minY": 160,
     "maxX": 792,
     "maxY": 330,
-    "finalFrameMean": 127.476,
-    "finalFrameStdDev": 58.6967,
+    "finalFrameMean": 125.908,
+    "finalFrameStdDev": 58.6541,
     "extractExit": 0
   },
   {
@@ -160,8 +160,8 @@
     "minY": 160,
     "maxX": 805,
     "maxY": 335,
-    "finalFrameMean": 129.033,
-    "finalFrameStdDev": 61.0098,
+    "finalFrameMean": 127.756,
+    "finalFrameStdDev": 60.9165,
     "extractExit": 0
   }
 ]

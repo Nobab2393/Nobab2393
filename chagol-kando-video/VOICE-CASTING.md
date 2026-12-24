@@ -4,7 +4,7 @@
 
 - Extract the complete seven-scene MAIN film, not the separate movement test.
 - Use natural Bangla narration/dialogue and retime/remap the scenes to measured audio.
-- Deliver a 1080×1920, 24 fps H.264/AAC MP4, matching Bangla SRT, complete offline source, and QC report.
+- Deliver a 1080×1920, 60 fps H.264/AAC MP4, matching Bangla SRT, complete offline source, and QC report.
 - Character mouth animation is limited to Ifat’s dialogue window and Matiur’s dialogue window. Narration does not drive character lip sync.
 
 ## Voice casting
@@ -16,6 +16,8 @@ Selected by the user from fresh auditions on 2026-12-24:
 - Matiur: `voice-75`
 
 All nine voice clips are used at 1.0× natural speed. Leading/trailing dead air was trimmed without time-compressing the speech. The minimum gap between voice clips is 0.333333 seconds; there are no overlaps.
+
+For the revised 60 fps master, every voice clip receives a gentle clarity chain: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz to reduce mud, +3 dB at 3.2 kHz for consonant presence, and light 2:1 compression. The opening narration receives an additional +1.2 dB relative lift so the film begins with a clearer, more forward VO. The voices and their timing are unchanged.
 
 ## Source and visual assets
 

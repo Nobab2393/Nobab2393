@@ -1,4 +1,4 @@
-# QC — The 15 Lakh Goat Affair
+# QC — The 15 Lakh Goat Affair (60 fps)
 
 **Overall: PASS**
 
@@ -7,17 +7,17 @@ Measured against the final muxed MP4, not only the intermediate silent render. M
 ## Master
 
 - Container: H.264 High / yuv420p / AAC-LC stereo 48 kHz
-- Duration: 180.500 seconds; 4,332 frames at 24 fps; 1080×1920
-- File size: 98,825,776 bytes (94.25 MiB)
-- Full decode: 4332 frames, no decode errors
-- Unique decoded frame hashes: 4332
+- Duration: 180.500 seconds; 10,830 frames at 60 fps; 1080×1920
+- File size: 87,491,003 bytes (83.44 MiB)
+- Full decode: 10,830 frames, no decode errors
+- Unique decoded frame hashes: 10,830
 - Black intervals: 0
 - Frozen intervals: 0
-- Loudness: -16.06 LUFS integrated
-- True peak: -2.57 dBTP
-- Loudness range: 9.20 LU
+- Loudness: -16.10 LUFS integrated
+- True peak: -2.21 dBTP
+- Loudness range: 8.90 LU
 
-## Speech timing
+## Voice clarity and timing
 
 - Voice clips: 9 (7 narration, 2 dialogue)
 - Speech rate: 1.0× throughout
@@ -26,8 +26,10 @@ Measured against the final muxed MP4, not only the intermediate silent render. M
 - Ifat dialogue: 40.833333–43.958333 seconds
 - Matiur dialogue: 101.625–103.833333 seconds
 - Only those two dialogue windows enable character mouth animation.
+- All clips: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz, +3 dB at 3.2 kHz, light 2:1 compression.
+- Opening narration: additional +1.2 dB relative lift; same voice-73 recording, wording, and natural speed.
 
-The silence detector reports intentional pauses between narration and dialogue because this delivery has no music/SFX bed. The longest detected pause is 2.035 seconds across the scene-6-to-scene-7 transition; it is not missing audio.
+The silence detector reports intentional pauses between narration and dialogue because this delivery has no music/SFX bed. The longest detected pause is 2.032 seconds; it is not missing audio.
 
 ## Subtitle and picture checks
 
@@ -38,7 +40,7 @@ The silence detector reports intentional pauses between narration and dialogue b
 - Every sampled final-video frame was nonblank: true
 - Browser/page errors: 0
 
-A contact sheet of the sampled final-video frames is at `qc/contact-sheet.jpg`. OCR spot checks recovered the Ifat and Matiur dialogue and the scene captions.
+A contact sheet of the sampled final-video frames is at `qc/contact-sheet.jpg`.
 
 | Cue | Time | Type | Text | Changed pixels | Bounds |
 |---|---:|---|---|---:|---|
@@ -65,13 +67,13 @@ A contact sheet of the sampled final-video frames is at `qc/contact-sheet.jpg`. 
 - `subtitle-qc.json` — cue-level pixel, bounds, and final-frame checks
 - `qc-summary.json` — complete machine-readable result
 
+## Clean-source rebuild
+
+A clean-room copy was installed with `npm ci --ignore-scripts` and built successfully. Its prepared 60 fps timeline reproduced the same 10,830 frames, 180.500-second duration, scene JSON, audio timing, and subtitle cues.
+
 ## Integrity
 
 ```text
-8ebba6c2cb794f6e929ee103cdc0a335590f4ef188ca3b8879fb7e141dbf7746  chagol-kando-15-lakh-goat-affair-1080x1920.mp4
-e179e2b4efe981245fa7ba07fef4c2e5fddb3bdc41fc1fbabce9870c4cb7b345  chagol-kando-15-lakh-goat-affair-bangla.srt
+c14209845d409440b87ae13ae14fc25f8d9fcf8d0e6432d3e7fddc9487cca1af  chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4
+e179e2b4efe981245fa7ba07fef4c2e5fddb3bdc41fc1fbabce9870c4cb7b345  chagol-kando-15-lakh-goat-affair-60fps-bangla.srt
 ```
-
-## Clean-source rebuild
-
-A clean-room copy of the delivery source (excluding `node_modules`, `dist`, and `work`) was installed with `npm ci --ignore-scripts`, built successfully, and prepared with the packaged FFmpeg fallback. It reproduced the same **4,332-frame / 180.500-second timeline**, scene JSON, and subtitle cue JSON. Direct browser canvas output at the press-conference test frame was byte-identical between the clean rebuild and the delivery renderer. Small decoded-frame hash differences between separate lossy preview encodes were traced to x264 encoding, not the source canvas.

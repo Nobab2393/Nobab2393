@@ -213,7 +213,7 @@ export const timecode = (seconds: number, frames = false) => {
     .padStart(2, "0");
   return `${mins}:${secs}${
     frames
-      ? `:${Math.floor((safe % 1) * 24)
+      ? `:${Math.floor((safe % 1) * 60)
           .toString()
           .padStart(2, "0")}`
       : ""

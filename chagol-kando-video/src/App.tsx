@@ -485,7 +485,7 @@ export default function App() {
     const tick = (now: number) => {
       accumulator += Math.min((now - previous) / 1000, 0.15);
       previous = now;
-      if (accumulator >= 1 / 24) {
+      if (accumulator >= 1 / 60) {
         let next = timeRef.current + accumulator;
         accumulator = 0;
         if (sceneEndRef.current !== null && next >= sceneEndRef.current) {
@@ -648,7 +648,7 @@ export default function App() {
             studio: "Celio",
             version: 1,
             title,
-            format: { width: 1080, height: 1920, fps: 24, language: "bn" },
+            format: { width: 1080, height: 1920, fps: 60, language: "bn" },
             scenes,
             transparency:
               "AI-assisted satirical reconstruction. Character and event depictions are dramatized.",
@@ -773,7 +773,7 @@ export default function App() {
     }
   };
   const downloadScript = () => {
-    const script = `${title}\n১৫ লাখ টাকার ছাগল কাণ্ড\nBangla / 9:16 / 24 fps / AI-assisted satire\n\n${scenes.map((scene, i) => `${String(i + 1).padStart(2, "0")} / ${scene.title}\n${timecode(scene.start)} - ${timecode(scene.end)}\n\nDIRECTION\n${scene.direction}\n\nNARRATION\n${scene.narration}${scene.dialogue ? `\n\nDIALOGUE / ${scene.dialogue.character} / ${timecode(scene.dialogue.at)}\n${scene.dialogue.text}` : ""}\n\n`).join("---\n\n")}`;
+    const script = `${title}\n১৫ লাখ টাকার ছাগল কাণ্ড\nBangla / 9:16 / 60 fps / AI-assisted satire\n\n${scenes.map((scene, i) => `${String(i + 1).padStart(2, "0")} / ${scene.title}\n${timecode(scene.start)} - ${timecode(scene.end)}\n\nDIRECTION\n${scene.direction}\n\nNARRATION\n${scene.narration}${scene.dialogue ? `\n\nDIALOGUE / ${scene.dialogue.character} / ${timecode(scene.dialogue.at)}\n${scene.dialogue.text}` : ""}\n\n`).join("---\n\n")}`;
     downloadBlob(
       new Blob([script], { type: "text/plain;charset=utf-8" }),
       "celio-goat-affair-script.txt",
@@ -1087,7 +1087,7 @@ export default function App() {
           <Smartphone size={11} />
           1080 x 1920
           <span className="dot-separator" />
-          24 fps
+          60 fps
           <span className="dot-separator" />
           Bangla
         </span>
@@ -1969,7 +1969,7 @@ export default function App() {
                         )}
                       </button>
                       <strong>{testMotion} cycle</strong>
-                      <span>24 fps / jointed 2D rig</span>
+                      <span>60 fps / jointed 2D rig</span>
                       <button
                         className="text-tool"
                         onClick={() => setTestGuides((v) => !v)}
@@ -2366,7 +2366,7 @@ export default function App() {
               <p>
                 Rendering your{" "}
                 {exportScope === "scene" ? "selected scene" : "full film"} at
-                1080 x 1920, 24 fps.
+                1080 x 1920, 60 fps.
               </p>
               <div className="progress-bar">
                 <span style={{ width: `${exportProgress * 100}%` }} />
@@ -2463,7 +2463,7 @@ export default function App() {
                       Resolution<strong>1080 x 1920</strong>
                     </span>
                     <span>
-                      Frame rate<strong>24 fps</strong>
+                      Frame rate<strong>60 fps</strong>
                     </span>
                     <span>
                       Format<strong>WebM / MP4*</strong>
@@ -2810,7 +2810,7 @@ export default function App() {
                 Format<strong>9:16 vertical</strong>
               </span>
               <span>
-                Delivery target<strong>1080 x 1920 / 24 fps</strong>
+                Delivery target<strong>1080 x 1920 / 60 fps</strong>
               </span>
               <span>
                 Runtime<strong>{timecode(totalDuration)}</strong>

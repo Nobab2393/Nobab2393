@@ -6,7 +6,9 @@ import { initialScenes, type Scene } from "./src/data/project";
 const ROOT = process.cwd();
 const FF = (await import("./scripts/ffmpeg-path.mjs")).FF;
 if (!fs.existsSync(FF)) throw new Error(`ffmpeg not found: ${FF}`);
-const FPS = 24;
+const TIMING_FPS = 24;
+const FPS = Number(process.env.VIDEO_FPS || 60);
+if (!Number.isInteger(FPS) || FPS < 1) throw new Error(`Invalid VIDEO_FPS: ${FPS}`);
 const OUT = path.join(ROOT, "work/audio/voices");
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -85,8 +87,12 @@ for (const clip of sourceAudio) {
     `atrim=start=${info.sourceStart.toFixed(6)}:end=${info.sourceEnd.toFixed(6)}`,
     "asetpts=PTS-STARTPTS",
     "aresample=48000",
-    "highpass=f=60",
+    "highpass=f=70",
     "lowpass=f=15000",
+    "equalizer=f=250:t=q:w=1.0:g=-2",
+    "equalizer=f=3200:t=q:w=1.0:g=3",
+    "acompressor=threshold=0.125:ratio=2:attack=10:release=100:makeup=1.15",
+    ...(clip.sceneIndex === 0 && clip.kind === "narration" ? ["volume=1.15"] : []),
     "afade=t=in:st=0:d=0.005",
     `afade=t=out:st=${fadeOut.toFixed(6)}:d=0.012`,
   ].join(",");
@@ -109,7 +115,7 @@ for (let i = 0; i < scenes.length; i++) {
   const narration = processed.get(`scene-${i + 1}-narration`);
   const startFrame = cursorFrame;
   const narrationStartFrame = startFrame + 12;
-  const narrationFrames = Math.ceil(narration.actualDuration * FPS - 1e-7);
+  const narrationFrames = Math.ceil(narration.actualDuration * TIMING_FPS - 1e-7);
   const narrationEndFrame = narrationStartFrame + narrationFrames;
   let lastAudibleFrame = narrationEndFrame;
 
@@ -121,8 +127,8 @@ for (let i = 0; i < scenes.length; i++) {
     voiceId: narration.voiceId,
     text: narration.text,
     file: path.relative(ROOT, narration.file),
-    t0: narrationStartFrame / FPS,
-    t1: narrationEndFrame / FPS,
+    t0: narrationStartFrame / TIMING_FPS,
+    t1: narrationEndFrame / TIMING_FPS,
     sourceDuration: narration.rawDuration,
     activeDuration: narration.activeDuration,
     actualDuration: narration.actualDuration,
@@ -132,12 +138,12 @@ for (let i = 0; i < scenes.length; i++) {
   if (scenes[i].dialogue) {
     const dialogue = processed.get(i === 1 ? "ifat-dialogue" : "matiur-dialogue");
     const dialogueStartFrame = narrationEndFrame + 8;
-    const dialogueFrames = Math.ceil(dialogue.actualDuration * FPS - 1e-7);
+    const dialogueFrames = Math.ceil(dialogue.actualDuration * TIMING_FPS - 1e-7);
     const dialogueEndFrame = dialogueStartFrame + dialogueFrames;
     scenes[i].dialogue = {
       ...scenes[i].dialogue!,
-      at: dialogueStartFrame / FPS,
-      until: dialogueEndFrame / FPS,
+      at: dialogueStartFrame / TIMING_FPS,
+      until: dialogueEndFrame / TIMING_FPS,
     };
     audioSegments.push({
       id: dialogue.id,
@@ -147,8 +153,8 @@ for (let i = 0; i < scenes.length; i++) {
       voiceId: dialogue.voiceId,
       text: dialogue.text,
       file: path.relative(ROOT, dialogue.file),
-      t0: dialogueStartFrame / FPS,
-      t1: dialogueEndFrame / FPS,
+      t0: dialogueStartFrame / TIMING_FPS,
+      t1: dialogueEndFrame / TIMING_FPS,
       sourceDuration: dialogue.rawDuration,
       activeDuration: dialogue.activeDuration,
       actualDuration: dialogue.actualDuration,
@@ -159,8 +165,8 @@ for (let i = 0; i < scenes.length; i++) {
 
   const postFrames = i === 0 ? 30 : i === 5 ? 36 : i === 6 ? 48 : 24;
   const endFrame = lastAudibleFrame + postFrames;
-  scenes[i].start = startFrame / FPS;
-  scenes[i].end = endFrame / FPS;
+  scenes[i].start = startFrame / TIMING_FPS;
+  scenes[i].end = endFrame / TIMING_FPS;
   cursorFrame = endFrame;
 }
 
@@ -182,11 +188,14 @@ for (let i = 0; i < scenes.length; i++) {
   }
 }
 
-const frameCount = cursorFrame;
+const timingFrameCount = cursorFrame;
+const frameCount = Math.round(timingFrameCount * FPS / TIMING_FPS);
 const timeline = {
   id: "chagol-kando-15-lakh-goat-affair",
   title: "The 15 Lakh Goat Affair / ১৫ লাখ টাকার ছাগল কাণ্ড",
   sourceDuration: initialScenes[initialScenes.length - 1].end,
+  timingFps: TIMING_FPS,
+  timingFrameCount,
   fps: FPS,
   frameCount,
   outputDuration: frameCount / FPS,
@@ -211,11 +220,12 @@ const stamp = (sec: number) => {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(z).padStart(3, "0")}`;
 };
 const srt = subtitleCues.map((cue, i) => `${i + 1}\n${stamp(cue.t0)} --> ${stamp(cue.t1)}\n${cue.text}\n`).join("\n");
-fs.writeFileSync(path.join(ROOT, "chagol-kando-15-lakh-goat-affair-bangla.srt"), srt);
+const srtName = FPS === 60 ? "chagol-kando-15-lakh-goat-affair-60fps-bangla.srt" : "chagol-kando-15-lakh-goat-affair-bangla.srt";
+fs.writeFileSync(path.join(ROOT, srtName), srt);
 
 const overlaps = audioSegments.slice().sort((a, b) => a.t0 - b.t0).slice(1).map((seg, i, arr) => {
   const prev = audioSegments.slice().sort((a, b) => a.t0 - b.t0)[i];
   return { from: prev.id, to: seg.id, gap: seg.t0 - prev.t1 };
 });
-console.log(`timeline: ${frameCount} frames @${FPS}fps = ${timeline.outputDuration.toFixed(6)}s; ${scenes.length} scenes; ${audioSegments.length} voice clips; ${subtitleCues.length} subtitle cues`);
+console.log(`timeline: ${frameCount} frames @${FPS}fps (timing preserved on ${TIMING_FPS}fps grid) = ${timeline.outputDuration.toFixed(6)}s; ${scenes.length} scenes; ${audioSegments.length} voice clips; ${subtitleCues.length} subtitle cues`);
 console.log(`minimum voice gap: ${Math.min(...overlaps.map((x) => x.gap)).toFixed(6)}s`);

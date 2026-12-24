@@ -3,15 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { FF } from "./scripts/ffmpeg-path.mjs";
 const timeline = JSON.parse(fs.readFileSync("work/timeline.json", "utf8"));
-const out = "chagol-kando-15-lakh-goat-affair-1080x1920.mp4";
+const out = "chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4";
 execFileSync(FF, [
   "-y", "-hide_banner", "-loglevel", "warning",
-  "-i", "work/chagol-kando-silent.mp4",
+  "-i", "work/chagol-kando-60fps-silent.mp4",
   "-i", "work/audio/audio-master.wav",
   "-map", "0:v:0", "-map", "1:a:0",
   "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
   "-movflags", "+faststart", "-metadata", "title=The 15 Lakh Goat Affair | ১৫ লাখ টাকার ছাগল কাণ্ড",
-  "-metadata", "comment=Full seven-scene MAIN film. Natural-speed Bangla narration, offline deterministic canvas extraction, burned Bangla captions.",
+  "-metadata", "comment=Full seven-scene MAIN film. Clearer natural-speed Bangla VO, native 60 fps deterministic canvas extraction, burned Bangla captions.",
   "-shortest", out,
 ], { stdio: "inherit" });
 const probe = spawnSync(FF, ["-hide_banner", "-i", out], { encoding: "utf8" });

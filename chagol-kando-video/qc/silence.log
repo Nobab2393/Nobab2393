@@ -1,17 +1,19 @@
-Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'chagol-kando-15-lakh-goat-affair-1080x1920.mp4':
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4':
   Metadata:
     major_brand     : isom
     minor_version   : 512
     compatible_brands: isomiso2avc1mp41
     title           : The 15 Lakh Goat Affair | ১৫ লাখ টাকার ছাগল কাণ্ড
     encoder         : Lavf63.1.102
-    comment         : Full seven-scene MAIN film. Natural-speed Bangla narration, offline deterministic canvas extraction, burned Bangla captions.
-  Duration: 00:03:00.50, start: 0.000000, bitrate: 4380 kb/s
-  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709/unknown/unknown, progressive), 1080x1920, 4142 kb/s, 24 fps, 24 tbr, 12288 tbn (default)
+    comment         : Full seven-scene MAIN film. Clearer natural-speed Bangla VO, native 60 fps deterministic canvas extraction, burned Bangla captions.
+  Duration: 00:03:00.50, start: 0.000000, bitrate: 3877 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709/unknown/unknown, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 3632 kb/s, 60 fps, 60 tbr, 15360 tbn (default)
     Metadata:
       handler_name    : VideoHandler
       encoder         : Lavc63.1.102 libx264
-  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 231 kb/s (default)
+    Side data:
+      ICC Profile: (456 bytes)
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 232 kb/s (default)
     Metadata:
       handler_name    : SoundHandler
 Stream mapping:
@@ -23,79 +25,71 @@ Output #0, null, to 'pipe:':
     minor_version   : 512
     compatible_brands: isomiso2avc1mp41
     title           : The 15 Lakh Goat Affair | ১৫ লাখ টাকার ছাগল কাণ্ড
-    comment         : Full seven-scene MAIN film. Natural-speed Bangla narration, offline deterministic canvas extraction, burned Bangla captions.
+    comment         : Full seven-scene MAIN film. Clearer natural-speed Bangla VO, native 60 fps deterministic canvas extraction, burned Bangla captions.
     encoder         : Lavf63.1.102
   Stream #0:0(und): Audio: pcm_s16le, 48000 Hz, stereo, s16, 1536 kb/s (default)
     Metadata:
       encoder         : Lavc63.1.102 pcm_s16le
       handler_name    : SoundHandler
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 40.448563
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 40.857167 | silence_duration: 0.408604
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 43.904875
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 45.46775 | silence_duration: 1.562875
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 47.399333
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 47.838917 | silence_duration: 0.439583
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 52.127958
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 52.543125 | silence_duration: 0.415167
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 61.324458
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 61.736083 | silence_duration: 0.411625
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 63.805458
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 64.139562 | silence_duration: 0.334104
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 73.585021
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 75.145354 | silence_duration: 1.560333
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 82.132958
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 82.439792 | silence_duration: 0.306833
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 83.798812
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 84.266021 | silence_duration: 0.467208
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 91.298708
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 91.612896 | silence_duration: 0.314188
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 96.043604
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 96.326458 | silence_duration: 0.282854
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 97.478646
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 97.769208 | silence_duration: 0.290563
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 101.228667
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 101.644542 | silence_duration: 0.415875
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 102.214917
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 102.707417 | silence_duration: 0.4925
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 103.782167
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 105.352104 | silence_duration: 1.569937
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 107.68975
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 108.011583 | silence_duration: 0.321833
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 112.979292
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 113.619354 | silence_duration: 0.640062
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 119.321229
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 119.966208 | silence_duration: 0.644979
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 122.615333
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 122.870396 | silence_duration: 0.255062
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 127.664521
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 128.175792 | silence_duration: 0.511271
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 134.223146
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 134.652958 | silence_duration: 0.429812
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 140.153063
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 141.731896 | silence_duration: 1.578833
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 149.222292
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 149.713583 | silence_duration: 0.491292
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 151.677833
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 151.930104 | silence_duration: 0.252271
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 162.562708
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 163.232563 | silence_duration: 0.669854
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 166.455875
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 166.796146 | silence_duration: 0.340271
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 168.061667
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 168.380708 | silence_duration: 0.319042
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 169.096688
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 169.532354 | silence_duration: 0.435667
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 170.197312
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 172.232604 | silence_duration: 2.035292
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 172.872792
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 173.363208 | silence_duration: 0.490417
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 175.438187
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 175.908812 | silence_duration: 0.470625
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 176.444146
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 176.704771 | silence_duration: 0.260625
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 177.301146
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 177.643687 | silence_duration: 0.342542
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_start: 178.477187
-[Parsed_silencedetect_0 @ 0x7efc6c001c00] silence_end: 180.5 | silence_duration: 2.022813
-[out#0/null @ 0x55ce05db4440] video:0KiB audio:33844KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
-size=N/A time=00:03:00.50 bitrate=N/A speed= 386x elapsed=0:00:00.46    
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 40.453625
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 40.857146 | silence_duration: 0.403521
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 43.909937
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 45.465729 | silence_duration: 1.555792
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 47.400208
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 47.838292 | silence_duration: 0.438083
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 52.133854
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 52.539896 | silence_duration: 0.406042
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 61.324687
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 61.724604 | silence_duration: 0.399917
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 63.806104
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 64.138333 | silence_duration: 0.332229
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 73.595104
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 75.14475 | silence_duration: 1.549646
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 83.799937
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 84.263479 | silence_duration: 0.463542
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 91.303875
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 91.583792 | silence_duration: 0.279917
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 96.046625
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 96.310937 | silence_duration: 0.264313
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 101.236042
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 101.636625 | silence_duration: 0.400583
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 102.216417
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 102.707375 | silence_duration: 0.490958
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 103.786542
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 105.351479 | silence_duration: 1.564937
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 107.707979
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 108.000563 | silence_duration: 0.292583
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 112.988854
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 113.619062 | silence_duration: 0.630208
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 119.328417
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 119.900729 | silence_duration: 0.572313
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 127.665104
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 128.175771 | silence_duration: 0.510667
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 134.230562
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 134.652708 | silence_duration: 0.422146
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 140.153104
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 141.731875 | silence_duration: 1.578771
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 149.226271
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 149.710083 | silence_duration: 0.483812
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 162.601104
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 163.232 | silence_duration: 0.630896
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 166.470229
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 166.792604 | silence_duration: 0.322375
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 168.065917
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 168.32025 | silence_duration: 0.254333
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 169.09675
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 169.531396 | silence_duration: 0.434646
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 170.199333
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 172.231479 | silence_duration: 2.032146
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 172.875313
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 173.363208 | silence_duration: 0.487896
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 175.438687
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 175.908542 | silence_duration: 0.469854
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 176.444146
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 176.704292 | silence_duration: 0.260146
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 177.306667
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 177.643229 | silence_duration: 0.336562
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 178.4825
+[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 180.5 | silence_duration: 2.0175
+[out#0/null @ 0x56067c3b3300] video:0KiB audio:33844KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:03:00.50 bitrate=N/A speed= 598x elapsed=0:00:00.30    

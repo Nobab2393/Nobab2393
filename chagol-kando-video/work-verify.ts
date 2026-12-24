@@ -7,7 +7,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const FF = (await import("./scripts/ffmpeg-path.mjs")).FF;
 const timeline = JSON.parse(fs.readFileSync("work/timeline.json", "utf8"));
-const finalFile = "chagol-kando-15-lakh-goat-affair-1080x1920.mp4";
+const finalFile = "chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4";
 const run = (args: string[], log?: string) => {
   const r = spawnSync(FF, args, { encoding: "utf8", maxBuffer: 40 * 1024 * 1024 });
   const text = `${r.stdout || ""}${r.stderr || ""}`;
@@ -26,13 +26,15 @@ const stamp = (sec: number) => {
   const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60, z = ms % 1000;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(z).padStart(3, "0")}`;
 };
-const srt = fs.readFileSync("chagol-kando-15-lakh-goat-affair-bangla.srt", "utf8").trim();
+const srt = fs.readFileSync("chagol-kando-15-lakh-goat-affair-60fps-bangla.srt", "utf8").trim();
 const expectedSrt = timeline.subtitleCues.map((cue: any, i: number) => `${i + 1}\n${stamp(cue.t0)} --> ${stamp(cue.t1)}\n${cue.text}\n`).join("\n").trim();
 const frameLines = fs.readFileSync("work/video.framemd5", "utf8").split("\n").filter((line) => /^\d+,/.test(line));
 const hashes = frameLines.map((line) => line.split(",").pop()!.trim());
 const loudness = JSON.parse(fs.readFileSync("work/final-loudness.json", "utf8"));
 const containerLog = fs.readFileSync("work/final-container.log", "utf8");
-const containerSpecPass = /Video: h264/.test(containerLog) && /1080x1920/.test(containerLog) && /24 fps/.test(containerLog) && /Audio: aac/.test(containerLog) && /48000 Hz/.test(containerLog) && /stereo/.test(containerLog) && /Duration: 00:03:00\.50/.test(containerLog);
+const videoStream = containerLog.split("\n").find((line) => line.includes("Video:")) || "";
+const audioStream = containerLog.split("\n").find((line) => line.includes("Audio:")) || "";
+const containerSpecPass = /Video: h264/.test(videoStream) && /1080x1920/.test(videoStream) && /60 fps/.test(videoStream) && /Audio: aac/.test(audioStream) && /48000 Hz/.test(audioStream) && /stereo/.test(audioStream) && /Duration: 00:03:00\.50/.test(containerLog);
 const sortedAudio = [...timeline.audioSegments].sort((a: any, b: any) => a.t0 - b.t0);
 const gaps = sortedAudio.slice(1).map((seg: any, i: number) => Number((seg.t0 - sortedAudio[i].t1).toFixed(6)));
 

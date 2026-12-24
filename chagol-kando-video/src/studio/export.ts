@@ -60,7 +60,7 @@ export async function exportVideo(
   canvas.height = 1920;
   const c = canvas.getContext("2d");
   if (!c) throw new Error("Canvas could not be created.");
-  const stream = canvas.captureStream(24);
+  const stream = canvas.captureStream(60);
   let audio: HTMLAudioElement | undefined;
   let audioContext: AudioContext | undefined;
   if (options.audioUrl) {
@@ -141,7 +141,7 @@ export async function exportVideo(
     const tick = (now: number) => {
       if (!started) started = now;
       const elapsed = Math.min((now - started) / 1000, duration);
-      const currentFrame = Math.floor(elapsed * 24);
+      const currentFrame = Math.floor(elapsed * 60);
       if (currentFrame !== lastRendered) {
         const time = Math.min(first + elapsed, end - 0.001);
         const index = Math.max(0, sceneAtTime(scenes, time));

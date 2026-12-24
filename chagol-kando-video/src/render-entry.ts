@@ -7,6 +7,7 @@ declare global {
     __ready: boolean;
     __duration: number;
     __renderAt: (time: number) => Promise<string>;
+    __renderAtJpeg: (time: number, quality?: number) => Promise<string>;
     __applyScenes: (scenes: Scene[]) => void;
     __probeFrame: (time: number, subtitles: boolean) => Promise<string>;
     __probeSubtitle: (time: number) => Promise<{ changed: number; minX: number; minY: number; maxX: number; maxY: number }>;
@@ -32,7 +33,6 @@ async function draw(time: number, subtitles = true) {
   const index = sceneIndexAt(safe);
   context.setTransform(1, 0, 0, 1, 0, 0);
   renderScene(context, scenes[index], index, safe, { background, subtitles });
-  return canvas.toDataURL("image/png");
 }
 
 window.__duration = duration;
@@ -45,8 +45,18 @@ window.__applyScenes = (nextScenes) => {
   duration = scenes[scenes.length - 1].end;
   window.__duration = duration;
 };
-window.__renderAt = (time) => draw(time, true);
-window.__probeFrame = (time, subtitles) => draw(time, subtitles);
+window.__renderAt = async (time) => {
+  await draw(time, true);
+  return canvas.toDataURL("image/png");
+};
+window.__renderAtJpeg = async (time, quality = 0.98) => {
+  await draw(time, true);
+  return canvas.toDataURL("image/jpeg", quality);
+};
+window.__probeFrame = async (time, subtitles) => {
+  await draw(time, subtitles);
+  return canvas.toDataURL("image/png");
+};
 window.__probeSubtitle = async (time) => {
   await draw(time, true);
   const withSubtitles = context.getImageData(0, 0, canvas.width, canvas.height).data;

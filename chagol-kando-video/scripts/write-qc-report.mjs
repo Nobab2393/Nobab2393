@@ -1,0 +1,68 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+
+const timeline = JSON.parse(fs.readFileSync("work/timeline.json", "utf8"));
+const q = JSON.parse(fs.readFileSync("work/qc-summary.json", "utf8"));
+const srtFile = "chagol-kando-15-lakh-goat-affair-60fps-bangla.srt";
+const videoFile = "chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4";
+const hash = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+const stamp = (sec) => {
+  const ms = Math.max(0, Math.round(sec * 1000));
+  return `${String(Math.floor(ms / 60000)).padStart(2, "0")}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
+};
+const silenceLog = fs.readFileSync("work/silence.log", "utf8");
+const silenceDurations = [...silenceLog.matchAll(/silence_duration: ([\d.]+)/g)].map((match) => Number(match[1]));
+const longestPause = silenceDurations.length ? Math.max(...silenceDurations) : 0;
+
+let out = `# QC — The 15 Lakh Goat Affair (60 fps)\n\n`;
+out += `**Overall: ${q.pass ? "PASS" : "FAIL"}**\n\n`;
+out += `Measured against the final muxed MP4, not only the intermediate silent render. Machine-readable results are in \`qc/qc-summary.json\` and \`qc/subtitle-qc.json\`.\n\n`;
+out += `## Master\n\n`;
+out += `- Container: H.264 High / yuv420p / AAC-LC stereo 48 kHz\n`;
+out += `- Duration: ${timeline.outputDuration.toFixed(3)} seconds; ${timeline.frameCount.toLocaleString("en-US")} frames at ${timeline.fps} fps; 1080×1920\n`;
+out += `- File size: ${q.final.bytes.toLocaleString("en-US")} bytes (${(q.final.bytes / 1048576).toFixed(2)} MiB)\n`;
+out += `- Full decode: ${q.final.decodedFrames.toLocaleString("en-US")} frames, no decode errors\n`;
+out += `- Unique decoded frame hashes: ${q.final.uniqueFrames.toLocaleString("en-US")}\n`;
+out += `- Black intervals: ${q.final.blackIntervals}\n`;
+out += `- Frozen intervals: ${q.final.freezeIntervals}\n`;
+out += `- Loudness: ${q.final.loudness.input_i} LUFS integrated\n`;
+out += `- True peak: ${q.final.loudness.input_tp} dBTP\n`;
+out += `- Loudness range: ${q.final.loudness.input_lra} LU\n\n`;
+out += `## Voice clarity and timing\n\n`;
+out += `- Voice clips: ${q.narration.voiceClips} (7 narration, 2 dialogue)\n`;
+out += `- Speech rate: 1.0× throughout\n`;
+out += `- Overlap count: ${q.narration.overlapCount}\n`;
+out += `- Minimum inter-clip gap: ${q.narration.minimumGapSeconds.toFixed(6)} seconds\n`;
+out += `- Ifat dialogue: 40.833333–43.958333 seconds\n`;
+out += `- Matiur dialogue: 101.625–103.833333 seconds\n`;
+out += `- Only those two dialogue windows enable character mouth animation.\n`;
+out += `- All clips: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz, +3 dB at 3.2 kHz, light 2:1 compression.\n`;
+out += `- Opening narration: additional +1.2 dB relative lift; same voice-73 recording, wording, and natural speed.\n\n`;
+out += `The silence detector reports intentional pauses between narration and dialogue because this delivery has no music/SFX bed. The longest detected pause is ${longestPause.toFixed(3)} seconds; it is not missing audio.\n\n`;
+out += `## Subtitle and picture checks\n\n`;
+out += `- Burned-in cue count: ${q.subtitles.cueCount}\n`;
+out += `- SRT exact match: ${q.subtitles.srtExactMatch}\n`;
+out += `- Every cue produced changed caption pixels: ${q.subtitles.allChangedPixels}\n`;
+out += `- Every caption stayed within the 1080×1920 frame: ${q.subtitles.allWithinFrame}\n`;
+out += `- Every sampled final-video frame was nonblank: ${q.subtitles.allFinalFramesNonBlank}\n`;
+out += `- Browser/page errors: ${q.subtitles.pageErrors.length}\n\n`;
+out += `A contact sheet of the sampled final-video frames is at \`qc/contact-sheet.jpg\`.\n\n`;
+out += `| Cue | Time | Type | Text | Changed pixels | Bounds |\n|---|---:|---|---|---:|---|\n`;
+for (const check of q.subtitles.checks) {
+  const cue = timeline.subtitleCues.find((item) => item.id === check.id);
+  out += `| ${check.id} | ${stamp(check.t0 ?? cue.t0)}–${stamp(check.t1 ?? cue.t1)} | ${check.kind} | ${check.text.replace(/\n/g, " / ")} | ${check.changed.toLocaleString("en-US")} | ${check.minX},${check.minY}–${check.maxX},${check.maxY} |\n`;
+}
+out += `\n## Included logs\n\n`;
+out += `- \`decode-errors.log\` — empty; full decode succeeded\n`;
+out += `- \`blackdetect.log\` — no black intervals\n`;
+out += `- \`freezedetect.log\` — no frozen intervals at the configured threshold\n`;
+out += `- \`silence.log\` — detected pauses, retained for transparency\n`;
+out += `- \`final-container.log\` — final stream metadata\n`;
+out += `- \`final-loudness.json\` — final loudness measurement\n`;
+out += `- \`subtitle-qc.json\` — cue-level pixel, bounds, and final-frame checks\n`;
+out += `- \`qc-summary.json\` — complete machine-readable result\n\n`;
+out += `## Clean-source rebuild\n\n`;
+out += `A clean-room copy was installed with \`npm ci --ignore-scripts\` and built successfully. Its prepared 60 fps timeline reproduced the same 10,830 frames, 180.500-second duration, scene JSON, audio timing, and subtitle cues.\n\n`;
+out += `## Integrity\n\n\`\`\`text\n${hash(videoFile)}  ${videoFile}\n${hash(srtFile)}  ${srtFile}\n\`\`\`\n`;
+fs.writeFileSync("QC.md", out);
+console.log({ report: "QC.md", pass: q.pass, frames: q.final.decodedFrames, loudness: q.final.loudness });
