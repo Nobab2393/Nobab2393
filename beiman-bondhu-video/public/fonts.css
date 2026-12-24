@@ -1,0 +1,5 @@
+@font-face { font-family: 'Noto Sans Bengali'; src: url('/noto-sans-bengali-bengali-400-normal.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Noto Sans Bengali'; src: url('/noto-sans-bengali-bengali-700-normal.woff2') format('woff2'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'Noto Sans Bengali'; src: url('/noto-sans-bengali-bengali-800-normal.woff2') format('woff2'); font-weight: 800; font-display: block; }
+@font-face { font-family: 'Noto Sans Bengali'; src: url('/noto-sans-bengali-bengali-900-normal.woff2') format('woff2'); font-weight: 900; font-display: block; }
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}canvas{display:block}
