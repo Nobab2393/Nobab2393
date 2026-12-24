@@ -1,0 +1,14 @@
+[Script Info]
+Title: DEO Deadly Puzzle Thumbnail
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Thumb,Hind Siliguri,70,&H00FFFFFF&,&H0000FFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,4,2,5,50,50,0,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 2,0:00:00.00,0:00:02.00,Thumb,,0,0,0,,{\pos(540,1500)}{\c&H00FFFFFF&}তিনটি বোতাম,
+Dialogue: 2,0:00:00.00,0:00:02.00,Thumb,,0,0,0,,{\pos(540,1602)}{\c&H0064C8FF&}একটি ভুল,
+Dialogue: 2,0:00:00.00,0:00:02.00,Thumb,,0,0,0,,{\pos(540,1704)}{\c&H00FFFFFF&}মুক্তির শেষ সুযোগ!
