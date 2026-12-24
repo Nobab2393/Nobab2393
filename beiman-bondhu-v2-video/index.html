@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>বেইমান বন্ধুর নরক যন্ত্রণা! — 38.4s</title>
+    <style>
+      html,body{margin:0;min-height:100%;background:#0d0813;color:#fff;font-family:"Noto Sans Bengali",system-ui,sans-serif}
+      body{display:grid;place-items:center;padding:20px;box-sizing:border-box}
+      main{display:flex;gap:20px;align-items:flex-start;max-width:1200px;width:100%}
+      #wrap{width:min(100%,430px);flex:0 0 auto}
+      canvas{display:block;width:100%;height:auto;background:#000;border:4px solid #1c1226;border-radius:24px;box-shadow:0 30px 80px #0009}
+      #panel{padding:18px 4px;line-height:1.6;color:#ffffffc0}
+      #panel h1{font-size:24px;line-height:1.25;color:#ffe53b;margin:0 0 10px}
+      button,input{font:inherit}
+      button{background:#ffe53b;border:0;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer}
+      input[type=range]{width:100%;accent-color:#ffe53b}
+      code{color:#fff}
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="wrap">
+        <canvas id="c" width="1080" height="1920"></canvas>
+        <div id="panel">
+          <h1>বেইমান বন্ধুর নরক যন্ত্রণা!</h1>
+          <div>MAIN episode · 38.4 s · 1080×1920 · 24 fps</div>
+          <div style="margin-top:10px"><button id="play">▶ Play</button> <span id="time">0.00</span></div>
+          <input id="seek" type="range" min="0" max="38.4" step="0.001" value="0" />
+          <p>Frame-exact offline extraction surface. The picture uses the supplied animation; narration/SFX are mastered separately.</p>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

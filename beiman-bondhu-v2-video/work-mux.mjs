@@ -1,0 +1,16 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+const FF=process.env.FFMPEG_PATH||path.resolve('../mask-emperor-video/.venv/lib/python3.11/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2');
+const out='beiman-bondhu-narak-jontona-v2-1080x1920.mp4';
+execFileSync(FF,['-y','-hide_banner','-loglevel','warning','-i','work/beiman-bondhu-v2-silent.mp4','-i','work/audio/audio-master.wav','-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-ar','48000','-ac','2','-movflags','+faststart','-metadata','title=বেইমান বন্ধুর নরক যন্ত্রণা!','-metadata','comment=Latest 38.4s MAIN episode, frame-exact offline extraction with Bangla narration, SFX, music and burned subtitles.','-shortest',out],{stdio:'inherit'});
+const probe=spawnSync(FF,['-hide_banner','-i',out],{encoding:'utf8'});
+const info=`${probe.stdout||''}${probe.stderr||''}`;
+fs.writeFileSync('work/final-container.log',info);
+const loud=spawnSync(FF,['-hide_banner','-i',out,'-map','0:a:0','-af','loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json','-f','null','-'],{encoding:'utf8',maxBuffer:20*1024*1024});
+const text=`${loud.stdout||''}${loud.stderr||''}`;
+fs.writeFileSync('work/final-loudness.log',text);
+const m=text.match(/\{\s*"input_i"[\s\S]*?\}/);
+const final=m?JSON.parse(m[0]):null;
+fs.writeFileSync('work/final-loudness.json',JSON.stringify(final,null,2));
+console.log({out,bytes:fs.statSync(out).size,loudness:final});

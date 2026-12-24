@@ -1,0 +1,30 @@
+{
+  "name": "beiman-bondhu-narak-jontona-v2",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite --host 0.0.0.0 --port 5187",
+    "export:srt": "tsx work-export-srt.ts",
+    "master:audio": "node work-master-audio.mjs",
+    "mux": "node work-mux.mjs",
+    "prepare-project": "tsx work-prepare.ts",
+    "qc": "tsx work-verify.ts",
+    "render:soundtrack": "node render-soundtrack.mjs",
+    "render:video": "node render-video.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/baloo-da-2": "5.2.7",
+    "@fontsource/noto-sans-bengali": "5.3.1"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "@types/node": "22.15.3",
+    "playwright-core": "1.66.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  }
+}
