@@ -1,0 +1,33 @@
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'chagol-kando-15-lakh-goat-affair-1080x1920.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    title           : The 15 Lakh Goat Affair | ১৫ লাখ টাকার ছাগল কাণ্ড
+    encoder         : Lavf63.1.102
+    comment         : Full seven-scene MAIN film. Natural-speed Bangla narration, offline deterministic canvas extraction, burned Bangla captions.
+  Duration: 00:03:00.50, start: 0.000000, bitrate: 4380 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709/unknown/unknown, progressive), 1080x1920, 4142 kb/s, 24 fps, 24 tbr, 12288 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 231 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    title           : The 15 Lakh Goat Affair | ১৫ লাখ টাকার ছাগল কাণ্ড
+    comment         : Full seven-scene MAIN film. Natural-speed Bangla narration, offline deterministic canvas extraction, burned Bangla captions.
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(tv, bt709/unknown/unknown, progressive), 1080x1920, q=2-31, 200 kb/s, 24 fps, 24 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 wrapped_avframe
+      handler_name    : VideoHandler
+frame=   79 fps=0.0 q=-0.0 size=N/A time=00:00:03.29 bitrate=N/A speed=6.58x elapsed=0:00:00.50    frame=  168 fps=168 q=-0.0 size=N/A time=00:00:07.00 bitrate=N/A speed=   7x elapsed=0:00:01.00    frame=  253 fps=169 q=-0.0 size=N/A time=00:00:10.54 bitrate=N/A speed=7.03x elapsed=0:00:01.50    frame=  342 fps=171 q=-0.0 size=N/A time=00:00:14.25 bitrate=N/A speed=7.12x elapsed=0:00:02.00    frame=  437 fps=175 q=-0.0 size=N/A time=00:00:18.20 bitrate=N/A speed=7.28x elapsed=0:00:02.50    frame=  526 fps=175 q=-0.0 size=N/A time=00:00:21.91 bitrate=N/A speed= 7.3x elapsed=0:00:03.00    frame=  635 fps=181 q=-0.0 size=N/A time=00:00:26.45 bitrate=N/A speed=7.56x elapsed=0:00:03.50    frame=  753 fps=188 q=-0.0 size=N/A time=00:00:31.37 bitrate=N/A speed=7.84x elapsed=0:00:04.00    frame=  856 fps=190 q=-0.0 size=N/A time=00:00:35.66 bitrate=N/A speed=7.92x elapsed=0:00:04.50    frame=  958 fps=192 q=-0.0 size=N/A time=00:00:39.91 bitrate=N/A speed=7.98x elapsed=0:00:05.00    frame= 1054 fps=192 q=-0.0 size=N/A time=00:00:43.91 bitrate=N/A speed=7.98x elapsed=0:00:05.50    frame= 1250 fps=208 q=-0.0 size=N/A time=00:00:52.08 bitrate=N/A speed=8.68x elapsed=0:00:06.00    frame= 1466 fps=225 q=-0.0 size=N/A time=00:01:01.08 bitrate=N/A speed=9.39x elapsed=0:00:06.50    frame= 1685 fps=241 q=-0.0 size=N/A time=00:01:10.20 bitrate=N/A speed=  10x elapsed=0:00:07.00    frame= 1895 fps=253 q=-0.0 size=N/A time=00:01:18.95 bitrate=N/A speed=10.5x elapsed=0:00:07.50    frame= 2074 fps=259 q=-0.0 size=N/A time=00:01:26.41 bitrate=N/A speed=10.8x elapsed=0:00:08.00    frame= 2268 fps=267 q=-0.0 size=N/A time=00:01:34.50 bitrate=N/A speed=11.1x elapsed=0:00:08.50    frame= 2455 fps=273 q=-0.0 size=N/A time=00:01:42.29 bitrate=N/A speed=11.4x elapsed=0:00:09.00    frame= 2648 fps=279 q=-0.0 size=N/A time=00:01:50.33 bitrate=N/A speed=11.6x elapsed=0:00:09.50    frame= 2845 fps=284 q=-0.0 size=N/A time=00:01:58.54 bitrate=N/A speed=11.9x elapsed=0:00:10.00    frame= 3036 fps=289 q=-0.0 size=N/A time=00:02:06.50 bitrate=N/A speed=  12x elapsed=0:00:10.50    frame= 3173 fps=288 q=-0.0 size=N/A time=00:02:12.20 bitrate=N/A speed=  12x elapsed=0:00:11.00    frame= 3278 fps=285 q=-0.0 size=N/A time=00:02:16.58 bitrate=N/A speed=11.9x elapsed=0:00:11.50    frame= 3378 fps=281 q=-0.0 size=N/A time=00:02:20.75 bitrate=N/A speed=11.7x elapsed=0:00:12.00    frame= 3476 fps=278 q=-0.0 size=N/A time=00:02:24.83 bitrate=N/A speed=11.6x elapsed=0:00:12.50    frame= 3573 fps=275 q=-0.0 size=N/A time=00:02:28.87 bitrate=N/A speed=11.4x elapsed=0:00:13.00    frame= 3665 fps=271 q=-0.0 size=N/A time=00:02:32.70 bitrate=N/A speed=11.3x elapsed=0:00:13.50    frame= 3765 fps=269 q=-0.0 size=N/A time=00:02:36.87 bitrate=N/A speed=11.2x elapsed=0:00:14.00    frame= 3855 fps=266 q=-0.0 size=N/A time=00:02:40.62 bitrate=N/A speed=11.1x elapsed=0:00:14.50    frame= 3939 fps=263 q=-0.0 size=N/A time=00:02:44.12 bitrate=N/A speed=10.9x elapsed=0:00:15.00    frame= 4039 fps=260 q=-0.0 size=N/A time=00:02:48.29 bitrate=N/A speed=10.9x elapsed=0:00:15.50    frame= 4132 fps=258 q=-0.0 size=N/A time=00:02:52.16 bitrate=N/A speed=10.8x elapsed=0:00:16.00    frame= 4218 fps=256 q=-0.0 size=N/A time=00:02:55.75 bitrate=N/A speed=10.6x elapsed=0:00:16.50    frame= 4295 fps=253 q=-0.0 size=N/A time=00:02:58.95 bitrate=N/A speed=10.5x elapsed=0:00:17.00    [out#0/null @ 0x558701f30440] video:1794KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame= 4332 fps=252 q=-0.0 Lsize=N/A time=00:03:00.50 bitrate=N/A speed=10.5x elapsed=0:00:17.18    

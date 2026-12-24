@@ -1,0 +1,221 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { initialScenes, type Scene } from "./src/data/project";
+
+const ROOT = process.cwd();
+const FF = (await import("./scripts/ffmpeg-path.mjs")).FF;
+if (!fs.existsSync(FF)) throw new Error(`ffmpeg not found: ${FF}`);
+const FPS = 24;
+const OUT = path.join(ROOT, "work/audio/voices");
+fs.mkdirSync(OUT, { recursive: true });
+
+function wavDuration(file: string) {
+  const b = fs.readFileSync(file);
+  if (b.toString("ascii", 0, 4) !== "RIFF" || b.toString("ascii", 8, 12) !== "WAVE") throw new Error(`Not WAV: ${file}`);
+  const sampleRate = b.readUInt32LE(24);
+  const channels = b.readUInt16LE(22);
+  const bits = b.readUInt16LE(34);
+  let off = 12;
+  while (off + 8 <= b.length) {
+    const id = b.toString("ascii", off, off + 4);
+    const size = b.readUInt32LE(off + 4);
+    if (id === "data") return size / (sampleRate * channels * (bits / 8));
+    off += 8 + size + (size % 2);
+  }
+  throw new Error(`No data chunk: ${file}`);
+}
+
+function trimSilence(raw: string) {
+  const duration = wavDuration(raw);
+  const run = spawnSync(FF, ["-hide_banner", "-i", raw, "-af", "silencedetect=noise=-45dB:d=0.1", "-f", "null", "-"], { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 });
+  const log = `${run.stdout || ""}${run.stderr || ""}`;
+  const events: { kind: string; at: number }[] = [];
+  for (const line of log.split("\n")) {
+    let m = line.match(/silence_start:\s*([\d.]+)/);
+    if (m) events.push({ kind: "start", at: Number(m[1]) });
+    m = line.match(/silence_end:\s*([\d.]+)/);
+    if (m) events.push({ kind: "end", at: Number(m[1]) });
+  }
+  let leadEnd = 0;
+  if (events[0]?.kind === "start" && events[0].at <= 0.15 && events[1]?.kind === "end") leadEnd = events[1].at;
+  let trailStart = duration;
+  const last = events[events.length - 1];
+  const prev = events[events.length - 2];
+  if (last?.kind === "end" && last.at >= duration - 0.04 && prev?.kind === "start") trailStart = prev.at;
+  const sourceStart = Math.max(0, leadEnd - 0.02);
+  const sourceEnd = Math.min(duration, trailStart + 0.04);
+  return { rawDuration: duration, sourceStart, sourceEnd, activeDuration: sourceEnd - sourceStart, silenceLog: log };
+}
+
+const sourceAudio = [
+  ...Array.from({ length: 7 }, (_, i) => ({
+    id: `scene-${i + 1}-narration`,
+    sceneIndex: i,
+    kind: "narration",
+    raw: path.join(ROOT, `voice-raw/narration-scene-${i + 1}.wav`),
+    voiceId: "voice-73",
+    text: initialScenes[i].narration,
+  })),
+  {
+    id: "ifat-dialogue",
+    sceneIndex: 1,
+    kind: "dialogue",
+    raw: path.join(ROOT, "voice-raw/ifat-16-20.wav"),
+    voiceId: "voice-74",
+    text: initialScenes[1].dialogue!.text,
+  },
+  {
+    id: "matiur-dialogue",
+    sceneIndex: 3,
+    kind: "dialogue",
+    raw: path.join(ROOT, "voice-raw/matiur-51-54.wav"),
+    voiceId: "voice-75",
+    text: initialScenes[3].dialogue!.text,
+  },
+];
+
+const processed = new Map<string, any>();
+for (const clip of sourceAudio) {
+  if (!fs.existsSync(clip.raw)) throw new Error(`Missing voice recording: ${clip.raw}`);
+  const info = trimSilence(clip.raw);
+  const file = path.join(OUT, `${clip.id}.wav`);
+  const fadeOut = Math.max(0, info.activeDuration - 0.012);
+  const filter = [
+    `atrim=start=${info.sourceStart.toFixed(6)}:end=${info.sourceEnd.toFixed(6)}`,
+    "asetpts=PTS-STARTPTS",
+    "aresample=48000",
+    "highpass=f=60",
+    "lowpass=f=15000",
+    "afade=t=in:st=0:d=0.005",
+    `afade=t=out:st=${fadeOut.toFixed(6)}:d=0.012`,
+  ].join(",");
+  execFileSync(FF, ["-y", "-hide_banner", "-loglevel", "error", "-i", clip.raw, "-af", filter, "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", file]);
+  const actualDuration = wavDuration(file);
+  processed.set(clip.id, { ...clip, ...info, file, actualDuration, rate: 1 });
+  fs.writeFileSync(path.join(ROOT, `work/audio/${clip.id}-silence.log`), info.silenceLog);
+  console.log(`${clip.id}: raw=${info.rawDuration.toFixed(3)}s active=${info.activeDuration.toFixed(3)}s final=${actualDuration.toFixed(3)}s @1.000x`);
+}
+
+const scenes: Scene[] = initialScenes.map((scene) => ({
+  ...scene,
+  settings: { ...scene.settings },
+  dialogue: scene.dialogue ? { ...scene.dialogue } : undefined,
+}));
+const audioSegments: any[] = [];
+let cursorFrame = 0;
+
+for (let i = 0; i < scenes.length; i++) {
+  const narration = processed.get(`scene-${i + 1}-narration`);
+  const startFrame = cursorFrame;
+  const narrationStartFrame = startFrame + 12;
+  const narrationFrames = Math.ceil(narration.actualDuration * FPS - 1e-7);
+  const narrationEndFrame = narrationStartFrame + narrationFrames;
+  let lastAudibleFrame = narrationEndFrame;
+
+  audioSegments.push({
+    id: narration.id,
+    sceneId: scenes[i].id,
+    sceneIndex: i,
+    kind: "narration",
+    voiceId: narration.voiceId,
+    text: narration.text,
+    file: path.relative(ROOT, narration.file),
+    t0: narrationStartFrame / FPS,
+    t1: narrationEndFrame / FPS,
+    sourceDuration: narration.rawDuration,
+    activeDuration: narration.activeDuration,
+    actualDuration: narration.actualDuration,
+    rate: 1,
+  });
+
+  if (scenes[i].dialogue) {
+    const dialogue = processed.get(i === 1 ? "ifat-dialogue" : "matiur-dialogue");
+    const dialogueStartFrame = narrationEndFrame + 8;
+    const dialogueFrames = Math.ceil(dialogue.actualDuration * FPS - 1e-7);
+    const dialogueEndFrame = dialogueStartFrame + dialogueFrames;
+    scenes[i].dialogue = {
+      ...scenes[i].dialogue!,
+      at: dialogueStartFrame / FPS,
+      until: dialogueEndFrame / FPS,
+    };
+    audioSegments.push({
+      id: dialogue.id,
+      sceneId: scenes[i].id,
+      sceneIndex: i,
+      kind: "dialogue",
+      voiceId: dialogue.voiceId,
+      text: dialogue.text,
+      file: path.relative(ROOT, dialogue.file),
+      t0: dialogueStartFrame / FPS,
+      t1: dialogueEndFrame / FPS,
+      sourceDuration: dialogue.rawDuration,
+      activeDuration: dialogue.activeDuration,
+      actualDuration: dialogue.actualDuration,
+      rate: 1,
+    });
+    lastAudibleFrame = dialogueEndFrame;
+  }
+
+  const postFrames = i === 0 ? 30 : i === 5 ? 36 : i === 6 ? 48 : 24;
+  const endFrame = lastAudibleFrame + postFrames;
+  scenes[i].start = startFrame / FPS;
+  scenes[i].end = endFrame / FPS;
+  cursorFrame = endFrame;
+}
+
+const subtitleCues: any[] = [];
+for (let i = 0; i < scenes.length; i++) {
+  const scene = scenes[i];
+  const add = (kind: string, text: string, t0: number, t1: number) => {
+    subtitleCues.push({ id: `${scene.id}-${kind}-${subtitleCues.length + 1}`, sceneId: scene.id, sceneIndex: i, kind, text, t0, t1 });
+  };
+  if (!scene.dialogue) {
+    add("caption", scene.caption, scene.start, scene.end);
+  } else {
+    const dialogueText = scene.dialogue.character === "Ifat"
+      ? "পনেরো লাখের ছাগল,\nবারো লাখে পেয়ে গেছি!"
+      : "“ও আমার ছেলে না!”";
+    add("caption", scene.caption, scene.start, scene.dialogue.at);
+    add("dialogue", dialogueText, scene.dialogue.at, scene.dialogue.until);
+    add("caption", scene.caption, scene.dialogue.until, scene.end);
+  }
+}
+
+const frameCount = cursorFrame;
+const timeline = {
+  id: "chagol-kando-15-lakh-goat-affair",
+  title: "The 15 Lakh Goat Affair / ১৫ লাখ টাকার ছাগল কাণ্ড",
+  sourceDuration: initialScenes[initialScenes.length - 1].end,
+  fps: FPS,
+  frameCount,
+  outputDuration: frameCount / FPS,
+  width: 1080,
+  height: 1920,
+  scenes,
+  audioSegments,
+  subtitleCues,
+  voices: { narrator: "voice-73", ifat: "voice-74", matiur: "voice-75" },
+  speechRate: 1,
+};
+fs.mkdirSync(path.join(ROOT, "work"), { recursive: true });
+fs.writeFileSync(path.join(ROOT, "work/timeline.json"), JSON.stringify(timeline, null, 2));
+fs.writeFileSync(path.join(ROOT, "work/program.json"), JSON.stringify({ scenes, duration: timeline.outputDuration }, null, 2));
+
+const stamp = (sec: number) => {
+  const ms = Math.max(0, Math.round(sec * 1000));
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor(ms / 60000) % 60;
+  const s = Math.floor(ms / 1000) % 60;
+  const z = ms % 1000;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(z).padStart(3, "0")}`;
+};
+const srt = subtitleCues.map((cue, i) => `${i + 1}\n${stamp(cue.t0)} --> ${stamp(cue.t1)}\n${cue.text}\n`).join("\n");
+fs.writeFileSync(path.join(ROOT, "chagol-kando-15-lakh-goat-affair-bangla.srt"), srt);
+
+const overlaps = audioSegments.slice().sort((a, b) => a.t0 - b.t0).slice(1).map((seg, i, arr) => {
+  const prev = audioSegments.slice().sort((a, b) => a.t0 - b.t0)[i];
+  return { from: prev.id, to: seg.id, gap: seg.t0 - prev.t1 };
+});
+console.log(`timeline: ${frameCount} frames @${FPS}fps = ${timeline.outputDuration.toFixed(6)}s; ${scenes.length} scenes; ${audioSegments.length} voice clips; ${subtitleCues.length} subtitle cues`);
+console.log(`minimum voice gap: ${Math.min(...overlaps.map((x) => x.gap)).toFixed(6)}s`);

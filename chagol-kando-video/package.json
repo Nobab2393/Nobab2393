@@ -1,0 +1,46 @@
+{
+  "name": "chagol-kando-15-lakh-goat-affair",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5188",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5189",
+    "render:prepare": "tsx work-prepare.ts",
+    "render:video": "node render-video.mjs",
+    "master:audio": "node work-master-audio.mjs",
+    "mux": "node work-mux.mjs",
+    "qc": "tsx work-verify.ts",
+    "join:video": "node work-join.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.2.8",
+    "@fontsource/manrope": "5.2.8",
+    "@fontsource/noto-sans-bengali": "5.2.8",
+    "clsx": "2.1.1",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.96.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwind-merge": "3.4.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@playwright/test": "^1.66.1",
+    "@sparticuz/chromium": "158.0.1",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.1",
+    "playwright-core": "1.66.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "4.1.17",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "2.3.0"
+  }
+}
