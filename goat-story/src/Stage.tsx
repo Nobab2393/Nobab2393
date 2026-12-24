@@ -74,7 +74,7 @@ function Subtitles({ t }: { t: number }) {
   const text = d ? `“${d.text}”` : v?.text;
   if (!text) return null;
   const lines = wrap(text, d ? 20 : 26);
-  const h = lines.length * 70 + 40;
+  const h = lines.length * 54 + 32;
   const y0 = 1560 - h;
   return (
     <g>
@@ -86,7 +86,7 @@ function Subtitles({ t }: { t: number }) {
         </g>
       )}
       {lines.map((ln, i) => (
-        <text key={i} x={540} y={y0 + 66 + i * 70} textAnchor="middle" fontSize={52} fontWeight={700} fill={d ? "#ffe86a" : "#ffffff"}>
+        <text key={i} x={540} y={y0 + 49 + i * 54} textAnchor="middle" fontSize={40} fontWeight={700} fill={d ? "#ffe86a" : "#ffffff"}>
           {ln}
         </text>
       ))}

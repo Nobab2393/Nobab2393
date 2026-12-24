@@ -9,3 +9,5 @@ SVG was rasterized at 540×960 and upscaled to 1080×1920. Emoji use a monochrom
 ## Reproduction
 
 Install the Node dependencies with `npm ci`, provide Python numpy, scipy and imageio-ffmpeg, create `work/`, run `python prep.py`. Configure fontconfig to include `src/fonts` and `../deadly-puzzle-extract/public` for emoji and Bengali fonts. Set `FFMPEG` to the imageio-ffmpeg executable and run `npx tsx render.tsx`. Write source CUES to `work/events.json` using `npx tsx -e "import {CUES} from './src/timeline';import fs from 'node:fs';fs.writeFileSync('work/events.json',JSON.stringify(CUES));"`; then run `python mix.py`. Narration clips are in `audio/`.
+
+The small-subtitle revision reduces dialogue and narration subtitle text from 52 to 40 logical pixels; other overlays remain unchanged.
