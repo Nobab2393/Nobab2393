@@ -19,7 +19,7 @@ SHA-256: \`${(await import('node:crypto')).createHash('sha256').update(fs.readFi
 - Integrated loudness **${qc.integratedLufs.toFixed(1)} LUFS**; true peak **${qc.truePeakDbfs.toFixed(1)} dBFS**
 - File size **${(qc.bytes / 1048576).toFixed(2)} MiB**
 - Full source Web Audio sound design, separately generated **voice-73** narration, smaller fully Bangla burned-in canvas captions, and matching seven-cue Bangla SRT
-- Caption revision: narration 31→25 px, SFX 40/50→34 px, CTA 21→18 px on the authored 540×960 canvas; Latin “Zzzzzzt—CLACK!” localized as “জিপ—ক্ল্যাক!”; all caption timings unchanged
+- Caption revision: narration 31→20 px, SFX 40/50→26 px, CTA 21→15 px on the authored 540×960 canvas; Latin “Zzzzzzt—CLACK!” localized as “জিপ—ক্ল্যাক!”; all caption timings unchanged
 
 ## Narration fitting (picture and caption timing unchanged)
 

@@ -26,7 +26,7 @@ Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High
 | `main.tsx` | `src/main.tsx` |
 | `cn.ts` | `src/cn.ts` |
 
-`original-source/` preserves the uploads byte-for-byte. Production adds an optional `overlays` flag on `Film.render` (mastering uses the default `true`) and applies the requested caption revision: the Latin SFX caption `Zzzzzzt—CLACK!` becomes **জিপ—ক্ল্যাক!**, narration is reduced from 31 px to 25 px, SFX captions from 40/50 px to 34 px, and CTA text from 21 px to 18 px on the authored 540×960 canvas. Caption windows, narration, picture, and audio timing are unchanged.
+`original-source/` preserves the uploads byte-for-byte. Production adds an optional `overlays` flag on `Film.render` (mastering uses the default `true`) and applies the requested caption revision: the Latin SFX caption `Zzzzzzt—CLACK!` becomes **জিপ—ক্ল্যাক!**, narration is reduced from 31 px to 20 px, SFX captions from 40/50 px to 26 px, and CTA text from 21 px to 15 px on the authored 540×960 canvas. Caption windows, narration, picture, and audio timing are unchanged.
 
 ## Timeline
 
