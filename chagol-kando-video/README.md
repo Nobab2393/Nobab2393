@@ -21,13 +21,13 @@ Frame-exact offline extraction of the complete **MAIN film** from the supplied C
 | Audio | AAC-LC, 48 kHz, stereo |
 | Voice | 7 Bangla narration clips + 2 dialogue clips, all 1.0× |
 | Subtitles | 11 burned-in cues + matching Bangla SRT |
-| Loudness | **−16.03 LUFS**, **−2.19 dBTP** |
+| Loudness | **−16.01 LUFS**, **−2.33 dBTP** |
 | Decode | 10,830 frames, 10,830 unique frame hashes, no errors |
 | Black/freeze checks | No black or frozen intervals detected |
 
 The original authored timeline was 120 seconds. The approved **natural-audio retime** extended it to 180.5 seconds rather than accelerating or truncating the script. The 60 fps version preserves the same scene, dialogue, and subtitle timing. There is no music or SFX bed.
 
-The revised VO uses gentle mud reduction and presence EQ on all nine clips with light compression. The **first 0–34 seconds** receive an additional −1 dB mud cut, +2 dB presence lift, and +2.3 dB VO gain. Scene 2 returns smoothly to the standard chain over 0.5 seconds after the 34-second mark. Voices, wording, natural speech speed, and timing are unchanged.
+The revised VO uses gentle mud reduction and presence EQ on all nine clips with light compression. The **first 0–34 seconds** receive 24 dB adaptive FFT denoising, an additional −1 dB mud cut, +2 dB presence lift, and +2.3 dB VO gain. Scene 2 returns smoothly to the standard chain over 0.5 seconds after the 34-second mark. Voices, wording, natural speech speed, and timing are unchanged.
 
 ## Retimed scene map
 

@@ -83,6 +83,7 @@ const pairMix = modernAmix
   ? "amix=inputs=2:duration=longest:normalize=0"
   : "amix=inputs=2:duration=longest,volume=2";
 const extraClarity = [
+  "afftdn=nr=24:nf=-65:tn=1:gs=5",
   "equalizer=f=250:t=q:w=1.0:g=-1",
   "equalizer=f=3200:t=q:w=1.0:g=2",
   "volume=1.3",

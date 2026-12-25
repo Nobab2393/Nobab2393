@@ -8,14 +8,14 @@ Measured against the final muxed MP4, not only the intermediate silent render. M
 
 - Container: H.264 High / yuv420p / AAC-LC stereo 48 kHz
 - Duration: 180.500 seconds; 10,830 frames at 60 fps; 1080×1920
-- File size: 87,491,815 bytes (83.44 MiB)
+- File size: 87,489,221 bytes (83.44 MiB)
 - Full decode: 10,830 frames, no decode errors
 - Unique decoded frame hashes: 10,830
 - Black intervals: 0
 - Frozen intervals: 0
-- Loudness: -16.03 LUFS integrated
-- True peak: -2.19 dBTP
-- Loudness range: 9.50 LU
+- Loudness: -16.01 LUFS integrated
+- True peak: -2.33 dBTP
+- Loudness range: 9.60 LU
 
 ## Voice clarity and timing
 
@@ -27,7 +27,7 @@ Measured against the final muxed MP4, not only the intermediate silent render. M
 - Matiur dialogue: 101.625–103.833333 seconds
 - Only those two dialogue windows enable character mouth animation.
 - All clips: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz, +3 dB at 3.2 kHz, light 2:1 compression.
-- First 0–34 seconds: additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB VO lift for clearer, more forward narration.
+- First 0–34 seconds: 24 dB adaptive FFT denoise, additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB VO lift for clearer, more forward narration.
 - The scene-2 narration returns to the standard chain through a 0.500-second equal-power transition ending at 34.500 seconds.
 - All voices, wording, and natural speech speed are unchanged.
 
@@ -76,6 +76,6 @@ A clean-room copy was installed with `npm ci --ignore-scripts` and built success
 ## Integrity
 
 ```text
-6dce5adc1c2f9b5b997c98cfca4f4a3ef15b6fa82780f9bf772409baeffffa4d  chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4
+e31cd4494f19edc0bddf96c54dc9fc5bce884bdde73d2115a1e53f7a5ffdd233  chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4
 e179e2b4efe981245fa7ba07fef4c2e5fddb3bdc41fc1fbabce9870c4cb7b345  chagol-kando-15-lakh-goat-affair-60fps-bangla.srt
 ```
