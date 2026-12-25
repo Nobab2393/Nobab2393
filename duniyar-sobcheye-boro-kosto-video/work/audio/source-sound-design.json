@@ -1,0 +1,8 @@
+{
+  "sampleRate": 48000,
+  "channels": 2,
+  "frames": 1488000,
+  "scheduledLeadIn": 0.12,
+  "bytes": 5952044,
+  "errors": []
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "line": 1,
+    "text": "তোমরা ভাবো প্রেমে ছ্যাঁকা খাওয়াটাই দুনিয়ার সবচেয়ে বড় কষ্ট? নাহ ভাই...",
+    "voice": "voice-73",
+    "raw": "voice-raw/line-01.mp3",
+    "rawDuration": 6.16,
+    "trimmedDuration": 5.438937,
+    "sourceWindow": {
+      "start": 0.5,
+      "end": 3.95,
+      "duration": 3.45
+    },
+    "mixCue": {
+      "start": 0.54,
+      "end": 3.91,
+      "duration": 3.37
+    },
+    "tempo": 1.613928,
+    "sourceGain": 1,
+    "sourcePitch": 0.6,
+    "fitted": "work/audio/line-01-fitted.wav"
+  },
+  {
+    "line": 2,
+    "text": "প্রিয় মানুষটার বিয়ে হয়ে যাওয়া, পকেট খালি থাকা, আর ক্যারিয়ার ধ্বংস হওয়া—এসব কষ্ট একদিকে...",
+    "voice": "voice-73",
+    "raw": "voice-raw/line-02.mp3",
+    "rawDuration": 7.52,
+    "trimmedDuration": 7.044729,
+    "sourceWindow": {
+      "start": 4.35,
+      "end": 10.9,
+      "duration": 6.55
+    },
+    "mixCue": {
+      "start": 4.39,
+      "end": 10.86,
+      "duration": 6.47
+    },
+    "tempo": 1.08883,
+    "sourceGain": 1,
+    "sourcePitch": 0.6,
+    "fitted": "work/audio/line-02-fitted.wav"
+  },
+  {
+    "line": 3,
+    "text": "...আর তাড়াহুড়োয় চেইনের মাঝে জাস্ট এক মিলিমিটার চামড়া আটকে যাওয়া আরেকদিকে! ওই মুহূর্তে পুরো দুনিয়া স্তব্ধ হয়ে যায়!",
+    "voice": "voice-73",
+    "raw": "voice-raw/line-03.mp3",
+    "rawDuration": 9.32,
+    "trimmedDuration": 8.732396,
+    "sourceWindow": {
+      "start": 18.4,
+      "end": 24.9,
+      "duration": 6.5
+    },
+    "mixCue": {
+      "start": 18.44,
+      "end": 24.86,
+      "duration": 6.42
+    },
+    "tempo": 1.360186,
+    "sourceGain": 0.6,
+    "sourcePitch": 0.5,
+    "fitted": "work/audio/line-03-fitted.wav"
+  },
+  {
+    "line": 4,
+    "text": "টানলে জান যায়, নামালে চামড়া যায়! এই নীরব কান্না শুধু ছেলেরাই বুঝবে!",
+    "voice": "voice-73",
+    "raw": "voice-raw/line-04.mp3",
+    "rawDuration": 7.04,
+    "trimmedDuration": 6.387062,
+    "sourceWindow": {
+      "start": 26.05,
+      "end": 29.85,
+      "duration": 3.8
+    },
+    "mixCue": {
+      "start": 26.09,
+      "end": 29.81,
+      "duration": 3.72
+    },
+    "tempo": 1.716952,
+    "sourceGain": 1,
+    "sourcePitch": 0.7,
+    "fitted": "work/audio/line-04-fitted.wav"
+  }
+]

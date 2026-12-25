@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@fontsource/hind-siliguri/bengali-500.css";
+@import "@fontsource/hind-siliguri/bengali-700.css";
+
+:root { font-family: "Hind Siliguri", "Noto Sans Bengali", "Kalpurush", system-ui, sans-serif; }
+body { margin: 0; background: #0d0916; color: #fff; }

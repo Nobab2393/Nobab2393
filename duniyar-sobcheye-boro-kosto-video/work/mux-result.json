@@ -1,0 +1,32 @@
+{
+  "output": "duniyar-sobcheye-boro-kosto-30s-60fps-1080x1920.mp4",
+  "bytes": 20797190,
+  "measured": {
+    "input_i": "-16.79",
+    "input_tp": "1.37",
+    "input_lra": "5.50",
+    "input_thresh": "-27.18",
+    "output_i": "-16.44",
+    "output_tp": "-2.50",
+    "output_lra": "5.50",
+    "output_thresh": "-26.85",
+    "normalization_type": "dynamic",
+    "target_offset": "0.44"
+  },
+  "loudnorm": "loudnorm=I=-16:TP=-2.5:LRA=11:measured_I=-16.79:measured_TP=1.37:measured_LRA=5.50:measured_thresh=-27.18:offset=0.44:linear=true:print_format=summary",
+  "premix": "work/audio/premix-48k-stereo.wav",
+  "master": "work/audio/master-48k-stereo.wav",
+  "decode": [
+    "Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'duniyar-sobcheye-boro-kosto-30s-60fps-1080x1920.mp4':",
+    "  Duration: 00:00:30.00, start: 0.000000, bitrate: 5545 kb/s",
+    "  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5340 kb/s, 60 fps, 60 tbr, 15360 tbn (default)",
+    "  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 191 kb/s (default)",
+    "Stream mapping:",
+    "  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))",
+    "  Stream #0:1 -> #1:0 (aac (native) -> pcm_s16le (native))",
+    "Output #1, null, to 'pipe:':",
+    "  Stream #1:0(und): Audio: pcm_s16le, 48000 Hz, stereo, s16, 1536 kb/s (default)",
+    "Output #0, null, to 'pipe:':",
+    "  Stream #0:0(und): Video: wrapped_avframe, yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], q=2-31, 200 kb/s, 60 fps, 60 tbn (default)"
+  ]
+}
