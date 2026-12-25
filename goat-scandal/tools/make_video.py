@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 W, H, DUR = 1080, 1920, 120.0
 FPS = 24
+CRF = "20"
 
 
 def read_exact(fh, n):
@@ -25,7 +26,7 @@ def read_exact(fh, n):
 
 
 def main():
-    global FPS
+    global FPS, CRF
     out = os.path.join(ROOT, "build", "goat-raw.mp4")
     args = sys.argv[1:]
     for i, a in enumerate(args):
@@ -33,6 +34,8 @@ def main():
             out = args[i + 1]
         elif a == "--fps":
             FPS = int(args[i + 1])
+        elif a == "--crf":
+            CRF = str(args[i + 1])
     os.makedirs(os.path.dirname(out), exist_ok=True)
     ff = subprocess.run([sys.executable, "-c", "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"],
                         capture_output=True, text=True).stdout.strip()
@@ -41,7 +44,7 @@ def main():
     enc = subprocess.Popen([ff, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
                             "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-",
                             "-vf", "format=rgb24",
-                            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                            "-c:v", "libx264", "-preset", "medium", "-crf", CRF,
                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", out],
                            stdin=subprocess.PIPE)
     n = int(round(DUR * FPS))

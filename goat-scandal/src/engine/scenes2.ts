@@ -357,7 +357,7 @@ export function sceneStudio(ctx: Ctx, t: number) {
     if (wave) mp = { ...mp, aL: [1.9 + Math.sin(t * 16) * 0.35, 0.5], aR: [1.9 - Math.sin(t * 16) * 0.35, 0.5], handL: "open", handR: "open", lean: -0.05 };
     if (pc) mp = { ...mp, aL: [1.7 + Math.sin(t * 9) * 0.3, 0.6], aR: [1.7 - Math.sin(t * 9) * 0.3, 0.6], handL: "open", handR: "open", headTilt: Math.sin(t * 7) * 0.1, lean: -0.06 };
     if (t >= 54.7) mp = { ...mp, aL: [1.9, 0.6], aR: [1.9, 0.6], handL: "open", handR: "open", lean: -0.08 };
-    actor(ctx, "matiur", { ...mp, shades: "none" }, { t, keys: [[46, "worry"], [49, "dread"], [50.8, "dread", 1.2], [51.5, "disgust", 1, 0.5], [52.55, "angry", 0.75, 0.15], [54.6, "pain", 0.8], [55, "dread"]], seed: 2, lip: ["ও আমার ছেলে না!", 52.6, 0.75], blinkExtra: [51.2, 52.5] });
+    actor(ctx, "matiur", { ...mp, shades: "none" }, { t, keys: [[46, "worry"], [49, "dread"], [50.8, "dread", 1.2], [51.5, "disgust", 1, 0.5], [52.55, "angry", 0.75, 0.15], [54.6, "pain", 0.8], [55, "dread"]], seed: 2, lip: ["ও আমার ছেলে না!", 52.6, 1.47], blinkExtra: [51.2, 52.5] });
     celBox(ctx, 400, 1190, 280, 190, "#7a5232");
     rect(ctx, 400, 1170, 280, 30, "#8f6240", 4);
     // mic jungle on the podium, jittering
