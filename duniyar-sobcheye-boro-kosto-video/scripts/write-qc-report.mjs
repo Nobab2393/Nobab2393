@@ -19,7 +19,7 @@ SHA-256: \`${(await import('node:crypto')).createHash('sha256').update(fs.readFi
 - Integrated loudness **${qc.integratedLufs.toFixed(1)} LUFS**; true peak **${qc.truePeakDbfs.toFixed(1)} dBFS**
 - File size **${(qc.bytes / 1048576).toFixed(2)} MiB**
 - Full source Web Audio sound design and separately generated **voice-73** narration
-- **Text-free revision:** no subtitles, title/CTA graphics, or SRT sidecar; clean picture and full audio only
+- **Subtitle-only revision:** smaller Bangla narration/SFX captions restored in the picture; top title/CTA graphics remain removed; matching six-cue Bangla SRT restored (4 narration + 2 SFX)
 
 ## Narration fitting (picture and audio timing unchanged)
 
@@ -27,7 +27,7 @@ SHA-256: \`${(await import('node:crypto')).createHash('sha256').update(fs.readFi
 |---|---:|---:|---:|---:|---:|
 ${fitRows}
 
-The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes were therefore generated separately, edge-trimmed, and fitted only with the minimum required tempo change. Every cue retains 40 ms clearance inside its authored window. No scene, picture, lip-sync, audio, or 30.000-second film timing was moved. All text overlays, caption burn-in, and SRT output are intentionally disabled for this revision.
+The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes were therefore generated separately, edge-trimmed, and fitted only with the minimum required tempo change. Every cue retains 40 ms clearance inside its authored window. No scene, picture, lip-sync, audio, or 30.000-second film timing was moved. Narration and SFX caption burn-in plus SRT output are restored. Top title and CTA graphics remain intentionally disabled.
 
 ## Automated checks
 

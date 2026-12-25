@@ -1,7 +1,7 @@
 {
   "title": "দুনিয়ার সবচেয়ে বড় কষ্ট 💀",
-  "subtitles": false,
-  "overlays": false,
+  "subtitles": true,
+  "graphics": false,
   "sourceDuration": 30,
   "outputDuration": 30,
   "fps": 60,
@@ -139,5 +139,5 @@
     }
   ],
   "cta": "সত্যি করে বলো, কার কার সাথে এই দুর্ঘটনা ঘটছে? কমেন্টে দেখা হোক ভুক্তভোগীদের! 💀👇",
-  "policy": "Fixed 30.000 s picture and authored caption windows. Natural voice-73 takes have leading/trailing silence trimmed; only overlong clips receive the minimum atempo needed to fit the 40 ms-padded source window. No scene or caption retiming."
+  "policy": "Subtitle-only revision: smaller Bangla narration/SFX captions and matching seven-cue SRT restored inside the video; top title and CTA graphics remain removed. Fixed 30.000 s picture/audio timing; voice-73 takes fitted only inside authored windows."
 }

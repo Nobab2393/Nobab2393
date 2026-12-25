@@ -73,10 +73,17 @@ LINES.forEach((line, index) => {
   });
 });
 
+const srt: { start: number; end: number; text: string }[] = [];
+LINES.forEach((line) => srt.push({ start: Math.max(0, line.a - 0.1), end: Math.min(DURATION, line.b + 0.35), text: clean(line.text) }));
+SFX_CAPTIONS.forEach((cue) => srt.push({ start: cue.a, end: cue.b, text: cue.text }));
+srt.sort((a, b) => a.start - b.start || a.end - b.end);
+const srtBody = srt.map((cue, i) => `${i + 1}\n${timestamp(cue.start)} --> ${timestamp(cue.end)}\n${cue.text}\n`).join('\n');
+fs.writeFileSync('duniyar-sobcheye-boro-kosto-bangla.srt', srtBody, 'utf8');
+
 const timeline = {
   title: 'দুনিয়ার সবচেয়ে বড় কষ্ট 💀',
-  subtitles: false,
-  overlays: false,
+  subtitles: true,
+  graphics: false,
   sourceDuration: DURATION,
   outputDuration: DURATION,
   fps: FPS,
@@ -94,8 +101,8 @@ const timeline = {
   narration: fits,
   sfxCues: SFX_CAPTIONS,
   cta: CTA,
-  policy: 'Fixed 30.000 s picture and authored caption windows. Natural voice-73 takes have leading/trailing silence trimmed; only overlong clips receive the minimum atempo needed to fit the 40 ms-padded source window. No scene or caption retiming.',
+  policy: 'Subtitle-only revision: smaller Bangla narration/SFX captions and matching seven-cue SRT restored inside the video; top title and CTA graphics remain removed. Fixed 30.000 s picture/audio timing; voice-73 takes fitted only inside authored windows.',
 };
 fs.writeFileSync('work/timeline.json', JSON.stringify(timeline, null, 2));
 fs.writeFileSync('work/voice-fit.json', JSON.stringify(fits, null, 2));
-console.log(JSON.stringify({ fps: FPS, frameCount: FRAME_COUNT, duration: DURATION, subtitles: false, fits }, null, 2));
+console.log(JSON.stringify({ fps: FPS, frameCount: FRAME_COUNT, duration: DURATION, subtitles: true, graphics: false, srtCues: srt.length, fits }, null, 2));
