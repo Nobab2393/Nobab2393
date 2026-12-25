@@ -65,6 +65,17 @@ pitch হালকা (ডুম ০.৮২ / পিটার ১.১৫), প�
 ৪৫.০ s, ৩৪ MB, শূন্য-নীরবতা ৩৬–৩৭ s (peak 0.0), লুপ-ফাঁদ `RESET 42.6`।
 বাংলা VO (১০ লাইন, `assets/vo`) + বেড ডাকিং — `tools/mix_vo.py`।
 
+## পনেরো লাখের ছাগল কাণ্ড — ১২০ সেকেন্ডের স্যাটায়ার (1080×1920, 24fps)
+
+[`goat-scandal/goat-scandal.mp4`](goat-scandal/goat-scandal.mp4) · [থাম্বনেইল](goat-scandal/goat-scandal-thumb.png) ·
+[কোড + README](goat-scandal).
+
+ব্যবহারকারীর আপলোড করা TypeScript ক্যানভাস-ইঞ্জিন (core/rig/anim/world/scenes/render/timeline/audio)
+**হুবহু চালিয়ে** ভিডিও — `@napi-rs/canvas` + esbuild বান্ডল, ফ্রেম-সার্ভারে ২৮৮০ ফ্রেম → x264
+(৬ মিনিটে রেন্ডার)। ১৮টা দৃশ্য, সব সাবটাইটেল, ৯টা বাংলা VO লাইন (`atempo` দিয়ে উইন্ডোতে ফিট,
+ইফাত/মতিউরের আলাদা পিচ), `audio.ts`-এর ৮টা মিউজিক-মুড + ৫৫টা SFX কিউ-এর numpy পোর্ট, VO-তে
+বেড ডাকিং। ১২০.০০ s, ৪৪ MB, peak −1.2 dB।
+
 ## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
 
 [`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·

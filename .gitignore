@@ -28,3 +28,7 @@ dora-ben/node_modules/
 lohar-collar/build/
 lohar-collar/node_modules/
 lohar-collar/src/frame.bundle.mjs
+
+goat-scandal/build/
+goat-scandal/node_modules/
+goat-scandal/src/engine.bundle.mjs
