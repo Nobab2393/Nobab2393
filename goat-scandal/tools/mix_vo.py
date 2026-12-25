@@ -17,19 +17,19 @@ N = int(SR * DUR)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-VO_BASE_RATE = 1.25   # every line plays at 1.25x or slower-fit; see tempo rule in main()
+VO_BASE_RATE = 1.25   # every line plays at exactly this speed; timeline.ts t0s follow it
 
 # t0, t1, file, character pitch (asetrate factor; 1.0 = narrator voice as generated)
 LINES = [
-    (0.4, 5.0, "v01", 1.0),
-    (5.3, 15.8, "v02", 1.0),
-    (17.2, 20.2, "v03", 1.14),   # ইফাত — teenager, pitched up
-    (22.3, 45.6, "v04", 1.0),
-    (46.3, 51.0, "v05", 1.0),
-    (52.6, 54.6, "v06", 0.86),   # মতিউর — father, pitched down
-    (55.4, 71.6, "v07", 1.0),
-    (72.3, 101.6, "v08", 1.0),
-    (102.5, 117.8, "v09", 1.0),
+    (0.40, 6.51, "v01", 1.0),
+    (6.61, 20.18, "v02", 1.0),
+    (20.28, 21.47, "v03", 1.14),   # ইফাত — teenager, pitched up
+    (22.30, 42.62, "v04", 1.0),
+    (46.30, 52.44, "v05", 1.0),
+    (52.60, 53.34, "v06", 0.86),   # মতিউর — father, pitched down
+    (55.40, 68.94, "v07", 1.0),
+    (72.30, 95.15, "v08", 1.0),
+    (100.45, 119.94, "v09", 1.0),
 ]
 
 
@@ -71,7 +71,7 @@ def main():
         # window into the following silence, but only up to the next line's start.
         nxt = LINES[k + 1][0] if k + 1 < len(LINES) else DUR
         avail = max(0.5, nxt - t0)
-        tempo = float(np.clip(max(VO_BASE_RATE, d / avail), VO_BASE_RATE, 1.9))
+        tempo = VO_BASE_RATE                       # every line exactly 1.25x
         x = atempo(x, tempo)
         if len(x) > int(avail * SR):                      # only if it would touch the next line
             x = x[: int(avail * SR)]

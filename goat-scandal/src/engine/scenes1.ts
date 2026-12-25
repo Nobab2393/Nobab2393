@@ -75,21 +75,23 @@ export function sceneBuildup(ctx: Ctx, t: number) {
   const idle = idlePose(t, 5);
   const selfieP = { ...G.selfie, lean: -0.03, headTilt: 0.12 };
   let pose: any;
-  const lipDur = 3.0;
+  const lipDur = 1.2;
+  // his one line now starts at 20.28 (VO plays every line at 1.25x), so the
+  // turn-to-camera / shades-up / gesture beats moved with it (16.0 -> 19.1)
   if (t < walkEnd) pose = { ...wc.pose, ...base, shades: "on" };
-  else if (t < 16) {
+  else if (t < 19.1) {
     const pat = t > 7.4 && t < 8.8 ? { aL: [1.35 + Math.sin((t - 7.4) * 11) * 0.13, 0.25] as [number, number], handL: "open", lean: 0.05 } : {};
     pose = keyPose({ ...base, ...idle, shades: "on" }, [[walkEnd, { ...wc.pose, ...base }], [walkEnd + 0.4, { ...idle, ...selfieP, ...base }], [14, { ...idle, ...selfieP, ...base }], [15.4, { ...idle, ...base, aR: [0.2, 0.3], handR: "fist", lean: 0 }]], t);
     pose = { ...pose, ...pat, shades: "on" };
   } else {
     // turn to camera, flip shades up, wink, speak with a showman chest-out
-    const sunUp = t > 16.15;
-    const faceCam = ease(seg(t, 15.6, 16.4));
-    pose = keyPose({ ...base, ...idle }, [[16, { ...idle, x: base.x, yaw: lerp(0.45, 0.12, faceCam) }], [16.15, { aR: [2.3, 1.2], handR: "open" }], [16.6, { aR: [0.2, 0.3], lean: -0.06, yaw: 0.12 }], [17.2, { aR: [1.0, 1.0], handR: "open", aL: [0.8, 1.0], handL: "open", lean: -0.07 }], [18.2, { aR: [1.25, 0.9], handR: "point", aL: [0.5, 0.5], lean: -0.1 }], [19.4, { aR: [0.9, 1.2], handR: "open", aL: [1.0, 0.9], handL: "open", lean: -0.08 }], [21, { aR: [0.3, 0.4], lean: -0.05 }]], t);
-    pose = { ...pose, shades: sunUp ? "up" : "on", wink: t > 16.5 && t < 16.85 ? 1 : 0, yaw: lerp(0.45, 0.12, faceCam), x: base.x, ground: GY, scale: 1.5, facing: 1 };
+    const sunUp = t > 19.25;
+    const faceCam = ease(seg(t, 18.7, 19.5));
+    pose = keyPose({ ...base, ...idle }, [[19.1, { ...idle, x: base.x, yaw: lerp(0.45, 0.12, faceCam) }], [19.25, { aR: [2.3, 1.2], handR: "open" }], [19.7, { aR: [0.2, 0.3], lean: -0.06, yaw: 0.12 }], [20.25, { aR: [1.0, 1.0], handR: "open", aL: [0.8, 1.0], handL: "open", lean: -0.07 }], [20.9, { aR: [1.25, 0.9], handR: "point", aL: [0.5, 0.5], lean: -0.1 }], [21.5, { aR: [0.9, 1.2], handR: "open", aL: [1.0, 0.9], handL: "open", lean: -0.08 }], [21.95, { aR: [0.3, 0.4], lean: -0.05 }]], t);
+    pose = { ...pose, shades: sunUp ? "up" : "on", wink: t > 19.6 && t < 19.95 ? 1 : 0, yaw: lerp(0.45, 0.12, faceCam), x: base.x, ground: GY, scale: 1.5, facing: 1 };
   }
-  const ikeys: FKey[] = [[5, "smug"], [8, "proud"], [11, "pleased"], [15.5, "smug"], [16.9, "proud"], [19.5, "joy", 0.7], [21, "proud"]];
-  const ij: any = actor(ctx, "ifat", { ...pose }, { t, keys: ikeys, seed: 1, lip: ["পনেরো লাখের ছাগল, বারো লাখে পেয়ে গেছি!", 17.2, lipDur], blinkExtra: [16.0] });
+  const ikeys: FKey[] = [[5, "smug"], [8, "proud"], [11, "pleased"], [15.5, "smug"], [17.6, "proud"], [19.6, "proud"], [20.3, "joy", 0.7], [21.9, "proud"]];
+  const ij: any = actor(ctx, "ifat", { ...pose }, { t, keys: ikeys, seed: 1, lip: ["পনেরো লাখের ছাগল, বারো লাখে পেয়ে গেছি!", 20.28, lipDur], blinkExtra: [19.2] });
   if (t >= 6.7 && t < 15) { phone(ctx, ij.handR.x + 24, ij.handR.y - 6, 0.05, t, "cam", 1.35); floatEmoji(ctx, ["❤️", "🔥", "😍", "💸"], ij.handR.x + 50, ij.handR.y - 90, t, 7); }
   // ---- crowd with calculators / farmer counting cash ----
   const people = [{ x: 960, l: villager(11), sc: 1.4 }, { x: 1180, l: villager(15), sc: 1.45 }, { x: 1400, l: villager(8), sc: 1.4 }];
