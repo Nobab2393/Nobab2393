@@ -2,7 +2,7 @@
 
 **Result: PASS**  
 Deliverable: `duniyar-sobcheye-boro-kosto-30s-60fps-1080x1920.mp4`  
-SHA-256: `459f57ae0d2c83c76963727f75fb00b52efe8f6b8a800fbe1ecce859b85b6bef`
+SHA-256: `66471de93bf506ed8e9139a3417fdb1792077cda7a2d71a5b5bd1a884ca55132`
 
 ## Master identity
 
@@ -10,9 +10,9 @@ SHA-256: `459f57ae0d2c83c76963727f75fb00b52efe8f6b8a800fbe1ecce859b85b6bef`
 - H.264 High, yuv420p, BT.709; AAC-LC stereo 48 kHz, 192 kb/s target
 - 1800/1,800 video frames decoded; 0 duplicate frame hashes
 - Integrated loudness **-16.0 LUFS**; true peak **-2.1 dBFS**
-- File size **19.41 MiB**
+- File size **19.03 MiB**
 - Full source Web Audio sound design and separately generated **voice-73** narration
-- **Subtitle-free revision:** no burned-in narration/SFX captions and no SRT sidecar; title and CTA graphics remain
+- **Text-free revision:** no subtitles, title/CTA graphics, or SRT sidecar; clean picture and full audio only
 
 ## Narration fitting (picture and audio timing unchanged)
 
@@ -23,17 +23,17 @@ SHA-256: `459f57ae0d2c83c76963727f75fb00b52efe8f6b8a800fbe1ecce859b85b6bef`
 | 3 | 18.40–24.90 | 9.320 | 8.732 | 1.360× | 18.44–24.86 |
 | 4 | 26.05–29.85 | 7.040 | 6.387 | 1.717× | 26.09–29.81 |
 
-The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes were therefore generated separately, edge-trimmed, and fitted only with the minimum required tempo change. Every cue retains 40 ms clearance inside its authored window. No scene, picture, lip-sync, audio, or 30.000-second film timing was moved. Caption burn-in and SRT output are intentionally disabled for this revision.
+The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes were therefore generated separately, edge-trimmed, and fitted only with the minimum required tempo change. Every cue retains 40 ms clearance inside its authored window. No scene, picture, lip-sync, audio, or 30.000-second film timing was moved. All text overlays, caption burn-in, and SRT output are intentionally disabled for this revision.
 
 ## Automated checks
 
 | Result | Check | Detail |
 |---|---|---|
-| PASS | 30.000-second container | Duration: 00:00:30.00, start: 0.000000, bitrate: 5428 kb/s |
-| PASS | 1080×1920 H.264 9:16 | Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5223 kb/s, 60 fps, 60 tbr, 15360 tbn (default) |
+| PASS | 30.000-second container | Duration: 00:00:30.00, start: 0.000000, bitrate: 5320 kb/s |
+| PASS | 1080×1920 H.264 9:16 | Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5115 kb/s, 60 fps, 60 tbr, 15360 tbn (default) |
 | PASS | native 60 fps | 60 fps / 60 tbr |
 | PASS | AAC-LC stereo 48 kHz | Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 191 kb/s (default) |
-| PASS | BT.709 tagging | Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5223 kb/s, 60 fps, 60 tbr, 15360 tbn (default) |
+| PASS | BT.709 tagging | Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5115 kb/s, 60 fps, 60 tbr, 15360 tbn (default) |
 | PASS | 1,800 decodable video frames | 1800 frame hashes decoded |
 | PASS | no exact repeated-frame stalls | 0 duplicate frame hashes |
 | PASS | no full-frame black segments | none |
@@ -45,8 +45,8 @@ The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes we
 | PASS | narration 2 fits authored window | 4.39–10.86 s inside 4.35–10.90 s; atempo 1.089× |
 | PASS | narration 3 fits authored window | 18.44–24.86 s inside 18.40–24.90 s; atempo 1.360× |
 | PASS | narration 4 fits authored window | 26.09–29.81 s inside 26.05–29.85 s; atempo 1.717× |
-| PASS | subtitle-free delivery | No burned-in narration/SFX captions and no SRT sidecar; title/CTA graphics remain |
-| PASS | deliverable under GitHub 100 MB limit | 19.41 MiB |
+| PASS | text-free delivery | No subtitles, title/CTA graphics, or SRT sidecar; clean picture and full audio only |
+| PASS | deliverable under GitHub 100 MB limit | 19.03 MiB |
 
 ## Artifacts
 

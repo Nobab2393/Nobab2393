@@ -31,7 +31,7 @@ await page.waitForFunction(() => window.__ready === true, null, { timeout: 12000
 await page.evaluate(() => window.__reset());
 const meta = await page.evaluate(() => window.__renderMeta());
 const m = meta;
-if (m.width !== 1080 || m.height !== 1920 || m.fps !== 60 || m.frameCount !== 1800 || m.subtitles !== false || Math.abs(m.duration - 30) > 1e-6) throw new Error(`Renderer mismatch: ${JSON.stringify(meta)}`);
+if (m.width !== 1080 || m.height !== 1920 || m.fps !== 60 || m.frameCount !== 1800 || m.subtitles !== false || m.overlays !== false || Math.abs(m.duration - 30) > 1e-6) throw new Error(`Renderer mismatch: ${JSON.stringify(meta)}`);
 const ff = spawn(FF, [
   '-y', '-hide_banner', '-loglevel', 'warning',
   '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(fps), '-i', 'pipe:0',
@@ -62,7 +62,7 @@ for (let i = 0; i < frameCount; i++) {
 ff.stdin.end();
 await ffExit;
 await browser.close();
-const result = { out, startFrame, frameCount, subtitles: false, duration: frameCount / fps, sourceDuration: timeline.sourceDuration, outputDuration: timeline.outputDuration, elapsed: (Date.now() - started) / 1000, errors };
+const result = { out, startFrame, frameCount, subtitles: false, overlays: false, duration: frameCount / fps, sourceDuration: timeline.sourceDuration, outputDuration: timeline.outputDuration, elapsed: (Date.now() - started) / 1000, errors };
 fs.writeFileSync(args.result ? String(args.result) : 'work/render-result.json', JSON.stringify(result, null, 2));
 console.log(result);
 if (errors.length) process.exitCode = 2;

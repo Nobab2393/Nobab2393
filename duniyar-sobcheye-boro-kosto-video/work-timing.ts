@@ -76,6 +76,7 @@ LINES.forEach((line, index) => {
 const timeline = {
   title: 'দুনিয়ার সবচেয়ে বড় কষ্ট 💀',
   subtitles: false,
+  overlays: false,
   sourceDuration: DURATION,
   outputDuration: DURATION,
   fps: FPS,

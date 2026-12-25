@@ -8,7 +8,7 @@ Complete extracted and mastered version of the uploaded 30-second vertical film 
 - **QC report:** `QC.md`
 - **Visual contact sheet:** `qc/contact-sheet.jpg`
 
-Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High/BT.709 with AAC-LC stereo 48 kHz. Four separately generated **voice-73** narration takes and the complete source-authored synthesized music/SFX are mixed under the unchanged 30-second picture timing. This revision is **subtitle-free**: narration and SFX captions are disabled, no SRT is delivered, and the authored title/CTA graphics remain.
+Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High/BT.709 with AAC-LC stereo 48 kHz. Four separately generated **voice-73** narration takes and the complete source-authored synthesized music/SFX are mixed under the unchanged 30-second picture timing. This revision is **text-free**: narration/SFX captions and title/CTA graphics are disabled, no SRT is delivered, leaving only the clean animation and full soundtrack.
 
 ## Source mapping
 
@@ -25,7 +25,7 @@ Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High
 | `main.tsx` | `src/main.tsx` |
 | `cn.ts` | `src/cn.ts` |
 
-`original-source/` preserves the uploads byte-for-byte. Production adds an optional `overlays` flag on `Film.render` (mastering uses the default `true`) and supports the requested subtitle-free render through a `subtitles` flag. The master calls `film.render(..., true, false)`: the title and CTA remain, while narration and SFX caption drawing is disabled. No SRT is generated.
+`original-source/` preserves the uploads byte-for-byte. Production adds an optional `overlays` flag on `Film.render` (mastering uses the default `true`) and supports the requested subtitle-free render through a `subtitles` flag. The master calls `film.render(..., false, false)`: all title, CTA, narration, and SFX text drawing is disabled. No SRT is generated.
 
 ## Timeline
 
@@ -37,7 +37,7 @@ Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High
 | THE PEAK | 18–25 s |
 | ENDING + CTA | 25–30 s |
 
-There are four authored narration windows (0.50–3.95, 4.35–10.90, 18.40–24.90, 26.05–29.85), two authored SFX caption windows (13.75–15.30 and 25.00–26.00), and the final CTA. For this revision, all seven text cues are intentionally absent from the picture and no SRT is generated. The source export button records WebM and omits browser TTS; this master instead adds separately generated narration to the offline-rendered source audio graph.
+There are four authored narration windows (0.50–3.95, 4.35–10.90, 18.40–24.90, 26.05–29.85), two authored SFX caption windows (13.75–15.30 and 25.00–26.00), and the final CTA. For this revision, all seven text cues plus the title and CTA graphics are intentionally absent from the picture, and no SRT is generated. The source export button records WebM and omits browser TTS; this master instead adds separately generated narration to the offline-rendered source audio graph.
 
 ## Reproduction
 

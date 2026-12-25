@@ -3,9 +3,10 @@
   "startFrame": 0,
   "frameCount": 1800,
   "subtitles": false,
+  "overlays": false,
   "duration": 30,
   "sourceDuration": 30,
   "outputDuration": 30,
-  "elapsed": 136.892,
+  "elapsed": 132.59,
   "errors": []
 }

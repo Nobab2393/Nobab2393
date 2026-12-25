@@ -41,7 +41,7 @@ for (const line of timeline.narration) {
   const ok = line.mixCue.end <= line.sourceWindow.end - 0.04 + 0.002;
   check(`narration ${line.line} fits authored window`, ok, `${line.mixCue.start.toFixed(2)}–${line.mixCue.end.toFixed(2)} s inside ${line.sourceWindow.start.toFixed(2)}–${line.sourceWindow.end.toFixed(2)} s; atempo ${line.tempo.toFixed(3)}×`);
 }
-check('subtitle-free delivery', timeline.subtitles === false && !fs.existsSync(SRT), 'No burned-in narration/SFX captions and no SRT sidecar; title/CTA graphics remain');
+check('text-free delivery', timeline.subtitles === false && timeline.overlays === false && !fs.existsSync(SRT), 'No subtitles, title/CTA graphics, or SRT sidecar; clean picture and full audio only');
 check('deliverable under GitHub 100 MB limit', fs.statSync(FILE).size < 100 * 1024 * 1024, `${(fs.statSync(FILE).size / 1048576).toFixed(2)} MiB`);
 fs.mkdirSync('qc/frames', { recursive: true });
 const frames = [30, 120, 360, 630, 720, 843, 1080, 1320, 1530, 1790];
