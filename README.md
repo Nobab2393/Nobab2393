@@ -87,6 +87,19 @@ reveal, fall, ending) **হুবহু** চালিয়ে হেডলে�
 ১০ দৃশ্য, ৩৩টা VO কিউ (৩ কণ্ঠ, সব ১.২৫×, আসল অডিও থেকে সাবটাইটেল), ২টা লিপ-সিঙ্ক ডায়ালগ,
 ১৩৮টা SFX + ৭টা অ্যাম্বিয়েন্স + মিউজিক সিকোয়েন্সার — `audio.ts`-এর numpy পোর্ট।
 
+## চেইন আটকে গেল — ইন্টারভিউ (০:৪৯, 1080×1920, 60fps)
+
+[`chain-episode/chain-episode.mp4`](chain-episode/chain-episode.mp4) · [থাম্বনেইল](chain-episode/thumb.png) ·
+[কোড + README](chain-episode) ·
+[⬇️ সরাসরি ডাউনলোড (MP4)](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/chain-episode/chain-episode.mp4)
+
+ব্যবহারকারীর নতুন `story/rig/face/motion/world/cast/audio` ইঞ্জিন (৪৯.৪ s, ২৪ fps) **হুবহু** চালিয়ে
+হেডলেস রেন্ডার — `@napi-rs/canvas`, ২৯৬৪ ফ্রেম **@60fps** (ইঞ্জিনের ২৪ fps কোয়ান্টাইজ শুধু ৬০ করা)।
+৬টা দৃশ্য (ওয়াশরুম → করিডোর দৌড় → ইন্টারভিউ → ফ্রিজ কার্ড), ইঞ্জিনের **ফরম্যান্ট "কণ্ঠ" বাদ দিয়ে**
+১২টা লাইন আসল বাংলা TTS দিয়ে ৪ কণ্ঠে (রাফি / সাজিব / মি. করিম / ন্যারেটর), প্রতি লাইন নিজের
+লিপ-সিঙ্ক উইন্ডোয় (বেশিরভাগ ১.২৫×, টাইট লাইনে ১.৩–২.১×), ২১৩টা SFX + মিউজিক + ৪টা অ্যাম্বিয়েন্স
+লেয়ারের numpy পোর্ট, VO ডাকিং। ৪৯.৪০ s, ২৩.৬ MB, peak −2.0 dB।
+
 ## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
 
 [`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·

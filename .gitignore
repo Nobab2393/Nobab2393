@@ -36,3 +36,7 @@ goat-scandal/src/engine.bundle.mjs
 goat-v2/build/
 goat-v2/node_modules
 goat-v2/src/*.bundle.mjs
+
+chain-episode/build/
+chain-episode/node_modules
+chain-episode/src/*.bundle.mjs
