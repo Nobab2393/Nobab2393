@@ -20,7 +20,7 @@ function draw(t: number) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, 1080, 1920);
   ctx.setTransform(2, 0, 0, 2, 0, 0);
-  film.render(ctx, t);
+  film.render(ctx, t, 540, 960, true, false);
 }
 
 (window as unknown as Record<string, unknown>).__ready = false;
@@ -30,6 +30,7 @@ function draw(t: number) {
   fps: 60,
   frameCount: 1800,
   duration: DURATION,
+  subtitles: false,
   lines: LINES,
   sfxCues: SFX_CAPTIONS,
   cta: CTA,

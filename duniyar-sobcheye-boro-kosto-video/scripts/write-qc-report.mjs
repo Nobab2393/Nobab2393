@@ -18,16 +18,16 @@ SHA-256: \`${(await import('node:crypto')).createHash('sha256').update(fs.readFi
 - ${qc.decodedVideoFrames}/1,800 video frames decoded; ${qc.duplicateFrameHashes} duplicate frame hashes
 - Integrated loudness **${qc.integratedLufs.toFixed(1)} LUFS**; true peak **${qc.truePeakDbfs.toFixed(1)} dBFS**
 - File size **${(qc.bytes / 1048576).toFixed(2)} MiB**
-- Full source Web Audio sound design, separately generated **voice-73** narration, smaller fully Bangla burned-in canvas captions, and matching seven-cue Bangla SRT
-- Caption revision: narration 31→20 px, SFX 40/50→26 px, CTA 21→15 px on the authored 540×960 canvas; Latin “Zzzzzzt—CLACK!” localized as “জিপ—ক্ল্যাক!”; all caption timings unchanged
+- Full source Web Audio sound design and separately generated **voice-73** narration
+- **Subtitle-free revision:** no burned-in narration/SFX captions and no SRT sidecar; title and CTA graphics remain
 
-## Narration fitting (picture and caption timing unchanged)
+## Narration fitting (picture and audio timing unchanged)
 
 | Line | Source window (s) | Raw (s) | Speech-trimmed (s) | Tempo | Mix cue (s) |
 |---|---:|---:|---:|---:|---:|
 ${fitRows}
 
-The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes were therefore generated separately, edge-trimmed, and fitted only with the minimum required tempo change. Every cue retains 40 ms clearance inside its authored window. No scene, subtitle, lip-sync, or 30.000-second film timing was moved.
+The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes were therefore generated separately, edge-trimmed, and fitted only with the minimum required tempo change. Every cue retains 40 ms clearance inside its authored window. No scene, picture, lip-sync, audio, or 30.000-second film timing was moved. Caption burn-in and SRT output are intentionally disabled for this revision.
 
 ## Automated checks
 

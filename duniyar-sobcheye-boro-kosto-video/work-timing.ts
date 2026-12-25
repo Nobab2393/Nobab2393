@@ -73,16 +73,9 @@ LINES.forEach((line, index) => {
   });
 });
 
-const srt: { start: number; end: number; text: string }[] = [];
-LINES.forEach((line) => srt.push({ start: Math.max(0, line.a - 0.1), end: Math.min(DURATION, line.b + 0.35), text: clean(line.text) }));
-SFX_CAPTIONS.forEach((cue) => srt.push({ start: cue.a, end: cue.b, text: cue.text }));
-srt.push({ start: 25.3, end: DURATION, text: CTA });
-srt.sort((a, b) => a.start - b.start || a.end - b.end);
-const srtBody = srt.map((cue, i) => `${i + 1}\n${timestamp(cue.start)} --> ${timestamp(cue.end)}\n${cue.text}\n`).join('\n');
-fs.writeFileSync('duniyar-sobcheye-boro-kosto-bangla.srt', srtBody, 'utf8');
-
 const timeline = {
   title: 'দুনিয়ার সবচেয়ে বড় কষ্ট 💀',
+  subtitles: false,
   sourceDuration: DURATION,
   outputDuration: DURATION,
   fps: FPS,
@@ -104,4 +97,4 @@ const timeline = {
 };
 fs.writeFileSync('work/timeline.json', JSON.stringify(timeline, null, 2));
 fs.writeFileSync('work/voice-fit.json', JSON.stringify(fits, null, 2));
-console.log(JSON.stringify({ fps: FPS, frameCount: FRAME_COUNT, duration: DURATION, fits, srtCues: srt.length }, null, 2));
+console.log(JSON.stringify({ fps: FPS, frameCount: FRAME_COUNT, duration: DURATION, subtitles: false, fits }, null, 2));

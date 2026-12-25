@@ -2,9 +2,10 @@
   "out": "work/duniyar-sobcheye-boro-kosto-silent.mp4",
   "startFrame": 0,
   "frameCount": 1800,
+  "subtitles": false,
   "duration": 30,
   "sourceDuration": 30,
   "outputDuration": 30,
-  "elapsed": 135.191,
+  "elapsed": 136.892,
   "errors": []
 }

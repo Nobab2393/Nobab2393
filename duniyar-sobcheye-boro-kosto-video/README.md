@@ -5,11 +5,10 @@ Complete extracted and mastered version of the uploaded 30-second vertical film 
 ## Deliverables
 
 - **MP4:** `duniyar-sobcheye-boro-kosto-30s-60fps-1080x1920.mp4`
-- **Bangla SRT:** `duniyar-sobcheye-boro-kosto-bangla.srt`
 - **QC report:** `QC.md`
 - **Visual contact sheet:** `qc/contact-sheet.jpg`
 
-Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High/BT.709 with AAC-LC stereo 48 kHz. Four separately generated **voice-73** narration takes and the complete source-authored synthesized music/SFX are mixed under the unchanged 30-second picture timing. The revised delivery uses smaller, fully Bangla burned-in captions.
+Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High/BT.709 with AAC-LC stereo 48 kHz. Four separately generated **voice-73** narration takes and the complete source-authored synthesized music/SFX are mixed under the unchanged 30-second picture timing. This revision is **subtitle-free**: narration and SFX captions are disabled, no SRT is delivered, and the authored title/CTA graphics remain.
 
 ## Source mapping
 
@@ -26,7 +25,7 @@ Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High
 | `main.tsx` | `src/main.tsx` |
 | `cn.ts` | `src/cn.ts` |
 
-`original-source/` preserves the uploads byte-for-byte. Production adds an optional `overlays` flag on `Film.render` (mastering uses the default `true`) and applies the requested caption revision: the Latin SFX caption `Zzzzzzt—CLACK!` becomes **জিপ—ক্ল্যাক!**, narration is reduced from 31 px to 20 px, SFX captions from 40/50 px to 26 px, and CTA text from 21 px to 15 px on the authored 540×960 canvas. Caption windows, narration, picture, and audio timing are unchanged.
+`original-source/` preserves the uploads byte-for-byte. Production adds an optional `overlays` flag on `Film.render` (mastering uses the default `true`) and supports the requested subtitle-free render through a `subtitles` flag. The master calls `film.render(..., true, false)`: the title and CTA remain, while narration and SFX caption drawing is disabled. No SRT is generated.
 
 ## Timeline
 
@@ -38,13 +37,13 @@ Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High
 | THE PEAK | 18–25 s |
 | ENDING + CTA | 25–30 s |
 
-There are four Bangla narration windows (0.50–3.95, 4.35–10.90, 18.40–24.90, 26.05–29.85), two Bangla SFX caption windows (13.75–15.30 and 25.00–26.00), and the final Bangla CTA. All seven SRT cues are Bangla; no Latin-script subtitle remains. The source export button records WebM and omits browser TTS; this master instead adds separately generated narration to the offline-rendered source audio graph.
+There are four authored narration windows (0.50–3.95, 4.35–10.90, 18.40–24.90, 26.05–29.85), two authored SFX caption windows (13.75–15.30 and 25.00–26.00), and the final CTA. For this revision, all seven text cues are intentionally absent from the picture and no SRT is generated. The source export button records WebM and omits browser TTS; this master instead adds separately generated narration to the offline-rendered source audio graph.
 
 ## Reproduction
 
 ```bash
 npm install
-npm run timing       # trims/fits voice-73 takes; writes work/timeline.json and SRT
+npm run timing       # trims/fits voice-73 takes; writes work/timeline.json (subtitle-free)
 npm run dev          # renderer on port 5192
 npm run render:sfx   # offline render of source Web Audio graph
 npm run render       # fixed 1,800-frame native-60-fps render

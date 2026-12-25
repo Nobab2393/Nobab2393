@@ -78,7 +78,7 @@ export class Film {
   parts: Part[] = []; last = 0; info: Info | null = null; sp = 0; mo = 0; mw = 1; sweatT = 0; tearT = 0; lastX = 0; lastY = 0;
   reset() { this.parts = []; this.last = 0; this.actor = new Actor(7, [4.2, 10.3, 14.45, 18.2, 24.0, 26.6]); this.info = null; }
 
-  render(ctx: CanvasRenderingContext2D, t: number, W = 540, H = 960, overlays = true) {
+  render(ctx: CanvasRenderingContext2D, t: number, W = 540, H = 960, overlays = true, subtitles = true) {
     const dt = clamp(t - this.last, 0.001, 0.05); this.last = t; bind(ctx);
     const A = t < 11.0;
     const satBase = A ? 0.16 : 0.16 + 0.84 * ease(t, 11.0, 11.6);
@@ -139,18 +139,18 @@ export class Film {
     if (t >= 11 && t < 11.35) { ctx.fillStyle = `rgba(255,255,255,${1 - seg(t, 11, 11.35)})`; ctx.fillRect(0, 0, W, H); }
     if (t >= 14.05 && t < 14.2) { ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - seg(t, 14.05, 14.2))})`; ctx.fillRect(0, 0, W, H); }
     if (t < 11) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, 34); ctx.fillRect(0, H - 34, W, 34); }
-    if (overlays) this.overlays(ctx, t, W, H);
+    if (overlays) this.overlays(ctx, t, W, H, subtitles);
   }
 
-  overlays(ctx: CanvasRenderingContext2D, t: number, W: number, _H: number) {
+  overlays(ctx: CanvasRenderingContext2D, t: number, W: number, _H: number, subtitles = true) {
     const FONT = '"Hind Siliguri","Noto Sans Bengali","Nirmala UI",sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
     if (t < 3.2) { ctx.globalAlpha = Math.min(1, t / 0.5) * (1 - seg(t, 2.5, 3.2)); ctx.font = `700 25px ${FONT}`; ctx.lineWidth = 6; ctx.strokeStyle = '#000'; ctx.strokeText('দুনিয়ার সবচেয়ে বড় কষ্ট 💀', W / 2, 92); ctx.fillStyle = '#fff'; ctx.fillText('দুনিয়ার সবচেয়ে বড় কষ্ট 💀', W / 2, 92); ctx.globalAlpha = 1; }
-    for (const s of SFX_CAPTIONS) if (t >= s.a && t <= s.b) {
+    if (subtitles) for (const s of SFX_CAPTIONS) if (t >= s.a && t <= s.b) {
       const u = t - s.a; ctx.save(); ctx.translate(W / 2, 175); ctx.rotate(-0.07); const sc = 1 + 0.4 * Math.exp(-u * 9) * Math.cos(u * 26); ctx.scale(sc, sc); ctx.globalAlpha = 1 - seg(t, s.b - 0.3, s.b);
       ctx.font = `700 26px ${FONT}`; ctx.lineWidth = 6; ctx.strokeStyle = '#7a0f1c'; ctx.strokeText(s.text, 0, 0); ctx.fillStyle = '#ffd43b'; ctx.fillText(s.text, 0, 0); ctx.restore();
     }
-    const L = LINES.find(l => t >= l.a - 0.1 && t <= l.b + 0.35);
+    const L = subtitles ? LINES.find(l => t >= l.a - 0.1 && t <= l.b + 0.35) : undefined;
     if (L) {
       const al = Math.min(1, (t - (L.a - 0.1)) / 0.12, (L.b + 0.35 - t) / 0.15); ctx.globalAlpha = clamp(al); ctx.font = `700 20px ${FONT}`; ctx.textAlign = 'left';
       const toks: { w: string; hl: boolean; glue: boolean }[] = []; let prev = '';
