@@ -17,7 +17,9 @@ Selected by the user from fresh auditions on 2026-12-24:
 
 All nine voice clips are used at 1.0× natural speed. Leading/trailing dead air was trimmed without time-compressing the speech. The minimum gap between voice clips is 0.333333 seconds; there are no overlaps.
 
-For the revised 60 fps master, every voice clip receives a gentle clarity chain: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz to reduce mud, +3 dB at 3.2 kHz for consonant presence, and light 2:1 compression. The opening narration receives an additional +1.2 dB relative lift so the film begins with a clearer, more forward VO. The voices and their timing are unchanged.
+For the revised 60 fps master, every voice clip receives a gentle clarity chain: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz to reduce mud, +3 dB at 3.2 kHz for consonant presence, and light 2:1 compression. The opening narration also retains its +1.2 dB base lift.
+
+For the **first 34 seconds of VO**, scene 1 and the first 19 seconds of scene 2 receive an additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB gain. Scene 2 then crossfades back to the standard chain over 0.5 seconds, ending at 34.5 seconds. Voices, wording, natural speech speed, and timing are unchanged.
 
 ## Source and visual assets
 

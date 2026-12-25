@@ -77,13 +77,19 @@ const sourceAudio = [
   },
 ];
 
-const processed = new Map<string, any>();
-for (const clip of sourceAudio) {
-  if (!fs.existsSync(clip.raw)) throw new Error(`Missing voice recording: ${clip.raw}`);
-  const info = trimSilence(clip.raw);
-  const file = path.join(OUT, `${clip.id}.wav`);
-  const fadeOut = Math.max(0, info.activeDuration - 0.012);
-  const filter = [
+const amixHelp = spawnSync(FF, ["-hide_banner", "-h", "filter=amix"], { encoding: "utf8" });
+const modernAmix = `${amixHelp.stdout || ""}${amixHelp.stderr || ""}`.includes("normalize");
+const pairMix = modernAmix
+  ? "amix=inputs=2:duration=longest:normalize=0"
+  : "amix=inputs=2:duration=longest,volume=2";
+const extraClarity = [
+  "equalizer=f=250:t=q:w=1.0:g=-1",
+  "equalizer=f=3200:t=q:w=1.0:g=2",
+  "volume=1.3",
+];
+
+function renderClip(clip: any, info: any, file: string, mode: "base" | "full" | "partial", boostUntil = 0) {
+  const base = [
     `atrim=start=${info.sourceStart.toFixed(6)}:end=${info.sourceEnd.toFixed(6)}`,
     "asetpts=PTS-STARTPTS",
     "aresample=48000",
@@ -93,10 +99,52 @@ for (const clip of sourceAudio) {
     "equalizer=f=3200:t=q:w=1.0:g=3",
     "acompressor=threshold=0.125:ratio=2:attack=10:release=100:makeup=1.15",
     ...(clip.sceneIndex === 0 && clip.kind === "narration" ? ["volume=1.15"] : []),
+  ];
+  const fadeOut = Math.max(0, info.activeDuration - 0.012);
+  const fades = [
     "afade=t=in:st=0:d=0.005",
     `afade=t=out:st=${fadeOut.toFixed(6)}:d=0.012`,
-  ].join(",");
-  execFileSync(FF, ["-y", "-hide_banner", "-loglevel", "error", "-i", clip.raw, "-af", filter, "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", file]);
+  ];
+  if (mode === "base") {
+    execFileSync(FF, [
+      "-y", "-hide_banner", "-loglevel", "error", "-i", clip.raw,
+      "-af", [...base, ...fades].join(","),
+      "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", file,
+    ]);
+    return;
+  }
+  if (mode === "full") {
+    execFileSync(FF, [
+      "-y", "-hide_banner", "-loglevel", "error", "-i", clip.raw,
+      "-af", [...base, ...extraClarity, ...fades].join(","),
+      "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", file,
+    ]);
+    return;
+  }
+  const transitionEnd = boostUntil + 0.5;
+  const progress = `((t-${boostUntil.toFixed(6)})/0.5)`;
+  const wetGain = `if(lt(t,${boostUntil.toFixed(6)}),1,if(lt(t,${transitionEnd.toFixed(6)}),cos(${progress}*PI/2),0))`;
+  const dryGain = `if(lt(t,${boostUntil.toFixed(6)}),0,if(lt(t,${transitionEnd.toFixed(6)}),sin(${progress}*PI/2),1))`;
+  const graph = [
+    `[0:a]${base.join(",")},asplit=2[dryIn][wetIn]`,
+    `[dryIn]volume='${dryGain}':eval=frame[dry]`,
+    `[wetIn]${extraClarity.join(",")},volume='${wetGain}':eval=frame[wet]`,
+    `[dry][wet]${pairMix},${fades.join(",")}[out]`,
+  ].join(";");
+  execFileSync(FF, [
+    "-y", "-hide_banner", "-loglevel", "error", "-i", clip.raw,
+    "-filter_complex", graph, "-map", "[out]",
+    "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", file,
+  ]);
+}
+
+const processed = new Map<string, any>();
+for (const clip of sourceAudio) {
+  if (!fs.existsSync(clip.raw)) throw new Error(`Missing voice recording: ${clip.raw}`);
+  const info = trimSilence(clip.raw);
+  const file = path.join(OUT, `${clip.id}.wav`);
+  const mode = clip.sceneIndex === 0 && clip.kind === "narration" ? "full" : "base";
+  renderClip(clip, info, file, mode);
   const actualDuration = wavDuration(file);
   processed.set(clip.id, { ...clip, ...info, file, actualDuration, rate: 1 });
   fs.writeFileSync(path.join(ROOT, `work/audio/${clip.id}-silence.log`), info.silenceLog);
@@ -169,6 +217,21 @@ for (let i = 0; i < scenes.length; i++) {
   scenes[i].end = endFrame / TIMING_FPS;
   cursorFrame = endFrame;
 }
+
+const sceneTwoNarration = audioSegments.find((segment) => segment.id === "scene-2-narration");
+if (!sceneTwoNarration) throw new Error("Missing scene-2 narration segment");
+const clarityCut = 34;
+const boostUntil = clarityCut - sceneTwoNarration.t0;
+if (boostUntil <= 0 || boostUntil >= sceneTwoNarration.actualDuration) {
+  throw new Error(`Invalid first-34s VO transition: ${boostUntil}`);
+}
+const sceneTwoClip = processed.get("scene-2-narration");
+renderClip(sceneTwoClip, sceneTwoClip, sceneTwoClip.file, "partial", boostUntil);
+const sceneTwoDuration = wavDuration(sceneTwoClip.file);
+if (Math.abs(sceneTwoDuration - sceneTwoClip.actualDuration) > 1 / 48000) {
+  throw new Error(`Clarity processing changed scene-2 duration: ${sceneTwoClip.actualDuration} -> ${sceneTwoDuration}`);
+}
+console.log(`first-34s VO: boosted scene-1 fully and scene-2 through local ${boostUntil.toFixed(3)}s (absolute ${clarityCut.toFixed(3)}s), with a 0.500s equal-power transition`);
 
 const subtitleCues: any[] = [];
 for (let i = 0; i < scenes.length; i++) {

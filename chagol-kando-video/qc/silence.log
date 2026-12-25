@@ -31,65 +31,65 @@ Output #0, null, to 'pipe:':
     Metadata:
       encoder         : Lavc63.1.102 pcm_s16le
       handler_name    : SoundHandler
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 40.453625
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 40.857146 | silence_duration: 0.403521
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 43.909937
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 45.465729 | silence_duration: 1.555792
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 47.400208
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 47.838292 | silence_duration: 0.438083
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 52.133854
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 52.539896 | silence_duration: 0.406042
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 61.324687
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 61.724604 | silence_duration: 0.399917
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 63.806104
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 64.138333 | silence_duration: 0.332229
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 73.595104
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 75.14475 | silence_duration: 1.549646
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 83.799937
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 84.263479 | silence_duration: 0.463542
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 91.303875
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 91.583792 | silence_duration: 0.279917
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 96.046625
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 96.310937 | silence_duration: 0.264313
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 101.236042
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 101.636625 | silence_duration: 0.400583
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 102.216417
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 102.707375 | silence_duration: 0.490958
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 103.786542
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 105.351479 | silence_duration: 1.564937
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 107.707979
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 108.000563 | silence_duration: 0.292583
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 112.988854
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 113.619062 | silence_duration: 0.630208
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 119.328417
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 119.900729 | silence_duration: 0.572313
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 127.665104
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 128.175771 | silence_duration: 0.510667
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 134.230562
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 134.652708 | silence_duration: 0.422146
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 140.153104
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 141.731875 | silence_duration: 1.578771
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 149.226271
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 149.710083 | silence_duration: 0.483812
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 162.601104
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 163.232 | silence_duration: 0.630896
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 166.470229
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 166.792604 | silence_duration: 0.322375
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 168.065917
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 168.32025 | silence_duration: 0.254333
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 169.09675
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 169.531396 | silence_duration: 0.434646
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 170.199333
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 172.231479 | silence_duration: 2.032146
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 172.875313
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 173.363208 | silence_duration: 0.487896
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 175.438687
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 175.908542 | silence_duration: 0.469854
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 176.444146
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 176.704292 | silence_duration: 0.260146
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 177.306667
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 177.643229 | silence_duration: 0.336562
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_start: 178.4825
-[Parsed_silencedetect_0 @ 0x7f2820001c00] silence_end: 180.5 | silence_duration: 2.0175
-[out#0/null @ 0x56067c3b3300] video:0KiB audio:33844KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
-size=N/A time=00:03:00.50 bitrate=N/A speed= 598x elapsed=0:00:00.30    
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 40.453437
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 40.857167 | silence_duration: 0.403729
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 43.909937
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 45.465729 | silence_duration: 1.555792
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 47.400208
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 47.838313 | silence_duration: 0.438104
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 52.133854
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 52.539917 | silence_duration: 0.406062
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 61.324687
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 61.728812 | silence_duration: 0.404125
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 63.806083
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 64.138333 | silence_duration: 0.33225
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 73.595104
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 75.14475 | silence_duration: 1.549646
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 83.799937
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 84.263479 | silence_duration: 0.463542
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 91.303875
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 91.593542 | silence_duration: 0.289667
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 96.046625
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 96.310937 | silence_duration: 0.264313
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 101.234583
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 101.636625 | silence_duration: 0.402042
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 102.214937
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 102.707375 | silence_duration: 0.492437
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 103.786521
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 105.351479 | silence_duration: 1.564958
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 107.707979
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 108.000563 | silence_duration: 0.292583
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 112.988792
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 113.619083 | silence_duration: 0.630292
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 119.328417
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 119.900729 | silence_duration: 0.572313
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 127.664563
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 128.175771 | silence_duration: 0.511208
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 134.230562
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 134.652708 | silence_duration: 0.422146
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 140.153083
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 141.731875 | silence_duration: 1.578792
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 149.226271
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 149.710083 | silence_duration: 0.483812
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 162.571104
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 163.232 | silence_duration: 0.660896
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 166.470229
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 166.792604 | silence_duration: 0.322375
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 168.065917
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 168.32025 | silence_duration: 0.254333
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 169.096729
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 169.531396 | silence_duration: 0.434667
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 170.199333
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 172.231479 | silence_duration: 2.032146
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 172.875313
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 173.363208 | silence_duration: 0.487896
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 175.438687
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 175.9085 | silence_duration: 0.469812
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 176.444146
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 176.704312 | silence_duration: 0.260167
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 177.306646
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 177.643333 | silence_duration: 0.336687
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_start: 178.4825
+[Parsed_silencedetect_0 @ 0x7f6730001c00] silence_end: 180.5 | silence_duration: 2.0175
+[out#0/null @ 0x5577a9a9ba40] video:0KiB audio:33844KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:03:00.50 bitrate=N/A speed= 424x elapsed=0:00:00.42    

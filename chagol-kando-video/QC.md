@@ -8,14 +8,14 @@ Measured against the final muxed MP4, not only the intermediate silent render. M
 
 - Container: H.264 High / yuv420p / AAC-LC stereo 48 kHz
 - Duration: 180.500 seconds; 10,830 frames at 60 fps; 1080×1920
-- File size: 87,491,003 bytes (83.44 MiB)
+- File size: 87,491,815 bytes (83.44 MiB)
 - Full decode: 10,830 frames, no decode errors
 - Unique decoded frame hashes: 10,830
 - Black intervals: 0
 - Frozen intervals: 0
-- Loudness: -16.10 LUFS integrated
-- True peak: -2.21 dBTP
-- Loudness range: 8.90 LU
+- Loudness: -16.03 LUFS integrated
+- True peak: -2.19 dBTP
+- Loudness range: 9.50 LU
 
 ## Voice clarity and timing
 
@@ -27,7 +27,9 @@ Measured against the final muxed MP4, not only the intermediate silent render. M
 - Matiur dialogue: 101.625–103.833333 seconds
 - Only those two dialogue windows enable character mouth animation.
 - All clips: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz, +3 dB at 3.2 kHz, light 2:1 compression.
-- Opening narration: additional +1.2 dB relative lift; same voice-73 recording, wording, and natural speed.
+- First 0–34 seconds: additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB VO lift for clearer, more forward narration.
+- The scene-2 narration returns to the standard chain through a 0.500-second equal-power transition ending at 34.500 seconds.
+- All voices, wording, and natural speech speed are unchanged.
 
 The silence detector reports intentional pauses between narration and dialogue because this delivery has no music/SFX bed. The longest detected pause is 2.032 seconds; it is not missing audio.
 
@@ -74,6 +76,6 @@ A clean-room copy was installed with `npm ci --ignore-scripts` and built success
 ## Integrity
 
 ```text
-c14209845d409440b87ae13ae14fc25f8d9fcf8d0e6432d3e7fddc9487cca1af  chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4
+6dce5adc1c2f9b5b997c98cfca4f4a3ef15b6fa82780f9bf772409baeffffa4d  chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4
 e179e2b4efe981245fa7ba07fef4c2e5fddb3bdc41fc1fbabce9870c4cb7b345  chagol-kando-15-lakh-goat-affair-60fps-bangla.srt
 ```

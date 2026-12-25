@@ -33,7 +33,7 @@ const pre = loudness("work/audio/mix-pre.wav");
 fs.writeFileSync("work/audio/mix-pre-loudnorm.log", pre.text);
 fs.writeFileSync("work/audio/mix-pre-loudness.json", JSON.stringify(pre.data, null, 2));
 // Calibrated pre-limiter gain; the 0.707 ceiling protects AAC true peak.
-const gain = Number((-15.0 - Number(pre.data.input_i)).toFixed(3));
+const gain = Number((-14.7 - Number(pre.data.input_i)).toFixed(3));
 execFileSync(FF, [
   "-y", "-hide_banner", "-loglevel", "warning", "-i", "work/audio/mix-pre.wav",
   "-af", `volume=${gain}dB,alimiter=limit=0.707:level=false:attack=5:release=60`,
