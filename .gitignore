@@ -32,3 +32,7 @@ lohar-collar/src/frame.bundle.mjs
 goat-scandal/build/
 goat-scandal/node_modules/
 goat-scandal/src/engine.bundle.mjs
+
+goat-v2/build/
+goat-v2/node_modules
+goat-v2/src/*.bundle.mjs

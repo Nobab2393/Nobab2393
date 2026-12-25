@@ -76,6 +76,17 @@ pitch হালকা (ডুম ০.৮২ / পিটার ১.১৫), প�
 (২২ মিনিটে রেন্ডার)। ১৮টা দৃশ্য, সব সাবটাইটেল, ৯টা বাংলা VO লাইন (**সবগুলোই হুবহু ১.২৫×**, লিপ-সিঙ্ক VO-র সাথে সরানো, ইফাত/মতিউরের আলাদা পিচ), `audio.ts`-এর ৮টা মিউজিক-মুড + ৫৫টা SFX কিউ-এর numpy পোর্ট, VO-তে
 বেড ডাকিং। ১২০.০০ s, ৬১ MB, peak −0.9 dB।
 
+## পনেরো লাখের ছাগল কাণ্ড — v2 (২:০৮, 1080×1920, 60fps)
+
+[`goat-v2/goat-v2.mp4`](goat-v2/goat-v2.mp4) · [থাম্বনেইল](goat-v2/goat-v2-thumb.png) ·
+[কোড + README](goat-v2) ·
+[⬇️ সরাসরি ডাউনলোড (MP4)](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/goat-v2/goat-v2.mp4)
+
+ব্যবহারকারীর নতুন `lib/anim` ইঞ্জিন (engine/world/person/face/goat/cast + scenes/market, viral,
+reveal, fall, ending) **হুবহু** চালিয়ে হেডলেস রেন্ডার — `@napi-rs/canvas`, ৭৬৮০ ফ্রেম @60fps।
+১০ দৃশ্য, ৩৩টা VO কিউ (৩ কণ্ঠ, সব ১.২৫×, আসল অডিও থেকে সাবটাইটেল), ২টা লিপ-সিঙ্ক ডায়ালগ,
+১৩৮টা SFX + ৭টা অ্যাম্বিয়েন্স + মিউজিক সিকোয়েন্সার — `audio.ts`-এর numpy পোর্ট।
+
 ## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
 
 [`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·
