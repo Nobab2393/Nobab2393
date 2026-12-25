@@ -17,6 +17,8 @@ N = int(SR * DUR)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
+VO_BASE_RATE = 1.25   # every line plays at 1.25x or slower-fit; see tempo rule in main()
+
 # t0, t1, file, character pitch (asetrate factor; 1.0 = narrator voice as generated)
 LINES = [
     (0.4, 5.0, "v01", 1.0),
@@ -58,17 +60,21 @@ def atempo(x, f):
 
 def main():
     vo = np.zeros(N, dtype=np.float32)
-    print("%-4s %6s %6s %6s %6s" % ("line", "t0", "len", "win", "atempo"))
-    for t0, t1, name, asr in LINES:
+    print("%-4s %6s %6s %6s %6s %6s" % ("line", "t0", "len", "win", "avail", "atempo"))
+    for k, (t0, t1, name, asr) in enumerate(LINES):
         x = decode(os.path.join(ROOT, "assets", "vo", name + ".mp3"), asr)
         x = x / (np.max(np.abs(x)) + 1e-9)                 # peak = 1
         x = 0.50 * np.tanh(x * 2.4) / np.tanh(2.4)         # gentle compression, then sit VO at -16 dB RMS
         win = t1 - t0
         d = len(x) / SR
-        tempo = float(np.clip(d / win, 0.85, 1.9))
+        # narration never overlaps the next line: a line may run past its subtitle
+        # window into the following silence, but only up to the next line's start.
+        nxt = LINES[k + 1][0] if k + 1 < len(LINES) else DUR
+        avail = max(0.5, nxt - t0)
+        tempo = float(np.clip(max(VO_BASE_RATE, d / avail), VO_BASE_RATE, 1.9))
         x = atempo(x, tempo)
-        if len(x) > int(win * SR) * 1.02:                 # still long at the 1.9x cap
-            x = x[: int(win * SR)]
+        if len(x) > int(avail * SR):                      # only if it would touch the next line
+            x = x[: int(avail * SR)]
             x[-2000:] *= np.linspace(1, 0, 2000)
         i0 = int(t0 * SR)
         n = min(len(x), N - i0)
@@ -77,7 +83,7 @@ def main():
         x[:fade] *= np.linspace(0, 1, fade)
         x[-fade:] *= np.linspace(1, 0, fade)
         vo[i0:i0 + n] += x
-        print("%-4s %6.2f %6.2f %6.2f %6.3f" % (name, t0, d, win, tempo))
+        print("%-4s %6.2f %6.2f %6.2f %6.2f %6.3f" % (name, t0, d, win, avail, tempo))
 
     with wave.open(os.path.join(ROOT, "build", "goat-bed.wav")) as w:
         bed = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768.0
