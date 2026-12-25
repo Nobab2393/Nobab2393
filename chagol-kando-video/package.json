@@ -13,8 +13,7 @@
     "mux": "node work-mux.mjs",
     "qc": "tsx work-verify.ts",
     "join:video": "node work-join.mjs",
-    "report:qc": "node scripts/write-qc-report.mjs",
-    "script:bn": "node scripts/write-script-bn.mjs"
+    "report:qc": "node scripts/write-qc-report.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.2.8",

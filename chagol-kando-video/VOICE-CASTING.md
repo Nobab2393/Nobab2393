@@ -15,13 +15,11 @@ Selected by the user from fresh auditions on 2026-12-24:
 - Ifat: `voice-74`
 - Matiur: `voice-75`
 
-On 2026-12-25 the user requested a complete VO remake. All seven narration clips and both dialogue clips were regenerated with the same selected voices and saved under `voice-remade/`; the earlier recordings remain under `voice-raw/`. The new natural-speed takes were silence-trimmed and the film was retimed to them.
-
 All nine voice clips are used at 1.0× natural speed. Leading/trailing dead air was trimmed without time-compressing the speech. The minimum gap between voice clips is 0.333333 seconds; there are no overlaps.
 
-For the revised 60 fps master, every voice clip receives 24 dB adaptive FFT denoising and a gentle clarity chain: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz to reduce mud, +3 dB at 3.2 kHz for consonant presence, and light 2:1 compression. The opening narration also retains its +1.2 dB base lift.
+For the revised 60 fps master, every voice clip receives a gentle clarity chain: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz to reduce mud, +3 dB at 3.2 kHz for consonant presence, and light 2:1 compression. The opening narration also retains its +1.2 dB base lift.
 
-For the **first 34 seconds of VO**, scene 1 and the first 19 seconds of scene 2 receive an additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB gain. Scene 2 then crossfades back to the standard chain over 0.5 seconds, ending at 34.5 seconds. Voices, wording, natural speech speed, and timing are unchanged.
+For the **first 34 seconds of VO**, scene 1 and the first 19 seconds of scene 2 receive 24 dB adaptive FFT denoising, an additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB gain. Scene 2 then crossfades back to the standard chain over 0.5 seconds, ending at 34.5 seconds. Voices, wording, natural speech speed, and timing are unchanged.
 
 ## Source and visual assets
 
@@ -29,8 +27,8 @@ The original one-file application is preserved under `original-source/` and orga
 
 ## Retimed dialogue windows
 
-- Ifat, scene 2: **40.291667–43.375 seconds**
-- Matiur, scene 4: **98.125–99.875 seconds**
+- Ifat, scene 2: **40.833333–43.958333 seconds**
+- Matiur, scene 4: **101.625–103.833333 seconds**
 
 The original authored 16–20 second and 51–54 second windows were remapped along with their scenes. Only these two windows enable character mouth animation.
 

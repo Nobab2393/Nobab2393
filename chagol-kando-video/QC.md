@@ -7,15 +7,15 @@ Measured against the final muxed MP4, not only the intermediate silent render. M
 ## Master
 
 - Container: H.264 High / yuv420p / AAC-LC stereo 48 kHz
-- Duration: 172.967 seconds; 10,378 frames at 60 fps; 1080×1920
-- File size: 85,428,278 bytes (81.47 MiB)
-- Full decode: 10,378 frames, no decode errors
-- Unique decoded frame hashes: 10,378
+- Duration: 180.500 seconds; 10,830 frames at 60 fps; 1080×1920
+- File size: 87,489,221 bytes (83.44 MiB)
+- Full decode: 10,830 frames, no decode errors
+- Unique decoded frame hashes: 10,830
 - Black intervals: 0
 - Frozen intervals: 0
-- Loudness: -16.05 LUFS integrated
-- True peak: -1.94 dBTP
-- Loudness range: 9.40 LU
+- Loudness: -16.01 LUFS integrated
+- True peak: -2.33 dBTP
+- Loudness range: 9.60 LU
 
 ## Voice clarity and timing
 
@@ -23,15 +23,15 @@ Measured against the final muxed MP4, not only the intermediate silent render. M
 - Speech rate: 1.0× throughout
 - Overlap count: 0
 - Minimum inter-clip gap: 0.333333 seconds
-- Ifat dialogue: 40.291667–43.375000 seconds
-- Matiur dialogue: 98.125000–99.875000 seconds
+- Ifat dialogue: 40.833333–43.958333 seconds
+- Matiur dialogue: 101.625–103.833333 seconds
 - Only those two dialogue windows enable character mouth animation.
-- All clips: 24 dB adaptive FFT denoise, 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz, +3 dB at 3.2 kHz, light 2:1 compression.
-- First 0–34 seconds: additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB VO lift for clearer, more forward narration.
+- All clips: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz, +3 dB at 3.2 kHz, light 2:1 compression.
+- First 0–34 seconds: 24 dB adaptive FFT denoise, additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB VO lift for clearer, more forward narration.
 - The scene-2 narration returns to the standard chain through a 0.500-second equal-power transition ending at 34.500 seconds.
 - All voices, wording, and natural speech speed are unchanged.
 
-The silence detector reports intentional pauses between narration and dialogue because this delivery has no music/SFX bed. The longest detected pause is 2.069 seconds; it is not missing audio.
+The silence detector reports intentional pauses between narration and dialogue because this delivery has no music/SFX bed. The longest detected pause is 2.032 seconds; it is not missing audio.
 
 ## Subtitle and picture checks
 
@@ -46,17 +46,17 @@ A contact sheet of the sampled final-video frames is at `qc/contact-sheet.jpg`.
 
 | Cue | Time | Type | Text | Changed pixels | Bounds |
 |---|---:|---|---|---:|---|
-| scene-1-caption-1 | 00:00.000–00:14.917 | caption | দুদক যা পারল না... / তা করল একটা ছাগল! | 56,747 | 222,169–851,332 |
-| scene-2-caption-2 | 00:14.917–00:40.292 | caption | একটু শো-অফ... / অনেক বড় ঝামেলা। | 42,845 | 276,160–797,335 |
-| scene-2-dialogue-3 | 00:40.292–00:43.375 | dialogue | পনেরো লাখের ছাগল, / বারো লাখে পেয়ে গেছি! | 55,521 | 234,172–839,943 |
-| scene-2-caption-4 | 00:43.375–00:44.375 | caption | একটু শো-অফ... / অনেক বড় ঝামেলা। | 42,730 | 276,160–797,335 |
-| scene-3-caption-5 | 00:44.375–01:11.167 | caption | বাবার বেতন কত? / ছাগলের চেয়ে কম?! | 45,159 | 275,1631–798,1790 |
-| scene-4-caption-6 | 01:11.167–01:38.125 | caption | লাইভ টিভিতে / সম্পর্ক আনফলো! | 40,495 | 303,1619–770,1783 |
-| scene-4-dialogue-7 | 01:38.125–01:39.875 | dialogue | “ও আমার ছেলে না!” | 26,936 | 260,782–821,1694 |
-| scene-4-caption-8 | 01:39.875–01:40.875 | caption | লাইভ টিভিতে / সম্পর্ক আনফলো! | 40,494 | 303,1619–770,1783 |
-| scene-5-caption-9 | 01:40.875–02:13.667 | caption | টুইস্ট: ছাগল কিন্তু / কেনাই হয়নি! | 41,879 | 307,1620–771,1788 |
-| scene-6-caption-10 | 02:13.667–02:44.917 | caption | বাপ কা বেটা? / ছাগল কা কেরামতি! | 40,944 | 281,160–792,330 |
-| scene-7-caption-11 | 02:44.917–02:52.958 | caption | বাস্তব যখন সিনেমার / চেয়েও ড্রামাটিক! | 47,224 | 274,160–805,335 |
+| scene-1-caption-1 | 00:00.000–00:14.500 | caption | দুদক যা পারল না... / তা করল একটা ছাগল! | 56,743 | 222,169–851,332 |
+| scene-2-caption-2 | 00:14.500–00:40.833 | caption | একটু শো-অফ... / অনেক বড় ঝামেলা। | 42,842 | 276,160–797,335 |
+| scene-2-dialogue-3 | 00:40.833–00:43.958 | dialogue | পনেরো লাখের ছাগল, / বারো লাখে পেয়ে গেছি! | 56,457 | 234,172–839,953 |
+| scene-2-caption-4 | 00:43.958–00:44.958 | caption | একটু শো-অফ... / অনেক বড় ঝামেলা। | 42,731 | 276,160–797,335 |
+| scene-3-caption-5 | 00:44.958–01:14.625 | caption | বাবার বেতন কত? / ছাগলের চেয়ে কম?! | 45,159 | 275,1631–798,1790 |
+| scene-4-caption-6 | 01:14.625–01:41.625 | caption | লাইভ টিভিতে / সম্পর্ক আনফলো! | 40,495 | 303,1619–770,1783 |
+| scene-4-dialogue-7 | 01:41.625–01:43.833 | dialogue | “ও আমার ছেলে না!” | 25,156 | 260,798–821,1694 |
+| scene-4-caption-8 | 01:43.833–01:44.833 | caption | লাইভ টিভিতে / সম্পর্ক আনফলো! | 40,494 | 303,1619–770,1783 |
+| scene-5-caption-9 | 01:44.833–02:21.208 | caption | টুইস্ট: ছাগল কিন্তু / কেনাই হয়নি! | 41,879 | 307,1620–771,1788 |
+| scene-6-caption-10 | 02:21.208–02:51.708 | caption | বাপ কা বেটা? / ছাগল কা কেরামতি! | 40,944 | 281,160–792,330 |
+| scene-7-caption-11 | 02:51.708–03:00.500 | caption | বাস্তব যখন সিনেমার / চেয়েও ড্রামাটিক! | 47,225 | 274,160–805,335 |
 
 ## Included logs
 
@@ -71,11 +71,11 @@ A contact sheet of the sampled final-video frames is at `qc/contact-sheet.jpg`.
 
 ## Clean-source rebuild
 
-A clean-room copy was installed with `npm ci --ignore-scripts` and built successfully. Its prepared 60 fps timeline reproduced the same 10,378 frames, 172.967-second duration, scene JSON, audio timing, and subtitle cues.
+A clean-room copy was installed with `npm ci --ignore-scripts` and built successfully. Its prepared 60 fps timeline reproduced the same 10,830 frames, 180.500-second duration, scene JSON, audio timing, and subtitle cues.
 
 ## Integrity
 
 ```text
-93ac157a06418d2a6422bc53488d18243df2de78a100a5fc814f0e2e14cb9a82  chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4
-b6b9d24ab4fe9032b14a9a05e98045fd2c37f08cf765616b544bf81b13214cb0  chagol-kando-15-lakh-goat-affair-60fps-bangla.srt
+e31cd4494f19edc0bddf96c54dc9fc5bce884bdde73d2115a1e53f7a5ffdd233  chagol-kando-15-lakh-goat-affair-60fps-1080x1920.mp4
+e179e2b4efe981245fa7ba07fef4c2e5fddb3bdc41fc1fbabce9870c4cb7b345  chagol-kando-15-lakh-goat-affair-60fps-bangla.srt
 ```

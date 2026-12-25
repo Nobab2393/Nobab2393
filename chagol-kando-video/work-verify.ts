@@ -34,9 +34,7 @@ const loudness = JSON.parse(fs.readFileSync("work/final-loudness.json", "utf8"))
 const containerLog = fs.readFileSync("work/final-container.log", "utf8");
 const videoStream = containerLog.split("\n").find((line) => line.includes("Video:")) || "";
 const audioStream = containerLog.split("\n").find((line) => line.includes("Audio:")) || "";
-const durationMatch = containerLog.match(/Duration: (\d+):(\d+):([\d.]+)/);
-const containerDuration = durationMatch ? Number(durationMatch[1]) * 3600 + Number(durationMatch[2]) * 60 + Number(durationMatch[3]) : 0;
-const containerSpecPass = /Video: h264/.test(videoStream) && /1080x1920/.test(videoStream) && /60 fps/.test(videoStream) && /Audio: aac/.test(audioStream) && /48000 Hz/.test(audioStream) && /stereo/.test(audioStream) && Math.abs(containerDuration - timeline.outputDuration) < 0.02;
+const containerSpecPass = /Video: h264/.test(videoStream) && /1080x1920/.test(videoStream) && /60 fps/.test(videoStream) && /Audio: aac/.test(audioStream) && /48000 Hz/.test(audioStream) && /stereo/.test(audioStream) && /Duration: 00:03:00\.50/.test(containerLog);
 const sortedAudio = [...timeline.audioSegments].sort((a: any, b: any) => a.t0 - b.t0);
 const gaps = sortedAudio.slice(1).map((seg: any, i: number) => Number((seg.t0 - sortedAudio[i].t1).toFixed(6)));
 

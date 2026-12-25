@@ -6,7 +6,6 @@ import { initialScenes, type Scene } from "./src/data/project";
 const ROOT = process.cwd();
 const FF = (await import("./scripts/ffmpeg-path.mjs")).FF;
 if (!fs.existsSync(FF)) throw new Error(`ffmpeg not found: ${FF}`);
-const VOICE_DIR = process.env.VOICE_DIR || "voice-remade";
 const TIMING_FPS = 24;
 const FPS = Number(process.env.VIDEO_FPS || 60);
 if (!Number.isInteger(FPS) || FPS < 1) throw new Error(`Invalid VIDEO_FPS: ${FPS}`);
@@ -56,7 +55,7 @@ const sourceAudio = [
     id: `scene-${i + 1}-narration`,
     sceneIndex: i,
     kind: "narration",
-    raw: path.join(ROOT, `${VOICE_DIR}/narration-scene-${i + 1}.wav`),
+    raw: path.join(ROOT, `voice-raw/narration-scene-${i + 1}.wav`),
     voiceId: "voice-73",
     text: initialScenes[i].narration,
   })),
@@ -64,7 +63,7 @@ const sourceAudio = [
     id: "ifat-dialogue",
     sceneIndex: 1,
     kind: "dialogue",
-    raw: path.join(ROOT, `${VOICE_DIR}/ifat-dialogue.wav`),
+    raw: path.join(ROOT, "voice-raw/ifat-16-20.wav"),
     voiceId: "voice-74",
     text: initialScenes[1].dialogue!.text,
   },
@@ -72,7 +71,7 @@ const sourceAudio = [
     id: "matiur-dialogue",
     sceneIndex: 3,
     kind: "dialogue",
-    raw: path.join(ROOT, `${VOICE_DIR}/matiur-dialogue.wav`),
+    raw: path.join(ROOT, "voice-raw/matiur-51-54.wav"),
     voiceId: "voice-75",
     text: initialScenes[3].dialogue!.text,
   },
@@ -84,6 +83,7 @@ const pairMix = modernAmix
   ? "amix=inputs=2:duration=longest:normalize=0"
   : "amix=inputs=2:duration=longest,volume=2";
 const extraClarity = [
+  "afftdn=nr=24:nf=-65:tn=1:gs=5",
   "equalizer=f=250:t=q:w=1.0:g=-1",
   "equalizer=f=3200:t=q:w=1.0:g=2",
   "volume=1.3",
@@ -94,7 +94,6 @@ function renderClip(clip: any, info: any, file: string, mode: "base" | "full" | 
     `atrim=start=${info.sourceStart.toFixed(6)}:end=${info.sourceEnd.toFixed(6)}`,
     "asetpts=PTS-STARTPTS",
     "aresample=48000",
-    "afftdn=nr=24:nf=-65:tn=1:gs=5",
     "highpass=f=70",
     "lowpass=f=15000",
     "equalizer=f=250:t=q:w=1.0:g=-2",
