@@ -9,7 +9,7 @@ Complete extracted and mastered version of the uploaded 30-second vertical film 
 - **QC report:** `QC.md`
 - **Visual contact sheet:** `qc/contact-sheet.jpg`
 
-Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High/BT.709 with AAC-LC stereo 48 kHz. Four separately generated **voice-73** narration takes and the complete source-authored synthesized music/SFX are mixed under the unchanged picture and burned-in captions.
+Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High/BT.709 with AAC-LC stereo 48 kHz. Four separately generated **voice-73** narration takes and the complete source-authored synthesized music/SFX are mixed under the unchanged 30-second picture timing. The revised delivery uses smaller, fully Bangla burned-in captions.
 
 ## Source mapping
 
@@ -26,7 +26,7 @@ Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High
 | `main.tsx` | `src/main.tsx` |
 | `cn.ts` | `src/cn.ts` |
 
-`original-source/` preserves the uploads byte-for-byte. The only production engine change is an optional `overlays` flag on `Film.render`; mastering uses the default `true`, so all title, narration, SFX, CTA, and visual overlays remain exactly authored.
+`original-source/` preserves the uploads byte-for-byte. Production adds an optional `overlays` flag on `Film.render` (mastering uses the default `true`) and applies the requested caption revision: the Latin SFX caption `Zzzzzzt—CLACK!` becomes **জিপ—ক্ল্যাক!**, narration is reduced from 31 px to 25 px, SFX captions from 40/50 px to 34 px, and CTA text from 21 px to 18 px on the authored 540×960 canvas. Caption windows, narration, picture, and audio timing are unchanged.
 
 ## Timeline
 
@@ -38,7 +38,7 @@ Master: **30.000 s · 1,800 frames · 60 fps · 1080×1920 · 9:16**, H.264 High
 | THE PEAK | 18–25 s |
 | ENDING + CTA | 25–30 s |
 
-There are four narration windows (0.50–3.95, 4.35–10.90, 18.40–24.90, 26.05–29.85), two SFX caption windows (13.75–15.30 and 25.00–26.00), and the final CTA. The source export button records WebM and omits browser TTS; this master instead adds separately generated narration to the offline-rendered source audio graph.
+There are four Bangla narration windows (0.50–3.95, 4.35–10.90, 18.40–24.90, 26.05–29.85), two Bangla SFX caption windows (13.75–15.30 and 25.00–26.00), and the final Bangla CTA. All seven SRT cues are Bangla; no Latin-script subtitle remains. The source export button records WebM and omits browser TTS; this master instead adds separately generated narration to the offline-rendered source audio graph.
 
 ## Reproduction
 

@@ -148,23 +148,23 @@ export class Film {
     if (t < 3.2) { ctx.globalAlpha = Math.min(1, t / 0.5) * (1 - seg(t, 2.5, 3.2)); ctx.font = `700 25px ${FONT}`; ctx.lineWidth = 6; ctx.strokeStyle = '#000'; ctx.strokeText('দুনিয়ার সবচেয়ে বড় কষ্ট 💀', W / 2, 92); ctx.fillStyle = '#fff'; ctx.fillText('দুনিয়ার সবচেয়ে বড় কষ্ট 💀', W / 2, 92); ctx.globalAlpha = 1; }
     for (const s of SFX_CAPTIONS) if (t >= s.a && t <= s.b) {
       const u = t - s.a; ctx.save(); ctx.translate(W / 2, 175); ctx.rotate(-0.07); const sc = 1 + 0.4 * Math.exp(-u * 9) * Math.cos(u * 26); ctx.scale(sc, sc); ctx.globalAlpha = 1 - seg(t, s.b - 0.3, s.b);
-      ctx.font = `700 ${s.text.startsWith('Z') ? 50 : 40}px ${FONT}`; ctx.lineWidth = 10; ctx.strokeStyle = '#7a0f1c'; ctx.strokeText(s.text, 0, 0); ctx.fillStyle = '#ffd43b'; ctx.fillText(s.text, 0, 0); ctx.restore();
+      ctx.font = `700 34px ${FONT}`; ctx.lineWidth = 8; ctx.strokeStyle = '#7a0f1c'; ctx.strokeText(s.text, 0, 0); ctx.fillStyle = '#ffd43b'; ctx.fillText(s.text, 0, 0); ctx.restore();
     }
     const L = LINES.find(l => t >= l.a - 0.1 && t <= l.b + 0.35);
     if (L) {
-      const al = Math.min(1, (t - (L.a - 0.1)) / 0.12, (L.b + 0.35 - t) / 0.15); ctx.globalAlpha = clamp(al); ctx.font = `700 31px ${FONT}`; ctx.textAlign = 'left';
+      const al = Math.min(1, (t - (L.a - 0.1)) / 0.12, (L.b + 0.35 - t) / 0.15); ctx.globalAlpha = clamp(al); ctx.font = `700 25px ${FONT}`; ctx.textAlign = 'left';
       const toks: { w: string; hl: boolean; glue: boolean }[] = []; let prev = '';
       L.text.split('*').forEach((s, i) => { const re = /\S+/g; let m: RegExpExecArray | null; while ((m = re.exec(s))) toks.push({ w: m[0], hl: i % 2 === 1, glue: m.index === 0 && i > 0 && prev.length > 0 && !/\s$/.test(prev) }); prev = s; });
       const sp = ctx.measureText(' ').width, maxW = 480; const lines: { w: string; hl: boolean; x: number; glue: boolean }[][] = [[]]; let x = 0;
       for (const k of toks) { const ww = ctx.measureText(k.w).width; if (x + ww > maxW && !k.glue && lines[lines.length - 1].length) { lines.push([]); x = 0; } lines[lines.length - 1].push({ ...k, x: x + (k.glue ? -sp : 0) }); x += ww + (k.glue ? 0 : sp); }
-      const base = 800 - (lines.length - 1) * 42;
-      lines.forEach((ln, li) => { const last = ln[ln.length - 1]; const tw = last.x + ctx.measureText(last.w).width; const ox = (W - tw) / 2; ln.forEach(k => { const xx = ox + k.x + (k.glue ? sp : 0) - (k.glue ? sp : 0); ctx.lineWidth = 9; ctx.strokeStyle = '#120a1a'; ctx.strokeText(k.w, xx, base + li * 42); ctx.fillStyle = k.hl ? '#ffd43b' : '#ffffff'; ctx.fillText(k.w, xx, base + li * 42); }); });
+      const base = 800 - (lines.length - 1) * 36;
+      lines.forEach((ln, li) => { const last = ln[ln.length - 1]; const tw = last.x + ctx.measureText(last.w).width; const ox = (W - tw) / 2; ln.forEach(k => { const xx = ox + k.x + (k.glue ? sp : 0) - (k.glue ? sp : 0); ctx.lineWidth = 8; ctx.strokeStyle = '#120a1a'; ctx.strokeText(k.w, xx, base + li * 36); ctx.fillStyle = k.hl ? '#ffd43b' : '#ffffff'; ctx.fillText(k.w, xx, base + li * 36); }); });
       ctx.globalAlpha = 1; ctx.textAlign = 'center';
     }
     if (t > 25.3) {
       const u = ease(t, 25.3, 25.8), by = lerp(-160, 62, u); ctx.save(); ctx.translate(W / 2, by + 62); const pl = 1 + 0.012 * Math.sin(t * 6); ctx.scale(pl, pl);
       ctx.fillStyle = 'rgba(16,10,32,0.82)'; ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.roundRect(-240, -62, 480, 126, 22); ctx.fill(); ctx.stroke();
-      ctx.font = `700 21px ${FONT}`; ctx.fillStyle = '#fff'; const words = CTA.split(' '); const out: string[] = []; let cur = '';
+      ctx.font = `700 18px ${FONT}`; ctx.fillStyle = '#fff'; const words = CTA.split(' '); const out: string[] = []; let cur = '';
       for (const w of words) { if (ctx.measureText(cur + ' ' + w).width > 440) { out.push(cur.trim()); cur = w; } else cur += ' ' + w; } out.push(cur.trim());
       out.forEach((s, i) => ctx.fillText(s, 0, -26 + i * 29)); ctx.restore();
     }
