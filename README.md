@@ -69,6 +69,7 @@ pitch হালকা (ডুম ০.৮২ / পিটার ১.১৫), প�
 
 [`goat-scandal/goat-scandal.mp4`](goat-scandal/goat-scandal.mp4) · [থাম্বনেইল](goat-scandal/goat-scandal-thumb.png) ·
 [কোড + README](goat-scandal).
+[⬇️ সরাসরি ডাউনলোড (MP4)](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/goat-scandal/goat-scandal.mp4)
 
 ব্যবহারকারীর আপলোড করা TypeScript ক্যানভাস-ইঞ্জিন (core/rig/anim/world/scenes/render/timeline/audio)
 **হুবহু চালিয়ে** ভিডিও — `@napi-rs/canvas` + esbuild বান্ডল, ফ্রেম-সার্ভারে ২৮৮০ ফ্রেম → x264

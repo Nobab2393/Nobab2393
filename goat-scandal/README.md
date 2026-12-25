@@ -2,6 +2,11 @@
 
 [`goat-scandal.mp4`](goat-scandal.mp4) · [থাম্বনেইল](goat-scandal-thumb.png)
 
+**ডাউনলোড (GitHub):**
+[ভিডিও MP4 — সরাসরি ডাউনলোড](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/goat-scandal/goat-scandal.mp4) ·
+[ফাইল পেজ](https://github.com/Nobab2393/Nobab2393/blob/arena/a8050fad-nobab2393/goat-scandal/goat-scandal.mp4) ·
+[থাম্বনেইল PNG](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/goat-scandal/goat-scandal-thumb.png)
+
 ব্যবহারকারীর দেওয়া ক্যানভাস-ইঞ্জিন (`core / rig / anim / world / scenes1 / scenes2 / render /
 timeline / audio`) **হুবহু চালিয়ে** ভিডিও বের করা — ব্রাউজার ছাড়া। ইঞ্জিনের নিজের ১৮টা দৃশ্য,
 ক্যামেরা, সাবটাইটেল, কমেন্ট-বার, OST ব্যানার, ৯টা ভয়েসওভার ব্লক আর ৫৫টা SFX কিউ অক্ষত।
