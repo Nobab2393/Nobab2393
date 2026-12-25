@@ -40,3 +40,7 @@ goat-v2/src/*.bundle.mjs
 chain-episode/build/
 chain-episode/node_modules
 chain-episode/src/*.bundle.mjs
+
+biggest-pain/build/
+biggest-pain/node_modules
+biggest-pain/src/*.bundle.mjs

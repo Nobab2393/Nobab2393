@@ -100,6 +100,18 @@ reveal, fall, ending) **হুবহু** চালিয়ে হেডলে�
 লিপ-সিঙ্ক উইন্ডোয় (বেশিরভাগ ১.২৫×, টাইট লাইনে ১.৩–২.১×), ২১৩টা SFX + মিউজিক + ৪টা অ্যাম্বিয়েন্স
 লেয়ারের numpy পোর্ট, VO ডাকিং। ৪৯.৪০ s, ২৩.৬ MB, peak −2.0 dB।
 
+## দুনিয়ার সবচেয়ে বড় কষ্ট — চেইন-দুর্ঘটনা (০:৩০, 1080×1920, 60fps)
+
+[`biggest-pain/biggest-pain.mp4`](biggest-pain/biggest-pain.mp4) · [থাম্বনেইল](biggest-pain/thumb.png) ·
+[কোড + README](biggest-pain) ·
+[⬇️ সরাসরি ডাউনলোড (MP4)](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/biggest-pain/biggest-pain.mp4)
+
+ব্যবহারকারীর নতুন `episode / rig / room / lipsync / audio` ইঞ্জিন **হুবহু** চালিয়ে হেডলেস রেন্ডার —
+`@napi-rs/canvas`, ১৮০০ ফ্রেম **@60fps** (`dt = 1/60`), IK রিগ + কীফ্রেম অ্যাক্টিং, লিপ-সিঙ্ক, বৃষ্টির
+জানালা → রঙিন ঘর → **CLACK!** ফ্রিজ। ইঞ্জিনের কার্টুন `mumble()` কণ্ঠ বাদ দিয়ে **৪টা লাইন আসল বাংলা TTS**
+(২ কণ্ঠ, ১.২৫–১.৬৬× নিজের লিপ-সিঙ্ক উইন্ডোয়), ১৮ রকম SFX + violin/bass/flute স্কোর + দুই-লেয়ার বৃষ্টির
+numpy পোর্ট, VO ডাকিং। ৩০.০০ s, ১৭.২ MB, peak −1.8 dB।
+
 ## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
 
 [`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·
