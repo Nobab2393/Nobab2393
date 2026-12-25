@@ -6,3 +6,6 @@ The script, captions and narration refer to bKash only, per the user's instructi
 
 ## Reproduction
 Requires Node, `tsx`, `@napi-rs/canvas`, Python, numpy, scipy and imageio-ffmpeg. Provide `../deadly-puzzle-extract/public/NotoSansBengali.ttf` and `../goat-story/src/fonts/NotoEmoji.ttf`; create `work/`, run `python prep.py`, then `FFMPEG=$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())') npx tsx render.ts`, and `python mix.py`.
+
+## 1.25× voice revision
+`student-iphone-voice-125x-1080x1920-60fps.mp4` retains the full script and uses 1.25× for every narration segment. Runtime is 44.10 seconds; scene timings and effects are extended accordingly. A frame from the revised export was decoded and its QR payload matched the uploaded image. Subtitle and mouth timing remain approximate. To reproduce, run `python prep-125.py`, set `FFMPEG` as above and run `npx tsx render-125.ts`, then run `python mix-125.py`.
