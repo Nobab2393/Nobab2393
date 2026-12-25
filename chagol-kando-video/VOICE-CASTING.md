@@ -19,7 +19,9 @@ All nine voice clips are used at 1.0× natural speed. Leading/trailing dead air 
 
 For the revised 60 fps master, every voice clip receives a gentle clarity chain: 70 Hz high-pass, 15 kHz low-pass, −2 dB at 250 Hz to reduce mud, +3 dB at 3.2 kHz for consonant presence, and light 2:1 compression. The opening narration also retains its +1.2 dB base lift.
 
-For the **first 34 seconds of VO**, scene 1 and the first 19 seconds of scene 2 receive 24 dB adaptive FFT denoising, an additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB gain. Scene 2 then crossfades back to the standard chain over 0.5 seconds, ending at 34.5 seconds. Voices, wording, natural speech speed, and timing are unchanged.
+For the **first 34 seconds of VO**, scene 1 and the first 19 seconds of scene 2 receive RNNoise speech cleanup, 18 dB residual adaptive FFT denoising, 90 Hz high-pass, 14 kHz low-pass, a pause gate, an additional −1 dB at 250 Hz, +2 dB at 3.2 kHz, and +2.3 dB gain. Scene 2 then crossfades back to the standard chain over 0.5 seconds, ending at 34.5 seconds. Voices, wording, natural speech speed, and timing are unchanged.
+
+The underlying stereo-routing fault was also corrected: voice delays now apply to all channels, the mix is assembled in mono, and delivery is dual mono. No separate BGM/music stem exists.
 
 ## Source and visual assets
 

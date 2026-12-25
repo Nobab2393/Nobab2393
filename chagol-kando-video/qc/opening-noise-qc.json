@@ -1,0 +1,72 @@
+{
+  "segmentSeconds": 34,
+  "sampleRate": 48000,
+  "frameMs": 50,
+  "frames": 680,
+  "method": "Pre/post comparison on 0-34 seconds. The pre-cleanup left channel is the aligned reference; the old right channel had the undelayed-path routing fault. Frame masks are fixed from that reference and applied unchanged to the cleaned dual-mono master.",
+  "overall": {
+    "preRmsDb": -18.165,
+    "postRmsDb": -18.153,
+    "prePeakDb": -3.921,
+    "postPeakDb": -4.147,
+    "referencePreRmsDb": -17.962
+  },
+  "stereo": {
+    "pre": {
+      "leftRightCorrelation": -0.006419447,
+      "leftRmsDb": -17.962,
+      "rightRmsDb": -13.43,
+      "leftRightDifferenceRmsDb": -12.095
+    },
+    "post": {
+      "leftRightCorrelation": 1.0,
+      "leftRmsDb": -18.153,
+      "rightRmsDb": -18.153,
+      "leftRightDifferenceRmsDb": -118.059
+    }
+  },
+  "bands": {
+    "audible_noise_frames": {
+      "frames": 80,
+      "preRmsDb": -50.115,
+      "postRmsDb": -50.228,
+      "changeDb": -0.114,
+      "reductionDb": 0.114,
+      "preMedianFrameDb": -58.971,
+      "postMedianFrameDb": -59.716
+    },
+    "pause_frames": {
+      "frames": 43,
+      "preRmsDb": -50.22,
+      "postRmsDb": -51.047,
+      "changeDb": -0.827,
+      "reductionDb": 0.827,
+      "preMedianFrameDb": -51.154,
+      "postMedianFrameDb": -52.425
+    },
+    "speech_frames": {
+      "frames": 465,
+      "preRmsDb": -16.322,
+      "postRmsDb": -16.513,
+      "changeDb": -0.191,
+      "reductionDb": 0.191,
+      "preMedianFrameDb": -16.637,
+      "postMedianFrameDb": -16.689
+    },
+    "loud_speech_frames": {
+      "frames": 419,
+      "preRmsDb": -15.904,
+      "postRmsDb": -16.096,
+      "changeDb": -0.192,
+      "reductionDb": 0.192,
+      "preMedianFrameDb": -16.185,
+      "postMedianFrameDb": -16.218
+    }
+  },
+  "integrity": {
+    "speechDropoutFrames": 0,
+    "speechDropoutSeconds": 0.0,
+    "fullScaleSamples": 0,
+    "nonFiniteSamples": 0
+  }
+}

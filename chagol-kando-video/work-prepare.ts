@@ -6,6 +6,8 @@ import { initialScenes, type Scene } from "./src/data/project";
 const ROOT = process.cwd();
 const FF = (await import("./scripts/ffmpeg-path.mjs")).FF;
 if (!fs.existsSync(FF)) throw new Error(`ffmpeg not found: ${FF}`);
+const filterList = spawnSync(FF, ["-hide_banner", "-filters"], { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 });
+const HAS_ARNNDN = `${filterList.stdout || ""}${filterList.stderr || ""}`.includes("arnndn");
 const TIMING_FPS = 24;
 const FPS = Number(process.env.VIDEO_FPS || 60);
 if (!Number.isInteger(FPS) || FPS < 1) throw new Error(`Invalid VIDEO_FPS: ${FPS}`);
@@ -82,18 +84,21 @@ const modernAmix = `${amixHelp.stdout || ""}${amixHelp.stderr || ""}`.includes("
 const pairMix = modernAmix
   ? "amix=inputs=2:duration=longest:normalize=0"
   : "amix=inputs=2:duration=longest,volume=2";
+const RNNOISE_MODEL = process.env.RNNOISE_MODEL || path.join(ROOT, "models/rnnoise-sh.rnnn");
+if (!fs.existsSync(RNNOISE_MODEL)) throw new Error(`Missing RNNoise model: ${RNNOISE_MODEL}`);
 const extraClarity = [
-  "afftdn=nr=24:nf=-65:tn=1:gs=5",
   "equalizer=f=250:t=q:w=1.0:g=-1",
   "equalizer=f=3200:t=q:w=1.0:g=2",
   "volume=1.3",
 ];
 
 function renderClip(clip: any, info: any, file: string, mode: "base" | "full" | "partial", boostUntil = 0) {
-  const base = [
+  const input = [
     `atrim=start=${info.sourceStart.toFixed(6)}:end=${info.sourceEnd.toFixed(6)}`,
     "asetpts=PTS-STARTPTS",
     "aresample=48000",
+  ];
+  const base = [
     "highpass=f=70",
     "lowpass=f=15000",
     "equalizer=f=250:t=q:w=1.0:g=-2",
@@ -101,15 +106,59 @@ function renderClip(clip: any, info: any, file: string, mode: "base" | "full" | 
     "acompressor=threshold=0.125:ratio=2:attack=10:release=100:makeup=1.15",
     ...(clip.sceneIndex === 0 && clip.kind === "narration" ? ["volume=1.15"] : []),
   ];
+  // RNNoise removes speech-background/noise, afftdn removes residual hiss, and
+  // the gate closes the remaining noise floor in pauses. The model is applied
+  // before compression so noise is not raised into the speech. Older fallback
+  // FFmpeg builds without arnndn use the compatible adaptive-FFT chain.
+  const opening = HAS_ARNNDN ? [
+    "volume=0.7",
+    `arnndn=model=${RNNOISE_MODEL}:mix=1`,
+    "volume=1.43",
+    "afftdn=nr=18:nf=-65:tn=1:gs=5",
+    "highpass=f=90",
+    "lowpass=f=14000",
+    "agate=threshold=0.003:range=0.001:attack=5:release=100",
+    "equalizer=f=250:t=q:w=1.0:g=-2",
+    "equalizer=f=3200:t=q:w=1.0:g=3",
+    "acompressor=threshold=0.125:ratio=2:attack=10:release=100:makeup=1.15",
+    ...(clip.sceneIndex === 0 && clip.kind === "narration" ? ["volume=1.15"] : []),
+  ] : [
+    "afftdn=nr=35:nf=-60:tn=1",
+    "highpass=f=90",
+    "lowpass=f=14000",
+    "agate=threshold=0.003:range=0.001:attack=5:release=100",
+    "equalizer=f=250:t=q:w=1.0:g=-2",
+    "equalizer=f=3200:t=q:w=1.0:g=3",
+    "acompressor=threshold=0.125:ratio=2:attack=10:release=100:makeup=1.15",
+    ...(clip.sceneIndex === 0 && clip.kind === "narration" ? ["volume=1.15"] : []),
+  ];
+  const targetSamples = Math.round(info.activeDuration * 48000);
+  // arnndn emits a short full-scale flush at the end of its stream and delays
+  // the cleaned signal by 480 samples at 48 kHz. All source clips already
+  // include 20 ms of leading and 40 ms of trailing dead air, so the 10 ms
+  // latency and 40 ms flush are removed without cutting speech. Padding then
+  // restores the exact clip length. The fallback has no such latency/flush.
+  const safeSamples = Math.max(1, targetSamples - 1920);
   const fadeOut = Math.max(0, info.activeDuration - 0.012);
   const fades = [
     "afade=t=in:st=0:d=0.005",
     `afade=t=out:st=${fadeOut.toFixed(6)}:d=0.012`,
+    `atrim=end_sample=${targetSamples}`,
+    `apad=whole_len=${targetSamples}`,
+  ];
+  const exactOpeningTail = HAS_ARNNDN ? [
+    "atrim=start_sample=480",
+    "asetpts=PTS-STARTPTS",
+    `atrim=end_sample=${safeSamples}`,
+    `apad=whole_len=${targetSamples}`,
+  ] : [
+    `atrim=end_sample=${targetSamples}`,
+    `apad=whole_len=${targetSamples}`,
   ];
   if (mode === "base") {
     execFileSync(FF, [
       "-y", "-hide_banner", "-loglevel", "error", "-i", clip.raw,
-      "-af", [...base, ...fades].join(","),
+      "-af", [...input, ...base, ...fades].join(","),
       "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", file,
     ]);
     return;
@@ -117,7 +166,7 @@ function renderClip(clip: any, info: any, file: string, mode: "base" | "full" | 
   if (mode === "full") {
     execFileSync(FF, [
       "-y", "-hide_banner", "-loglevel", "error", "-i", clip.raw,
-      "-af", [...base, ...extraClarity, ...fades].join(","),
+      "-af", [...input, ...opening, ...extraClarity, ...exactOpeningTail, ...fades].join(","),
       "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", file,
     ]);
     return;
@@ -127,9 +176,11 @@ function renderClip(clip: any, info: any, file: string, mode: "base" | "full" | 
   const wetGain = `if(lt(t,${boostUntil.toFixed(6)}),1,if(lt(t,${transitionEnd.toFixed(6)}),cos(${progress}*PI/2),0))`;
   const dryGain = `if(lt(t,${boostUntil.toFixed(6)}),0,if(lt(t,${transitionEnd.toFixed(6)}),sin(${progress}*PI/2),1))`;
   const graph = [
-    `[0:a]${base.join(",")},asplit=2[dryIn][wetIn]`,
+    `[0:a]${input.join(",")},asplit=2[rawDry][rawWet]`,
+    `[rawDry]${base.join(",")},atrim=end_sample=${targetSamples},apad=whole_len=${targetSamples}[dryIn]`,
+    `[rawWet]${opening.join(",")},${extraClarity.join(",")},${exactOpeningTail.join(",")}[wetIn]`,
     `[dryIn]volume='${dryGain}':eval=frame[dry]`,
-    `[wetIn]${extraClarity.join(",")},volume='${wetGain}':eval=frame[wet]`,
+    `[wetIn]volume='${wetGain}':eval=frame[wet]`,
     `[dry][wet]${pairMix},${fades.join(",")}[out]`,
   ].join(";");
   execFileSync(FF, [
@@ -232,7 +283,7 @@ const sceneTwoDuration = wavDuration(sceneTwoClip.file);
 if (Math.abs(sceneTwoDuration - sceneTwoClip.actualDuration) > 1 / 48000) {
   throw new Error(`Clarity processing changed scene-2 duration: ${sceneTwoClip.actualDuration} -> ${sceneTwoDuration}`);
 }
-console.log(`first-34s VO: boosted scene-1 fully and scene-2 through local ${boostUntil.toFixed(3)}s (absolute ${clarityCut.toFixed(3)}s), with a 0.500s equal-power transition`);
+console.log(`first-34s VO: boosted scene-1 fully and scene-2 through local ${boostUntil.toFixed(3)}s (absolute ${clarityCut.toFixed(3)}s), with a 0.500s equal-power transition; cleanup=${HAS_ARNNDN ? "RNNoise + residual FFT" : "adaptive FFT fallback"}`);
 
 const subtitleCues: any[] = [];
 for (let i = 0; i < scenes.length; i++) {

@@ -21,13 +21,15 @@ Frame-exact offline extraction of the complete **MAIN film** from the supplied C
 | Audio | AAC-LC, 48 kHz, stereo |
 | Voice | 7 Bangla narration clips + 2 dialogue clips, all 1.0× |
 | Subtitles | 11 burned-in cues + matching Bangla SRT |
-| Loudness | **−16.01 LUFS**, **−2.33 dBTP** |
+| Loudness | **−16.03 LUFS**, **−3.22 dBTP** |
 | Decode | 10,830 frames, 10,830 unique frame hashes, no errors |
 | Black/freeze checks | No black or frozen intervals detected |
 
 The original authored timeline was 120 seconds. The approved **natural-audio retime** extended it to 180.5 seconds rather than accelerating or truncating the script. The 60 fps version preserves the same scene, dialogue, and subtitle timing. There is no music or SFX bed.
 
-The revised VO uses gentle mud reduction and presence EQ on all nine clips with light compression. The **first 0–34 seconds** receive 24 dB adaptive FFT denoising, an additional −1 dB mud cut, +2 dB presence lift, and +2.3 dB VO gain. Scene 2 returns smoothly to the standard chain over 0.5 seconds after the 34-second mark. Voices, wording, natural speech speed, and timing are unchanged.
+The revised VO uses gentle mud reduction and presence EQ on all nine clips with light compression. The **first 0–34 seconds** receive RNNoise speech cleanup, residual adaptive FFT denoising, a pause gate, an additional −1 dB mud cut, +2 dB presence lift, and +2.3 dB VO gain. Scene 2 returns smoothly to the standard chain over 0.5 seconds after the 34-second mark. Voices, wording, natural speech speed, and timing are unchanged. Older FFmpeg builds without `arnndn` use a compatible adaptive-FFT cleanup path.
+
+The opening cleanup also fixes the underlying stereo-routing fault: voice delays now apply to every channel and the mix is assembled in mono before dual-mono delivery. The previous left/right decorrelation—which could sound like extra background voices—is removed. There is no separate BGM/music stem.
 
 ## Retimed scene map
 
@@ -50,8 +52,9 @@ Ifat’s dialogue is remapped to 40.833–43.958 seconds and Matiur’s to 101.6
 - `src/studio/renderer.ts` — original canvas renderer plus the press-conference living-camera adaptation
 - `src/render-entry.ts` — deterministic browser frame entry point
 - `render-video.mjs` — Playwright/Chromium native 60 fps renderer; JPEG transport keeps long renders practical without changing frame timing
-- `work-prepare.ts` — silence-trimmed voice preparation, clarity EQ/compression, and retiming preserved on the authored 24 fps timing grid
-- `work-master-audio.mjs` — voice assembly, opening lift, and loudness master
+- `work-prepare.ts` — silence-trimmed voice preparation, opening RNNoise/FFT cleanup, clarity EQ/compression, and retiming preserved on the authored 24 fps timing grid
+- `models/rnnoise-sh.rnnn` — bundled RNNoise speech model used by the opening cleanup
+- `work-master-audio.mjs` — all-channel-delayed mono voice assembly, dual-mono output, opening lift, and loudness master
 - `work-join.mjs` — losslessly concatenates the two native-60 fps render segments
 - `work-mux.mjs` — final H.264/AAC master
 - `work-verify.ts` — decode, image, subtitle, timing, and loudness QC
