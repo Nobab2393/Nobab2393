@@ -2,7 +2,7 @@
 
 **Result: PASS**  
 Deliverable: `duniyar-sobcheye-boro-kosto-30s-60fps-1080x1920.mp4`  
-SHA-256: `2459686be7c24c10248274e4d477b080be7cdd066f641280d020989746069d3e`
+SHA-256: `0d1c83dd50f4f4ac053d35291a7d83007a6dfc2596fb02c359dd0d74b178b94b`
 
 ## Master identity
 
@@ -10,7 +10,7 @@ SHA-256: `2459686be7c24c10248274e4d477b080be7cdd066f641280d020989746069d3e`
 - H.264 High, yuv420p, BT.709; AAC-LC stereo 48 kHz, 192 kb/s target
 - 1800/1,800 video frames decoded; 0 duplicate frame hashes
 - Integrated loudness **-16.0 LUFS**; true peak **-2.1 dBFS**
-- File size **19.53 MiB**
+- File size **19.50 MiB**
 - Full source Web Audio sound design and separately generated **voice-73** narration
 - **Subtitle-only revision:** smaller Bangla narration/SFX captions restored in the picture; top title/CTA graphics remain removed; matching six-cue Bangla SRT restored (4 narration + 2 SFX)
 
@@ -29,11 +29,11 @@ The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes we
 
 | Result | Check | Detail |
 |---|---|---|
-| PASS | 30.000-second container | Duration: 00:00:30.00, start: 0.000000, bitrate: 5461 kb/s |
-| PASS | 1080×1920 H.264 9:16 | Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5256 kb/s, 60 fps, 60 tbr, 15360 tbn (default) |
+| PASS | 30.000-second container | Duration: 00:00:30.00, start: 0.000000, bitrate: 5451 kb/s |
+| PASS | 1080×1920 H.264 9:16 | Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5246 kb/s, 60 fps, 60 tbr, 15360 tbn (default) |
 | PASS | native 60 fps | 60 fps / 60 tbr |
 | PASS | AAC-LC stereo 48 kHz | Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 191 kb/s (default) |
-| PASS | BT.709 tagging | Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5256 kb/s, 60 fps, 60 tbr, 15360 tbn (default) |
+| PASS | BT.709 tagging | Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 5246 kb/s, 60 fps, 60 tbr, 15360 tbn (default) |
 | PASS | 1,800 decodable video frames | 1800 frame hashes decoded |
 | PASS | no exact repeated-frame stalls | 0 duplicate frame hashes |
 | PASS | no full-frame black segments | none |
@@ -46,7 +46,7 @@ The source WebM recorder explicitly omits browser TTS. Natural voice-73 takes we
 | PASS | narration 3 fits authored window | 18.44–24.86 s inside 18.40–24.90 s; atempo 1.360× |
 | PASS | narration 4 fits authored window | 26.09–29.81 s inside 26.05–29.85 s; atempo 1.717× |
 | PASS | smaller Bangla subtitles restored | 6 Bangla cues (4 narration + 2 SFX); title/CTA graphics stay removed |
-| PASS | deliverable under GitHub 100 MB limit | 19.53 MiB |
+| PASS | deliverable under GitHub 100 MB limit | 19.50 MiB |
 
 ## Artifacts
 
