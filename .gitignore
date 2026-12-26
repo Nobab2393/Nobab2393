@@ -44,3 +44,7 @@ chain-episode/src/*.bundle.mjs
 biggest-pain/build/
 biggest-pain/node_modules
 biggest-pain/src/*.bundle.mjs
+
+donkey-final/build/
+donkey-final/node_modules
+donkey-final/src/*.bundle.mjs

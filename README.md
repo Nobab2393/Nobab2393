@@ -112,6 +112,19 @@ reveal, fall, ending) **হুবহু** চালিয়ে হেডলে�
 (২ কণ্ঠ, ১.২৫–১.৬৬× নিজের লিপ-সিঙ্ক উইন্ডোয়), ১৮ রকম SFX + violin/bass/flute স্কোর + দুই-লেয়ার বৃষ্টির
 numpy পোর্ট, VO ডাকিং। ৩০.০০ s, ১৭.২ MB, peak −1.8 dB।
 
+## গাধাদের ফাইনাল ম্যাচ! — স্ট্যান্ড-আপ কমেডি ক্লাব (০:৫৮, 1080×1920, 60fps)
+
+[`donkey-final/donkey-final.mp4`](donkey-final/donkey-final.mp4) · [থাম্বনেইল](donkey-final/thumb.png) ·
+[চরিত্র শিট](donkey-final/cast-sheet.png) · [কোড + README](donkey-final) ·
+[⬇️ সরাসরি ডাউনলোড (MP4)](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/donkey-final/donkey-final.mp4)
+
+ব্যবহারকারীর নতুন কমেডি-ক্লাব ইঞ্জিন (`render / choreo / character / world / led / voice / sheet`) **হুবহু**
+চালিয়ে হেডলেস রেন্ডার — `@napi-rs/canvas`, ৩৫১৫ ফ্রেম **@60fps**, গেইট-প্ল্যানার IK রিগ, ৭ ফেস
+স্টেট, LED ওয়ালের স্কিট, ক্যাবারে দর্শক, হাসির পপআপ। আপলোডে `/episode/audio.m4a` ছিল না (শুধু
+`voice-data.json` টাইমিং) — তাই **২১টা লাইন আসল বাংলা TTS** দিয়ে ৩ কণ্ঠে (me / friend / doc) নতুন
+রেকর্ড, সব ১.২৫×, তারপর সেই অডিও থেকে word-timing + ১০০ Hz envelope মেপে `voice-data.json` নতুন করে
+বানানো — ইঞ্জিনের পুরো শিডিউল নিজে থেকেই রি-টাইম হয়। ৫৮.৫৮ s, ৪৪.৪ MB, peak −2.3 dB।
+
 ## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
 
 [`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·
