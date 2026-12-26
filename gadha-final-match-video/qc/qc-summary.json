@@ -1,0 +1,377 @@
+{
+  "file": "gadha-final-match-50.6s-60fps-1080x1920.mp4",
+  "expected": {
+    "frames": 3036,
+    "fps": 60,
+    "duration": 50.6,
+    "width": 1080,
+    "height": 1920
+  },
+  "bytes": 45253978,
+  "sha256": "9dbed5f05ffa2bacb369916f4dd4940db6d932a6feab91ae6a077689ff2e9341",
+  "container": {
+    "h264": true,
+    "dimensions": [
+      1080,
+      1920
+    ],
+    "yuv420p": true,
+    "bt709": true,
+    "bt709Full": true,
+    "fps60": true,
+    "aac": true,
+    "stereo48k": true,
+    "duration": 50.6
+  },
+  "video": {
+    "decodedFrames": 3036,
+    "uniqueFrames": 3036,
+    "longestIdenticalFrameRun": 1,
+    "firstPts": [
+      "0",
+      "          0",
+      "          0"
+    ],
+    "lastPts": [
+      "0",
+      "       3035",
+      "       3035"
+    ],
+    "blackIntervals": [],
+    "nearStaticIntervals": []
+  },
+  "audio": {
+    "sampleRate": 48000,
+    "channels": 2,
+    "duration": 50.6,
+    "decodeErrors": false,
+    "integratedLufs": -16,
+    "truePeakDbfs": -3
+  },
+  "speech": [
+    {
+      "id": "cue-01",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.4863209332736838,
+      "window": 1.4929500000000004,
+      "meanVolume": -21.5,
+      "maxVolume": -4.2
+    },
+    {
+      "id": "cue-02",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.6271080924679433,
+      "window": 1.6816500000000003,
+      "meanVolume": -23,
+      "maxVolume": -7.2
+    },
+    {
+      "id": "cue-03",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.025657482312905,
+      "window": 1.71495,
+      "meanVolume": -21.6,
+      "maxVolume": -5.3
+    },
+    {
+      "id": "cue-04",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.33753046303818,
+      "window": 1.9480500000000003,
+      "meanVolume": -21.5,
+      "maxVolume": -8.3
+    },
+    {
+      "id": "cue-05",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.4064408851315213,
+      "window": 2.0035500000000006,
+      "meanVolume": -21.6,
+      "maxVolume": -7
+    },
+    {
+      "id": "cue-06",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.3061994314454424,
+      "window": 0.9545999999999992,
+      "meanVolume": -21.6,
+      "maxVolume": -8.2
+    },
+    {
+      "id": "cue-07",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.04333498124291,
+      "window": 1.7593500000000013,
+      "meanVolume": -21.8,
+      "maxVolume": -7.7
+    },
+    {
+      "id": "cue-08",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.71576220494179,
+      "window": 1.1266500000000015,
+      "meanVolume": -21.5,
+      "maxVolume": -7.1
+    },
+    {
+      "id": "cue-09",
+      "who": "doctor",
+      "voiceId": "voice-77",
+      "rate": 2.5498626726024276,
+      "window": 1.3653000000000013,
+      "meanVolume": -21.4,
+      "maxVolume": -7.7
+    },
+    {
+      "id": "cue-10",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.0883172779277395,
+      "window": 2.059049999999999,
+      "meanVolume": -21.2,
+      "maxVolume": -6.5
+    },
+    {
+      "id": "cue-11",
+      "who": "doctor",
+      "voiceId": "voice-77",
+      "rate": 2.066445226161941,
+      "window": 3.252299999999998,
+      "meanVolume": -22,
+      "maxVolume": -7.1
+    },
+    {
+      "id": "cue-12",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 1.9773926257139356,
+      "window": 2.9026500000000013,
+      "meanVolume": -21.8,
+      "maxVolume": -3.3
+    },
+    {
+      "id": "cue-13",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 2.297532894736851,
+      "window": 0.7999999999999972,
+      "meanVolume": -21.5,
+      "maxVolume": -5.5
+    },
+    {
+      "id": "cue-14",
+      "who": "friend",
+      "voiceId": "voice-78",
+      "rate": 2.1985743698527562,
+      "window": 1.6428000000000011,
+      "meanVolume": -21.3,
+      "maxVolume": -6.8
+    },
+    {
+      "id": "cue-15",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 1.9972484996205944,
+      "window": 2.2144499999999994,
+      "meanVolume": -21.1,
+      "maxVolume": -7.3
+    },
+    {
+      "id": "cue-16",
+      "who": "host",
+      "voiceId": "voice-76",
+      "rate": 1.8127148076025552,
+      "window": 3.1468500000000006,
+      "meanVolume": -21.7,
+      "maxVolume": -6.6
+    }
+  ],
+  "speechOk": true,
+  "subtitles": {
+    "cues": 16,
+    "empty": 0,
+    "overlaps": 0,
+    "outOfRange": 0,
+    "first": {
+      "t0": 5.1,
+      "t1": 7.093,
+      "text": "আচ্ছা, রাতে স্বপ্নে আপনারা কী দেখেন?"
+    },
+    "last": {
+      "t0": 39.988,
+      "t1": 43.335,
+      "text": "হারলে কালকে ঘুমের ওষুধের ডোজটা একটু বাড়ায়া দিয়েন, একবারে যাতে পরপারে যাই!’"
+    }
+  },
+  "subtitlePixels": [
+    {
+      "id": "cue-01",
+      "t": 6.096475000000001,
+      "changed": 22474,
+      "minX": 159,
+      "minY": 1546,
+      "maxX": 916,
+      "maxY": 1602
+    },
+    {
+      "id": "cue-02",
+      "t": 8.083775000000001,
+      "changed": 23530,
+      "minX": 164,
+      "minY": 1547,
+      "maxX": 912,
+      "maxY": 1610
+    },
+    {
+      "id": "cue-03",
+      "t": 10.832075,
+      "changed": 36920,
+      "minX": 127,
+      "minY": 1514,
+      "maxX": 956,
+      "maxY": 1626
+    },
+    {
+      "id": "cue-04",
+      "t": 12.973574999999999,
+      "changed": 31951,
+      "minX": 119,
+      "minY": 1504,
+      "maxX": 961,
+      "maxY": 1626
+    },
+    {
+      "id": "cue-05",
+      "t": 16.209375,
+      "changed": 33616,
+      "minX": 65,
+      "minY": 1504,
+      "maxX": 1014,
+      "maxY": 1628
+    },
+    {
+      "id": "cue-06",
+      "t": 17.98845,
+      "changed": 15781,
+      "minX": 318,
+      "minY": 1547,
+      "maxX": 756,
+      "maxY": 1602
+    },
+    {
+      "id": "cue-07",
+      "t": 19.495425,
+      "changed": 29992,
+      "minX": 88,
+      "minY": 1546,
+      "maxX": 990,
+      "maxY": 1607
+    },
+    {
+      "id": "cue-08",
+      "t": 21.138425,
+      "changed": 17909,
+      "minX": 234,
+      "minY": 1552,
+      "maxX": 839,
+      "maxY": 1605
+    },
+    {
+      "id": "cue-09",
+      "t": 22.6094,
+      "changed": 32411,
+      "minX": 163,
+      "minY": 1486,
+      "maxX": 911,
+      "maxY": 1610
+    },
+    {
+      "id": "cue-10",
+      "t": 25.846575000000005,
+      "changed": 36980,
+      "minX": 64,
+      "minY": 1504,
+      "maxX": 1015,
+      "maxY": 1628
+    },
+    {
+      "id": "cue-11",
+      "t": 28.852250000000005,
+      "changed": 62173,
+      "minX": 70,
+      "minY": 1444,
+      "maxX": 1013,
+      "maxY": 1627
+    },
+    {
+      "id": "cue-12",
+      "t": 32.12972500000001,
+      "changed": 54278,
+      "minX": 54,
+      "minY": 1504,
+      "maxX": 1025,
+      "maxY": 1627
+    },
+    {
+      "id": "cue-13",
+      "t": 34.181050000000006,
+      "changed": 12310,
+      "minX": 329,
+      "minY": 1554,
+      "maxX": 744,
+      "maxY": 1600
+    },
+    {
+      "id": "cue-14",
+      "t": 35.577450000000006,
+      "changed": 41645,
+      "minX": 72,
+      "minY": 1486,
+      "maxX": 1002,
+      "maxY": 1606
+    },
+    {
+      "id": "cue-15",
+      "t": 38.631075,
+      "changed": 47944,
+      "minX": 104,
+      "minY": 1504,
+      "maxX": 975,
+      "maxY": 1626
+    },
+    {
+      "id": "cue-16",
+      "t": 41.661725000000004,
+      "changed": 65199,
+      "minX": 57,
+      "minY": 1504,
+      "maxX": 1022,
+      "maxY": 1628
+    }
+  ],
+  "subtitlePixelsOk": true,
+  "pageErrors": [],
+  "checks": {
+    "container": true,
+    "exactFrames": true,
+    "noDecodeErrors": true,
+    "noBlack": true,
+    "noFreeze": true,
+    "audio": true,
+    "loudness": true,
+    "speech": true,
+    "subtitles": true,
+    "subtitlePixels": true,
+    "noPageErrors": true,
+    "sourceStructure": true
+  },
+  "pass": true
+}

@@ -1,0 +1,35 @@
+{
+  "name": "gadha-final-match",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5194",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5195",
+    "timing": "tsx work-timing.ts",
+    "audio:master": "node work-master-audio.mjs",
+    "render": "node render-video.mjs",
+    "qc": "tsx work-verify.ts",
+    "report:qc": "node scripts/write-qc-report.mjs",
+    "audio:source": "node render-audio.mjs",
+    "mux": "node work-mux.mjs"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-bengali": "5.2.8",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@sparticuz/chromium": "158.0.1",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.1",
+    "playwright-core": "1.66.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}
