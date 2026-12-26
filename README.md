@@ -125,6 +125,19 @@ numpy পোর্ট, VO ডাকিং। ৩০.০০ s, ১৭.২ MB, pea
 রেকর্ড, সব ১.২৫×, তারপর সেই অডিও থেকে word-timing + ১০০ Hz envelope মেপে `voice-data.json` নতুন করে
 বানানো — ইঞ্জিনের পুরো শিডিউল নিজে থেকেই রি-টাইম হয়। ৫৮.৫৮ s, ৪৪.৪ MB, peak −2.3 dB।
 
+## ডিমের দাম — বাটপাড় মামার দোকান (০:৩৯, 1080×1920, 60fps)
+
+[`egg-scam/egg-scam.mp4`](egg-scam/egg-scam.mp4) · [থাম্বনেইল](egg-scam/thumb.png) ·
+[কাস্ট শিট](egg-scam/cast-sheet.png) · [কোড + README](egg-scam) ·
+[⬇️ সরাসরি ডাউনলোড (MP4)](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/egg-scam/egg-scam.mp4)
+
+ব্যবহারকারীর নতুন বাজার-কমেডি ইঞ্জিন (`story / rig / face / motion / world / render / shadow / sheet /
+audio`) **হুবহু** চালিয়ে হেডলেস রেন্ডার — `@napi-rs/canvas`, ২৩৭০ ফ্রেম **@60fps**, IK রিগ + ৮ ফেস,
+প্যারালাক্স ক্যাশার-বাজার, ফ্ল্যাট শ্যাডো বাফার, ক্যামেরা কাট। ইঞ্জিনের ফরম্যান্ট "synth" কণ্ঠ ও
+ব্রাউজার-`speechSynthesis` বাদ দিয়ে **৯টা লাইন আসল বাংলা TTS** (৩ চরিত্র, ১.২৫–১.৫২× নিজের
+উইন্ডোয়), ৩৪টা SFX + ১২৪ BPM মিউজিক সিকোয়েন্সার + বাজার-অ্যাম্বিয়েন্স + পায়ের শব্দের numpy পোর্ট।
+৩৯.৫০ s, ৩১.২ MB, peak −2.4 dB।
+
 ## ডোরেমন বনাম বেন টেন — What-If Crossover Fight (০:৪৮, 1080×1920, 24fps)
 
 [`dora-ben/dora-ben.mp4`](dora-ben/dora-ben.mp4) · [থাম্বনেইল](dora-ben/dora-ben-thumb.png) ·

@@ -48,3 +48,7 @@ biggest-pain/src/*.bundle.mjs
 donkey-final/build/
 donkey-final/node_modules
 donkey-final/src/*.bundle.mjs
+
+egg-scam/build/
+egg-scam/node_modules
+egg-scam/src/*.bundle.mjs
