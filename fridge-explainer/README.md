@@ -8,3 +8,6 @@ Reproduction requires Node, tsx, @napi-rs/canvas, Python, numpy, scipy and image
 
 ## Uniform 1.25× revision
 `fridge-explainer-voice-125x-2160x3840-60fps.mp4` uses 1.25× for every segment. The first narration begins at 0.9 seconds instead of 1.5 seconds and ends before the next segment; original 128-second visuals and their caption timing remain unchanged. Reproduce using prep-125.py, the original render.ts output, and mix-125.py.
+
+## Native 2160×3840 revision
+`fridge-explainer-native-2160x3840-60fps.mp4` renders each of the 7,680 animation frames on a 2160×3840 canvas (scale 2 from the source's logical coordinates), without upscaling. The frame pipeline uses JPEG intermediates and lossy H.264. It retains the uniform 1.25× audio from the previous revision. Run render-native.ts with FFMPEG set, then mux work/silent-native.mp4 with the audio stream from the 1.25× MP4.
