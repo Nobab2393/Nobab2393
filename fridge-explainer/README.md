@@ -11,3 +11,6 @@ Reproduction requires Node, tsx, @napi-rs/canvas, Python, numpy, scipy and image
 
 ## Native 2160×3840 revision
 `fridge-explainer-native-2160x3840-60fps.mp4` renders each of the 7,680 animation frames on a 2160×3840 canvas (scale 2 from the source's logical coordinates), without upscaling. The frame pipeline uses JPEG intermediates and lossy H.264. It retains the uniform 1.25× audio from the previous revision. Run render-native.ts with FFMPEG set, then mux work/silent-native.mp4 with the audio stream from the 1.25× MP4.
+
+## Higher-quality 4K revision
+`fridge-explainer-high-quality-4k-60fps.mp4` again renders every frame at native 2160×3840, but sends raw RGBA frames directly to a more efficient H.264 encoder rather than using JPEG intermediates. Video averages approximately 4.9 Mbps. It retains the 1.25× narration, source visuals, 60 fps, and original 128-second duration. The video is still lossy and retains the supplied artwork and approximate caption timing. Render with render-quality.ts and mux the audio stream from the uniform 1.25× MP4.
