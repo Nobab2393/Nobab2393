@@ -84,14 +84,11 @@ l2 = join([dec(os.path.join(P, "l2e.mp3")), dec(os.path.join(P, "l2f.mp3")),
            dec(os.path.join(P, "l2d.mp3")), dec(os.path.join(P, "l2b.mp3"))], gap=0.04)
 save(l2, "l2.mp3")
 
-# --- line 5: exact first sentence + the last sentence from the earlier take
+# --- line 5: exact first sentence + exact last sentence (two fragments that passed)
 first = dec(os.path.join(P, "l5a.mp3"))
-old = dec(os.path.join(P, "l5_head.mp3"))
-# cut the old take at the biggest pause after 3 s
-seg = old[int(3.0 * SR):]
-hop = int(0.02 * SR)
-envn = np.array([np.abs(seg[i:i + hop]).max() for i in range(0, len(seg) - hop, hop)])
-idx = np.where(envn < 0.01)[0]
-cut = int(3.0 * SR) + (idx[0] * hop if len(idx) else 0)
-tail = old[cut:]
-save(join([first, tail], gap=0.05), "l5.mp3")
+tail = join([dec(os.path.join(P, "l5d.mp3")), dec(os.path.join(P, "l5e.mp3"))], gap=0.03)
+x = join([first, tail], gap=0.05)
+prev = 9.60  # keep the old take length so the baked subtitles' timing does not move
+if len(x) < prev * SR:
+    x = np.concatenate([x, np.zeros(int(prev * SR) - len(x), dtype=np.float32)])
+save(x, "l5.mp3")
