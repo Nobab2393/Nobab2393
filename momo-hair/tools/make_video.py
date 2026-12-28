@@ -28,19 +28,25 @@ def read_exact(fh, n):
 
 def main():
     out = os.path.join(ROOT, "build", "raw.mp4")
+    audio = None
     a = sys.argv[1:]
     for i, k in enumerate(a):
         if k == "--out": out = a[i + 1]
         elif k == "--fps": pass
         elif k == "--crf": pass
+        elif k == "--audio": audio = a[i + 1]
     ff = imageio_ffmpeg.get_ffmpeg_exe()
     node = subprocess.Popen(["node", os.path.join(ROOT, "src", "worker.mjs")],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0, cwd=ROOT)
-    enc = subprocess.Popen([ff, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
-                            "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-",
-                            "-vf", "format=rgb24", "-c:v", "libx264", "-preset", "medium",
-                            "-crf", CRF, "-bf", "2", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out],
-                           stdin=subprocess.PIPE)
+    cmd = [ff, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
+           "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-"]
+    if audio:
+        cmd += ["-i", audio, "-c:a", "aac", "-b:a", "192k", "-af", "volume=-1.8dB", "-shortest"]
+    else:
+        cmd += ["-movflags", "+faststart"]
+    cmd += ["-vf", "format=rgb24", "-c:v", "libx264", "-preset", "medium",
+            "-crf", CRF, "-bf", "2", "-pix_fmt", "yuv420p", out]
+    enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     n = int(round(TOTAL * FPS))
     t0 = time.time()
     try:

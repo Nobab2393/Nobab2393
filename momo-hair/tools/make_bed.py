@@ -10,6 +10,7 @@ import numpy as np
 SR = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+UNCUT = os.environ.get("UNCUT") == "1"
 META = json.load(open(os.path.join(ROOT, "assets", "meta.json")))
 DUR = float(META["dur"])
 N = int(DUR * SR) + SR
@@ -148,6 +149,8 @@ def play(kind, t, vol=1.0):
 
 # ---------------------------------------------------------------- sfx events
 for e in META["sfx"]:
+    if UNCUT and e["k"] == "bleep":
+        continue  # uncut: no masking bleeps
     play(e["k"], float(e["t"]), 1.0)
 
 # ---------------------------------------------------------------- chase steps
@@ -161,7 +164,7 @@ while t < 35.9:
 # mirror AudioEngine.speakLine(): every word containing '*' gets a bleep at its
 # proportional position inside the line
 timing = {c["clip"]: c["dur"] for c in json.load(open(os.path.join(ROOT, "assets", "vo", "timing.json")))}
-for i, ln in enumerate(META["lines"]):
+for i, ln in enumerate(META["lines"]) if not UNCUT else []:
     words = ln["text"].split()
     d = timing.get("l%d" % (i + 1), ln["t1"] - ln["t0"])
     for j, w in enumerate(words):

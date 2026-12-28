@@ -19,6 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 # (file, [(t0, t1), ...], speaker-on-screen?)
+VODIR = os.environ.get("VO_DIR", "assets/vo")
+
 CLIPS = [
     ("l1", [(0.30, 4.60)], True),
     ("l2", [(5.00, 11.90)], True),
@@ -83,7 +85,7 @@ def main():
     timing = []
     print("%-9s %5s %6s %5s %5s  %s" % ("clip", "part", "take", "win", "tempo", "placement"))
     for name, wins, onscreen in CLIPS:
-        raw = trim(decode(os.path.join(ROOT, "assets", "vo", name + ".mp3")))
+        raw = trim(decode(os.path.join(ROOT, VODIR, name + ".mp3")))
         raw = raw / (np.max(np.abs(raw)) + 1e-9) * 0.92
         parts = split2(raw, [w[1] - w[0] for w in wins]) if len(wins) > 1 else [raw]
         for i, (seg, (t0, t1)) in enumerate(zip(parts, wins)):

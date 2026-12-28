@@ -140,8 +140,9 @@ audio`) **হুবহু** চালিয়ে হেডলেস রেন�
 
 ## মোমোয় চুল — ৫৬ সেকেন্ডের এপিসোড (০:৫৬, 1080×1920, 60fps)
 
-[`momo-hair/momo-hair.mp4`](momo-hair/momo-hair.mp4) · [থাম্বনেইল](momo-hair/thumb.png) ·
-[কন্টাক্ট শিট](momo-hair/contact-sheet.jpg) · [কোড + README](momo-hair).
+[`momo-hair/momo-hair-uncut.mp4`](momo-hair/momo-hair-uncut.mp4) (**আনকাট** — গালি পুরো, bleep নেই,
+সাবটাইটেলে `****` নেই) · [`momo-hair/momo-hair.mp4`](momo-hair/momo-hair.mp4) (কাট) ·
+[থাম্বনেইল](momo-hair/thumb.png) · [কন্টাক্ট শিট](momo-hair/contact-sheet.jpg) · [কোড + README](momo-hair).
 
 `story-3 / rig-5 / face-4 / anim-2 / bg / util-3` ইঞ্জিন **হুবহু** হেডলেস রেন্ডার (৩৩৬০ ফ্রেম
 @60fps), `audio-7.ts`-এর WebAudio SFX (১৪ kind) + `music(T)` সিকোয়েন্সার (chase ২৯.৫–৩৬,
