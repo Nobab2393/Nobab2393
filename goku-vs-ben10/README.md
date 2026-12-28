@@ -29,7 +29,18 @@ white/green/red cosmic alien).
 | 06 | `06-four-arms-grapple.png` | Four Arms locks all four arms around Goku |
 | 07 | `07-spinning-kick.png` | Goku breaks the hold with a spinning kick, Four Arms skids back |
 | 08 | `08-xlr8-speed.png` | XLR8 blurs past, Goku vanishes in an instant-transmission flash |
-| 09–20 | *pending* | Diamondhead shards → Kamehameha charge → beam vs crystal wall → Upgrade → Way Big → SSJ flight → Spirit Bomb clash → white-out explosion → Ben reverts, Omnitrix red → hand up → fist bump → final hero shot (12 shots) |
+| 09 | `09-diamondhead.png` | Ben becomes Diamondhead, green crystal spikes erupt, Goku leaps over them |
+| 10 | `10-kamehameha-charge.png` | Goku charges a blue-white Kamehameha at his hip, Diamondhead braces |
+| 11 | `11-beam-vs-crystal.png` | Beam slams into Diamondhead's crystal wall, sparks and impact frame |
+| 12 | `12-upgrade.png` | Ben as Upgrade, black liquid metal + green circuits coiling around Goku's arm |
+| 13 | `13-way-big.png` | Way Big towers over the wasteland, worm's-eye view, Goku tiny below |
+| 14 | `14-ssj-flight.png` | Super Saiyan Goku rockets upward, Way Big reaching up from far below |
+| 15 | `15-spirit-bomb-clash.png` | Spirit Bomb above vs Way Big's red beam below, colliding mid-air |
+| 16 | `16-white-out.png` | Blown-out white impact frame, two silhouettes, shockwave rings |
+| 17 | `17-ben-reverts.png` | Ben back to human, kneeling, Omnitrix beeping red |
+| 18 | `18-hand-up.png` | Goku offers an open hand, Ben looks up surprised, golden hour |
+| 19 | `19-fist-bump.png` | **pending** — fist bump |
+| 20 | `20-final-hero.png` | **pending** — final hero shot |
 
-Image generation in one turn is capped (10 calls), so shots 09–20 are queued for the next turn with
-the same reference image and the same locked block.
+18 of 20 shots are done. Image generation is capped at 10 calls per turn, so **19–20** (fist bump,
+final hero shot) are the only ones left — same reference image, same locked block.
