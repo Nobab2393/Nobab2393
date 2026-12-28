@@ -56,3 +56,7 @@ egg-scam/src/*.bundle.mjs
 momo-hair/build/
 momo-hair/node_modules
 momo-hair/src/*.bundle.mjs
+
+momo-wig/build/
+momo-wig/node_modules
+momo-wig/src/*.bundle.mjs
