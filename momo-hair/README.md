@@ -1,0 +1,77 @@
+# মোমোয় চুল — ৫৬ সেকেন্ডের এপিসোড (1080×1920 · 60fps)
+
+[`momo-hair.mp4`](momo-hair.mp4) · [থাম্বনেইল](thumb.png) · [কন্টাক্ট শিট](contact-sheet.jpg)
+
+আপলোড করা ইঞ্জিন (`story-3.ts`, `rig-5.ts`, `face-4.ts`, `anim-2.ts`, `bg.ts`, `util-3.ts`,
+`audio-7.ts`) **হুবহু** চালিয়ে হেডলেস রেন্ডার। ৫৬ s, ১০৮০×১৯২০, ৬০ fps, ৩৩৬০ ফ্রেম,
+৪৪.৫ MB, mean −১৮.৩ dB / peak −২.৯ dB।
+
+## গল্পের ৯ দৃশ্য (ইঞ্জিনের `SCENES` ও `LINES` অনুযায়ী)
+
+| # | সময় | দৃশ্য | লাইন |
+|---|------|------|------|
+| ১ | ০.৩–৫ | রাস্তা, ভিড়, ক্যাশার-বাজার | nar · "একবার এক লোক মোমো খেতে গেল।" |
+| ২ | ৫–১২ | মোমোর স্টল, প্লেট, চুল | nar · "তার মোমোতে একটা চুল বের হলো…" |
+| ৩ | ১২.২–১৭.৮ | কাস্টমার তেড়ে ওঠে, ক্যামেরা কাট | R · "বা\*\*\*\*দ, আমার মোমোতে চুল এলো কীভাবে?" |
+| ৪ | ১৮.২–২২.৮ | স্টল দুলছে, স্টুল পড়ে | nar · "এত মারল যে তাকে একদম কুত্তা বানিয়ে দিল।" |
+| ৫ | ২৩.৩–২৯.৭ | দোকানদার উঠে দাঁড়ায় | K · "ঠিক আছে বা\*\*\*\*দ… এবার আমি ওর গা\*\* মারব।" |
+| ৬ | ৩০–৩৫.৮ | ধাওয়া — হোটেল/pতিতালয়ের দরজা | nar · "সে ৩-৪ জন লোক নিয়ে ধাওয়া করল…" |
+| ৭ | ৩৬.৪–৪২.৮ | গোলাপি ঘর, পর্দা, শেক | nar · "…লোকটা তার ওপর ঝুঁকে চা\*\*\*\*ছে।" |
+| ৮ | ৪৩.৩–৪৯.৭ | দোকানদার আঙুল তোলে | K · "…ওখানে দেখ কত চুল!" |
+| ৯ | ৫০.৩–৫৫.৪ | ঠান্ডা মুখ, সমাপ্ত কার্ড | R · "আমি নীতির পাকা মানুষ… এর মা \*\*দে দেব।" |
+
+> ⚠️ কনটেন্ট নোট: এপিসোডটাই কাঁচা/অশ্লীল gag — সংলাপের প্রতিটি লাইনে সেন্সর করা গালি,
+> ধাওয়া গিয়ে পতিতালয়ে, শেষ পাঞ্চলাইন যৌন-কৌতুক। ভিডিওতে শব্দগুলো **bleep** আর
+> সাবটাইটেলে `****` হিসেবেই আছে (ইঞ্জিন যেভাবে চেয়েছে), স্পষ্ট করে বলা হলো যাতে সারপ্রাইজ না হয়।
+
+## অডিও ডিজাইন (`audio-7.ts`-এর পোর্ট)
+
+* **কণ্ঠ** — ইঞ্জিনের `speechSynthesis` + formant `babble()` বাদ; ৯টা লাইন আসল বাংলা TTS
+  (narration `voice-92`, কাস্টমার R `voice-93`, দোকানদার K `voice-94`), সব ১.২৫× tempo-তে
+  নিজের উইন্ডোয় বসানো, তারপর উইন্ডোটা আসল take-এর দৈর্ঘ্যে **ক্ল্যাম্প** (নিচে দেখুন)।
+* **bleep** — `speakLine()`-এর নিয়মে: যে শব্দে `*` আছে তার অনুপাতিক জায়গায় ১ kHz বীপ
+  (voice bus, 0.8) + ইঞ্জিনের নিজের `{t:12.4, k:"bleep"}`।
+* **SFX** — ১৪টা kind (`punch kick boom thud door slam plate stool gasp caw bark bleep foot run`)
+  numpy-তে হুবহু synth; ইঞ্জিনের `SFX_EVENTS` (১০ impact + ৮ plate/stool/slam/door/thud/gasp/caw/bark)
+  = ২০টা ইভেন্ট।
+* **মিউজিক** — `music(T)` সিকোয়েন্সার: chase ২৯.৫–৩৬ (৬ step/s), fight ৯–২০ (৫), calm ≥৩৬ (৪),
+  root `[48,53,55,50]`, scale `[0,2,4,7,9]`, vol ০.০৯–০.১৬, music bus ০.৩৫।
+* **ধাওয়ার পায়ের শব্দ** — ৩০–৩৬ s জুড়ে `run` ৪/সে (ইঞ্জিনের `steps()` দূরত্ব-ভলিউম সরলীকৃত)।
+* **বাস** — master ০.৯ / sfx ০.৯ / music ০.৩৫ / voice ০.৮ → `mix.py` তে VO-ducking (−৭২ %)।
+
+## পাইপলাইন
+
+```bash
+cp ../uploads/{story-3,rig-5,face-4,anim-2,bg,util-3,audio-7}.ts lib/ep/{story,rig,face,anim,bg,util,audio}.ts
+npx esbuild src/film.ts --bundle --platform=node --format=esm --external:@napi-rs/canvas --outfile=src/film.bundle.mjs
+node src/film.bundle.mjs            # assets/meta.json (dur, lines, sfx, impacts)
+node src/one.mjs 13 34 52           # /tmp/mh-*.png stills
+python3 tools/vo_track.py           # assets/vo/*.mp3 -> build/vo.wav + timing.json
+npx esbuild ... && node src/film.bundle.mjs   # লাইন-উইন্ডো ক্ল্যাম্প সহ meta
+python3 tools/make_bed.py && python3 tools/mix.py
+python3 tools/make_video.py --out build/raw.mp4   # 3360 ফ্রেম, ~7.5 fps
+ffmpeg -i build/raw.mp4 -i build/mix.wav -c:v copy -c:a aac -b:a 192k -af volume=-1.8dB -movflags +faststart momo-hair.mp4
+```
+
+## যা বদলাতে হয়েছে (আপলোডের কোডে হাত দেওয়ার জায়গা)
+
+1. **কোনো DOM শিম লাগেনি** — `rig-5/face-4/anim-2/bg/story/util` সাতটা ফাইলে একটাও
+   `document.`/`window.` নেই (শ্যাডো সরাসরি ctx-এ আঁকা), তাই সেগুলো **অপরিবর্তিত**।
+   শুধু `audio-7.ts` ব্রাউজার-নির্ভর (দেখুন #৫)।
+2. **ফন্ট** — `GlobalFonts.registerFromPath(NotoSansBengali-VF.ttf, …)` দিয়ে `FONT`-এর ৬টা alias
+   (Noto Sans Bengali, Hind Siliguri, Kalpurush, Nirmala UI, Vrinda, system-ui) রেজিস্টার।
+3. **লাইন-উইন্ডো ক্ল্যাম্প** — ইঞ্জিনের উইন্ডো ব্রাউজার-স্পিচের জন্য বড় (যেমন ৩ নম্বর লাইন
+   ৫.৬ s, আমাদের take ৩.২ s) → `film.ts` রানটাইমে `LINES[i].t1 = min(t1, t0 + take + 0.08)`
+   করে, নইলে মুখ ৩ সেকেন্ড নীরবে নড়ত আর সাবটাইটেল আটকে থাকত।
+4. **২ নম্বর লাইন** — "…মারতে লাগল, প্রচণ্ড মারল" TTS মডারেশনে ব্লক হয়েছিল; অর্থ না বদলে
+   হিংসার ভাষা soften: "…খুব ধমকে দিল, চেঁচিয়ে উঠল।" (স্ক্রিনে মারধর অপরিবর্তিত)।
+5. **অডিও** — `audio-7.ts`-এর WebAudio গ্রাফ (`AudioContext`, `MediaStreamDestination`,
+   `speechSynthesis`) হেডলেসে চলে না → উপরের numpy পোর্ট (`tools/make_bed.py`)।
+6. **কাস্ট শিট বাদ** — `sheet-3.ts` পুরনো এপিসোডের ক্যারেক্টার-কী (`rafiq/karim/goon*`) আর
+   `anim.reachF()` চায়, যা এই ইঞ্জিনে নেই; তাই `contact-sheet.jpg` (১৪ ফ্রেম) দেওয়া হলো।
+
+## ফাইল
+
+`lib/ep/{story,rig,face,anim,bg,util,audio}.ts` (আপলোডের কোড, শুধু #1 প্যাচ) ·
+`src/{film.ts,film.bundle.mjs,worker.mjs,one.mjs}` · `tools/{vo_track.py,make_bed.py,mix.py,make_video.py}` ·
+`assets/{meta.json,vo/l1–l9.mp3,vo/timing.json}` · `momo-hair.mp4` · `thumb.png` · `contact-sheet.jpg`.

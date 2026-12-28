@@ -52,3 +52,7 @@ donkey-final/src/*.bundle.mjs
 egg-scam/build/
 egg-scam/node_modules
 egg-scam/src/*.bundle.mjs
+
+momo-hair/build/
+momo-hair/node_modules
+momo-hair/src/*.bundle.mjs
