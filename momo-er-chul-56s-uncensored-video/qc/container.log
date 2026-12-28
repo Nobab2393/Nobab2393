@@ -1,0 +1,17 @@
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'momo-er-chul-56s-uncensored-60fps-2160x3840.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    title           : মোমোর চুল — ৫৬ সেকেন্ডের আনসেন্সরড কাট
+    encoder         : Lavf63.1.102
+    comment         : Separate uncensored 56.0-second / 3360-frame cut; final two source cues retimed to include the user-added closing line; 60 fps; burned Bangla subtitles.
+  Duration: 00:00:56.00, start: 0.000000, bitrate: 10572 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 2160x3840 [SAR 1:1 DAR 9:16], 10373 kb/s, 60 fps, 60 tbr, 15360 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 186 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+At least one output file must be specified

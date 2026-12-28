@@ -1,0 +1,36 @@
+{
+  "name": "momo-er-chul-56s-uncensored",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5198",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5199",
+    "audio:source": "node render-audio.mjs",
+    "timing": "tsx work-timing.ts",
+    "audio:master": "node work-master-audio.mjs",
+    "render": "node render-video.mjs",
+    "join": "node work-join.mjs",
+    "mux": "node work-mux.mjs",
+    "probe:subs": "node work-probe-all.mjs",
+    "qc": "tsx work-verify.ts"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-bengali": "5.2.8",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@sparticuz/chromium": "158.0.1",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.1",
+    "playwright-core": "1.66.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

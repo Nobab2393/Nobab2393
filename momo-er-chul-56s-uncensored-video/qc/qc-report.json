@@ -1,0 +1,207 @@
+{
+  "status": "PASS",
+  "checkedAt": "2026-12-28T16:35:33.760Z",
+  "file": "momo-er-chul-56s-uncensored-60fps-2160x3840.mp4",
+  "bytes": 74004348,
+  "container": {
+    "duration": 56,
+    "video": "H.264 2160x3840 60 fps",
+    "audio": "AAC 48 kHz stereo",
+    "pixelFormat": "yuv420p"
+  },
+  "timing": {
+    "sourceDuration": 56,
+    "outputDuration": 56,
+    "frameCount": 3360,
+    "expectedFrames": 3360,
+    "fps": 60,
+    "uniqueDecodedFrames": 3360,
+    "structure": "56.0-second / 3360-frame uncensored cut. The first seven source cues are unchanged. To fit the user-added closing line without a 5x time-crush, source cue 8 moves from 43.3–49.7 to 43.3–48.9, source cue 9 from 50.3–55.4 to 49.0–53.7, and the new closing cue runs 53.8–55.9."
+  },
+  "picture": {
+    "decodeErrors": 0,
+    "blackIntervals": [],
+    "freezeStarts": [],
+    "endCardFreezeStarts": []
+  },
+  "audio": {
+    "integratedLufs": -16,
+    "truePeakDbfs": -2.3,
+    "preMaster": {
+      "input_i": "-16.02",
+      "input_tp": "-2.32",
+      "input_lra": "2.90",
+      "input_thresh": "-26.62",
+      "output_i": "-16.10",
+      "output_tp": "-1.83",
+      "output_lra": "3.50",
+      "output_thresh": "-26.68",
+      "normalization_type": "dynamic",
+      "target_offset": "0.10",
+      "preGainDb": 3.53,
+      "preTrimLoudness": {
+        "input_i": "-15.22",
+        "input_tp": "-1.52",
+        "input_lra": "2.90",
+        "input_thresh": "-25.82",
+        "output_i": "-16.10",
+        "output_tp": "-1.83",
+        "output_lra": "3.50",
+        "output_thresh": "-26.68",
+        "normalization_type": "dynamic",
+        "target_offset": "0.10"
+      },
+      "finalTrimDb": -0.8
+    },
+    "speechSegments": 10,
+    "voices": {
+      "dadu": "voice-86",
+      "rafik": "voice-84",
+      "karim": "voice-85"
+    },
+    "maximumSpeechFitRate": 1.6178343949044593,
+    "sourceBleeps": 0
+  },
+  "subtitles": {
+    "burnedIn": true,
+    "srt": "momo-er-chul-56s-uncensored-bangla.srt",
+    "cues": 10,
+    "sourceCues": 9,
+    "closingCue": {
+      "index": 10,
+      "t0": 53.7,
+      "t1": 56,
+      "text": "“বাইনচোদ, আর লাস্টে চুদে দিব।”"
+    },
+    "uncensoredCounts": {
+      "gad": 3,
+      "chat": 1,
+      "bainchod": 4,
+      "chude": 2
+    },
+    "overlappingCues": 0
+  },
+  "sourceFeatures": {
+    "storytellerPiP": true,
+    "endCard": "সমাপ্ত",
+    "bleeps": 0,
+    "firstSevenSourceCuesUnchanged": true,
+    "retimedCues": "56.0-second / 3360-frame uncensored cut. The first seven source cues are unchanged. To fit the user-added closing line without a 5x time-crush, source cue 8 moves from 43.3–49.7 to 43.3–48.9, source cue 9 from 50.3–55.4 to 49.0–53.7, and the new closing cue runs 53.8–55.9."
+  },
+  "probes": {
+    "subtitlePixels": [
+      {
+        "t": 0.6,
+        "changed": 351390,
+        "minX": 120,
+        "minY": 3448,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 5.4,
+        "changed": 947978,
+        "minX": 120,
+        "minY": 3136,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 12.5,
+        "changed": 950430,
+        "minX": 120,
+        "minY": 3136,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 18.5,
+        "changed": 650906,
+        "minX": 120,
+        "minY": 3292,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 24,
+        "changed": 1249949,
+        "minX": 120,
+        "minY": 2980,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 30.4,
+        "changed": 950430,
+        "minX": 120,
+        "minY": 3136,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 36.8,
+        "changed": 950396,
+        "minX": 120,
+        "minY": 3136,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 43.8,
+        "changed": 950399,
+        "minX": 120,
+        "minY": 3136,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 49.3,
+        "changed": 946687,
+        "minX": 120,
+        "minY": 3136,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 52,
+        "changed": 941140,
+        "minX": 120,
+        "minY": 3136,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 54,
+        "changed": 348255,
+        "minX": 120,
+        "minY": 3448,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 55.4,
+        "changed": 342533,
+        "minX": 120,
+        "minY": 3448,
+        "maxX": 2039,
+        "maxY": 3631
+      },
+      {
+        "t": 55.8,
+        "changed": 311905,
+        "minX": 135,
+        "minY": 3448,
+        "maxX": 2039,
+        "maxY": 3631
+      }
+    ]
+  },
+  "notes": [
+    "This is the separate 56.0-second / 3360-frame Studio-4 + story-2 cut; no 57.6-second timing, dialogue, censor treatment, voice take, or picture asset is imported.",
+    "Uncensored replacements: গাঁড় three times, চাটতাছে once, and the remaining masked profanity restored; no source bleeps.",
+    "The user selected a 56-second retime. Source cues 1–7 are unchanged; cue 8 and cue 9 are retimed to make the closing line intelligible. Maximum speech fit rate is below 1.7×.",
+    "The added closing line is the tenth burned subtitle/SRT cue, spoken at 53.85–55.75 seconds and displayed through the 56.0-second boundary.",
+    "Line 02 uses a meaning-preserving spoken paraphrase because direct synthesis was moderation-blocked; its burned subtitle and SRT remain source-exact.",
+    "The end card begins at the source's 55.0 seconds; subtitles render above it so the closing line remains readable."
+  ]
+}
