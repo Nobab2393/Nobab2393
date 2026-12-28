@@ -80,8 +80,9 @@ def save(x, name):
 
 
 # --- line 2: "সে মোমোওয়ালাকে মারতে লাগল, প্রচণ্ড মারল।"  (4 fragments)
-l2 = join([dec(os.path.join(P, "l2e.mp3")), dec(os.path.join(P, "l2f.mp3")),
-           dec(os.path.join(P, "l2d.mp3")), dec(os.path.join(P, "l2b.mp3"))], gap=0.04)
+l2 = join([dec(os.path.join(P, "l2g.mp3")), dec(os.path.join(P, "l2e.mp3")),
+           dec(os.path.join(P, "l2f.mp3")), dec(os.path.join(P, "l2d.mp3")),
+           dec(os.path.join(P, "l2b.mp3"))], gap=0.04)
 save(l2, "l2.mp3")
 
 # --- line 5: exact first sentence + exact last sentence (two fragments that passed)
