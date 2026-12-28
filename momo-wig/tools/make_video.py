@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 W, H = 1080, 1920
 FPS, CRF = 60, "21"
-TOTAL = json.load(open(os.path.join(ROOT, "assets", "meta.json")))["dur"]
+TOTAL = json.load(open(os.path.join(ROOT, "assets", os.environ.get("META_FILE", "meta.json"))))["dur"]
 
 
 def read_exact(fh, n):
@@ -36,7 +36,7 @@ def main():
         elif k == "--crf": pass
         elif k == "--audio": audio = a[i + 1]
     ff = imageio_ffmpeg.get_ffmpeg_exe()
-    node = subprocess.Popen(["node", os.path.join(ROOT, "src", "worker.mjs")],
+    node = subprocess.Popen(["node", os.path.join(ROOT, "src", os.environ.get("WORKER", "worker.mjs"))],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0, cwd=ROOT)
     cmd = [ff, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
            "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-"]

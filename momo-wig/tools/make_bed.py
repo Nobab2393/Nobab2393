@@ -7,7 +7,10 @@ import numpy as np
 SR = 48000
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 META = json.load(open(os.path.join(ROOT, "assets", "meta.json")))
-DUR = float(META["dur"]); N = int(DUR * SR) + SR
+DUR = float(os.environ.get("DUR_OVERRIDE") or META["dur"])
+MUSIC_ONLY = os.environ.get("MUSIC_ONLY") == "1"
+OUT_NAME = os.environ.get("BED_OUT") or "bed.wav"
+N = int(DUR * SR) + SR
 rng = np.random.default_rng(11)
 BUS = {k: np.zeros(N) for k in ("sfx", "music", "voice")}
 GAIN = {"sfx": 0.9, "music": 0.16, "voice": 0.55}
@@ -120,11 +123,13 @@ def play(kind, t, v=1.0):
             add(osc("triangle", f, f, 0.5, 0.3), t + i * 0.09)
 
 
-for e in META["events"]:
-    play(e["kind"], float(e["t"]), float(e.get("v", 1.0)))
+if not MUSIC_ONLY:
+    for e in META["events"]:
+        play(e["kind"], float(e["t"]), float(e.get("v", 1.0)))
 
 # ---------------- music: bouncy pizzicato, mood follows the story ----------------
 def mood(t):
+    if DUR < 30: return dict(bpm=118, scale=[0, 2, 4, 7, 9], root=60, bass=[0, 7, 5, 7])
     if t < 12: return dict(bpm=112, scale=[0, 2, 4, 7, 9], root=60, bass=[0, 7, 5, 7])
     if t < 30: return dict(bpm=122, scale=[0, 3, 5, 7, 10], root=57, bass=[0, 0, 5, 3])
     if t < 36: return dict(bpm=172, scale=[0, 3, 5, 7, 10], root=62, bass=[0, 7, 0, 10])
@@ -159,7 +164,7 @@ mix = sum(BUS[k] * GAIN[k] for k in BUS) * 0.9
 peak = np.abs(mix).max() + 1e-9
 mix = mix / peak * 0.85
 st = np.clip(np.stack([mix, mix], 1), -1, 1)
-out = os.path.join(ROOT, "build", "bed.wav")
+out = os.path.join(ROOT, "build", OUT_NAME)
 with wave.open(out, "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((st * 32767).astype("<i2").tobytes())

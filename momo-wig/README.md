@@ -73,6 +73,20 @@ python3 tools/make_video.py --out momo-wig.mp4 --audio build/mix.wav   # এক 
 4. **`sheet-4.ts`** — `SHEET_W/SHEET_H` সহ চরিত্র-শিট (turnaround + ৯ ইমোশন)। এই ফাইলটা
    অপরিবর্তিত; শিট বানাতে `src/sheet.ts` লাগবে, তাই এই ডেলিভারিতে `contact-sheet.jpg` দেওয়া হলো।
 
+
+## এক্সট্রা — এই একই কোড থেকে বের করা বাকি সব
+
+| ফাইল | কী | কীভাবে |
+|---|---|---|
+| [`momo-wig-test.mp4`](momo-wig-test.mp4) | **২৭.৫ s মুভমেন্ট টেস্ট রিল** — ইঞ্জিনের `renderTest` + `TEST_CAPTIONS`: WALK → RUN → STOP → ANGRY STOMP → SNEAKY TIPTOE → SAD WALK → JUMP → PUNCH COMBO → DANCE | `src/test.ts` + `src/worker-test.mjs`, ১৬৫০ ফ্রেম @60fps, হালকা মিউজিক বেড |
+| [`cast-sheet.jpg`](cast-sheet.jpg) | ৬ চরিত্রের শিট-কন্টাক্ট (1920×1620) | `renderSheet` × raju/mamu/g1/g2/g3/barber |
+| `assets/sheet-*.png` | প্রতিটা চরিত্রের আলাদা 1920×1080 শিট: সামনে/পাশ/পিছন turnaround, ৪টা লিপ-সিঙ্ক মুখ (AA/OO/EE/M-B-P), ৮টা ইমোশন, প্যালেট হেক্স | একই |
+| [`test-sheet.jpg`](test-sheet.jpg) | রিলের ৯টা ক্যাপশনের স্ট্রিপ | ffmpeg + PIL |
+
+ছোট নোট: শিটের হেডারে নাম আর সাবটাইটেল লাইন একটু ওভারল্যাপ করে, আর ডান-পাশের লেখা কিনারে কাটা পড়ে —
+এটা ইঞ্জিনের `sheet.ts`-এর নিজের ফিক্সড-পজিশন লেআউট (`SHEET_W 1920`), আমি হাত দিইনি। ব্রাউজারে
+`@fontsource`-এর নোটো ওয়েটে মাপটা একটু অন্যরকম হওয়ায় সার্ভারে চোখে পড়ে।
+
 ## ফাইল
 
 `lib/ep/{story,rig,face,motion,math,cast,draw,bgStreet,bgShop,sheet,audio,castAll,exports}.ts` ·
