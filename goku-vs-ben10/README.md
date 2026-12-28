@@ -39,8 +39,9 @@ white/green/red cosmic alien).
 | 16 | `16-white-out.png` | Blown-out white impact frame, two silhouettes, shockwave rings |
 | 17 | `17-ben-reverts.png` | Ben back to human, kneeling, Omnitrix beeping red |
 | 18 | `18-hand-up.png` | Goku offers an open hand, Ben looks up surprised, golden hour |
-| 19 | `19-fist-bump.png` | **pending** — fist bump |
-| 20 | `20-final-hero.png` | **pending** — final hero shot |
+| 19 | `19-fist-bump.png` | Goku kneels to Ben's height, fist bump with a spark at the contact |
+| 20 | `20-final-hero.png` | Final hero shot — backs to camera, sunset, hand on shoulder, long shadows |
 
-18 of 20 shots are done. Image generation is capped at 10 calls per turn, so **19–20** (fist bump,
-final hero shot) are the only ones left — same reference image, same locked block.
+**All 20 shots are done.** Generated in three turns (10 + 10 + 2) because image generation is capped
+at 10 calls per turn; every shot after 01 uses `01-standoff.png` as reference and repeats the locked
+character block. `contact-sheet.jpg` holds all twenty tiles in story order.
