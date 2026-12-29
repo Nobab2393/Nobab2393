@@ -60,3 +60,7 @@ momo-hair/src/*.bundle.mjs
 momo-wig/build/
 momo-wig/node_modules
 momo-wig/src/*.bundle.mjs
+
+apaa-border/build/
+apaa-border/node_modules
+apaa-border/src/*.mjs
