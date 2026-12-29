@@ -4,6 +4,8 @@ Second cut of the apaa-border episode, rebuilt from the **newer engine generatio
 upload batch (`director` / `episode` / `scenelib` + per-scene modules) instead of the
 `engine`/`timeline`/`world` set the first cut was made from.
 
+**Download:** https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-border-v2/apaa-border-v2.mp4
+
 | | |
 |---|---|
 | file | `apaa-border-v2.mp4` — 27.86 MB, 44.00 s |
