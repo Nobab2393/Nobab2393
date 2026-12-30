@@ -68,3 +68,9 @@ apaa-border/src/*.mjs
 apaa-border-v2/build/
 apaa-border-v2/node_modules
 apaa-border-v2/src/*.mjs
+
+apaa-year-end/node_modules/
+apaa-year-end/src/*.mjs
+apaa-year-end/build/
+apaa-year-end/assets/f32/
+apaa-year-end/assets/mix.wav
