@@ -86,11 +86,10 @@ for (const [id, y] of proc) {
 }
 (engine as unknown as { proc: Map<string, AudioBuffer> }).proc = abufs;
 (engine as unknown as { buffers: Map<string, AudioBuffer> }).buffers = new Map(abufs);
-if (process.env.VOICE_ONLY) {
-  (engine as unknown as Record<string, unknown>).music = () => {};
-  (engine as unknown as Record<string, unknown>).rain = () => {};
-  (engine as unknown as Record<string, unknown>).sfxOne = () => {};
-}
+const STEM = process.env.STEM ?? "";
+const stub = (k: string) => { (engine as unknown as Record<string, unknown>)[k] = () => {}; };
+if (STEM === "voice") { stub("music"); stub("rain"); stub("sfxOne"); }
+if (STEM === "music") { stub("voice"); }
 engine.play(0, director.sfx);
 console.log("sfx events", director.sfx.length);
 
@@ -103,7 +102,7 @@ const R = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : L;
 let peak = 0;
 for (let i = 0; i < L.length; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
 // master: land the mix at -1.2 dBFS like the 2D engine's mixer
-const gain = Math.pow(10, -1.2 / 20) / (peak + 1e-9);
+const gain = STEM ? 1 : Math.pow(10, -1.2 / 20) / (peak + 1e-9);
 const pcm = Buffer.alloc(L.length * 4);
 let o = 0;
 for (let i = 0; i < L.length; i++) {
@@ -111,6 +110,13 @@ for (let i = 0; i < L.length; i++) {
   pcm.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(R[i] * gain * 32767))), o); o += 2;
 }
 fs.mkdirSync("build", { recursive: true });
-fs.writeFileSync(process.env.VOICE_ONLY ? "build/voice.raw" : "build/mix.raw", pcm);
+if (STEM) {
+  const f = new Float32Array(L.length * 2);
+  for (let i = 0; i < L.length; i++) { f[2 * i] = L[i]; f[2 * i + 1] = R[i]; }
+  fs.writeFileSync(`build/${STEM}.f32`, Buffer.from(f.buffer));
+  console.log("stem", STEM, (L.length / SR).toFixed(2), "s  peak", (20 * Math.log10(peak)).toFixed(1), "dBFS");
+} else {
+  fs.writeFileSync("build/mix.raw", pcm);
+}
 fs.writeFileSync("build/mix.json", JSON.stringify({ dur: TOTAL, sr: SR, peak: 20 * Math.log10(peak), durs, rates }, null, 1));
 console.log("peak", (20 * Math.log10(peak)).toFixed(2), "dBFS → build/mix.raw");

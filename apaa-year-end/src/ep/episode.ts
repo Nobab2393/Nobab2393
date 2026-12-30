@@ -316,8 +316,8 @@ export class Director {
     P(22.9, "paper", 0.6);
     for (let i = 0; i < 14; i++) P(23.7 + i * 0.14, "scribble", 0.3);
     for (const t of [26.65, 27.15, 27.65, 28.15]) P(t, "crinkle", 0.7);
-    P(29.1, "beep", 3.0, 0.6);
-    P(33.5, "beep", 3.0, 0.6);
+    P(29.1, "beep", 6.0, 0.6);
+    P(33.5, "beep", 6.0, 0.6);
     P(30.55, "paper", 0.4);
     P(31.9, "slurp", 0.8, 0.5);
     P(32.5, "gulp", 0.7);
