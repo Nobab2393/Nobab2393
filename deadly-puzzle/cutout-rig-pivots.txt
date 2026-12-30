@@ -1,0 +1,3 @@
+Canvas 1024x1536. Pivot points: left shoulder 400,300; left elbow 340,490; right shoulder 615,285; right elbow 700,465.
+Parts: armL_upper/armL_fore/armL_hand and armR_upper/armR_fore/armR_hand.
+ArmL means image-left arm; armR means image-right arm. Hand segments overlap forearms deliberately.

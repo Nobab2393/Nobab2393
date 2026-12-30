@@ -1,0 +1,10 @@
+node_modules/
+.next/
+film-score.wav
+# Diagnostic captures from the rendering workflow
+debug-*
+*-test*.mp4
+*-test*.png
+*-test*.svg
+sharp-test*.png
+overlay-test.*
