@@ -1,0 +1,331 @@
+{
+ "fps": 24,
+ "duration": 47.97,
+ "lines": [
+  {
+   "id": "a1",
+   "speaker": "narrator",
+   "text": "\u09a1\u09cb\u09b0\u09c7\u09ae\u09a8 \u09ac\u09a8\u09be\u09ae \u09ac\u09c7\u09a8 \u099f\u09c7\u09a8!",
+   "keys": [
+    "\u09a1\u09cb\u09b0\u09c7\u09ae\u09a8",
+    "\u09ac\u09c7\u09a8 \u099f\u09c7\u09a8"
+   ],
+   "say": "\u09a1\u09cb\u09b0\u09c7\u09ae\u09a8 \u09ac\u09a8\u09be\u09ae \u09ac\u09c7\u09a8 \u099f\u09c7\u09a8!",
+   "gap": 0.2,
+   "start": 0.2,
+   "dur": 1.854,
+   "end": 2.054
+  },
+  {
+   "id": "a2",
+   "speaker": "narrator",
+   "text": "\u098f\u0995\u09a6\u09bf\u0995\u09c7 \u09ad\u09ac\u09bf\u09b7\u09cd\u09af\u09a4\u09c7\u09b0 \u09aa\u0995\u09c7\u099f, \u0985\u09a8\u09cd\u09af\u09a6\u09bf\u0995\u09c7 \u09a6\u09b6\u099f\u09be \u098f\u09b2\u09bf\u09af\u09bc\u09c7\u09a8\u09c7\u09b0 \u0998\u09a1\u09bc\u09bf!",
+   "keys": [
+    "\u09ad\u09ac\u09bf\u09b7\u09cd\u09af\u09a4\u09c7\u09b0 \u09aa\u0995\u09c7\u099f",
+    "\u098f\u09b2\u09bf\u09af\u09bc\u09c7\u09a8\u09c7\u09b0 \u0998\u09a1\u09bc\u09bf"
+   ],
+   "say": "\u098f\u0995\u09a6\u09bf\u0995\u09c7 \u09ad\u09ac\u09bf\u09b7\u09cd\u09af\u09a4\u09c7\u09b0 \u09aa\u0995\u09c7\u099f, \u0985\u09a8\u09cd\u09af\u09a6\u09bf\u0995\u09c7 \u09a6\u09b6\u099f\u09be \u098f\u09b2\u09bf\u09af\u09bc\u09c7\u09a8\u09c7\u09b0 \u0998\u09a1\u09bc\u09bf!",
+   "gap": 0.1,
+   "start": 2.154,
+   "dur": 3.818,
+   "end": 5.971
+  },
+  {
+   "id": "b1",
+   "speaker": "narrator",
+   "text": "\u09ac\u09c7\u09a8 \u0998\u09a1\u09bc\u09bf \u0998\u09cb\u09b0\u09be\u09a4\u09c7\u0987 \u09b8\u09ac\u09c1\u099c \u0986\u09b2\u09cb\u09af\u09bc \u09b6\u09b0\u09c0\u09b0 \u09ac\u09a6\u09b2\u09c7 \u0997\u09c7\u09b2 \u0995\u09cd\u09b0\u09bf\u09b8\u09cd\u099f\u09be\u09b2 \u09a6\u09be\u09a8\u09ac\u09c7!",
+   "keys": [
+    "\u09b8\u09ac\u09c1\u099c \u0986\u09b2\u09cb\u09af\u09bc",
+    "\u0995\u09cd\u09b0\u09bf\u09b8\u09cd\u099f\u09be\u09b2 \u09a6\u09be\u09a8\u09ac\u09c7"
+   ],
+   "say": "\u09ac\u09c7\u09a8 \u0998\u09a1\u09bc\u09bf \u0998\u09cb\u09b0\u09be\u09a4\u09c7\u0987 \u09b8\u09ac\u09c1\u099c \u0986\u09b2\u09cb\u09af\u09bc \u09b6\u09b0\u09c0\u09b0 \u09ac\u09a6\u09b2\u09c7 \u0997\u09c7\u09b2 \u0995\u09cd\u09b0\u09bf\u09b8\u09cd\u099f\u09be\u09b2 \u09a6\u09be\u09a8\u09ac\u09c7!",
+   "gap": 0.9,
+   "start": 6.871,
+   "dur": 4.973,
+   "end": 11.845
+  },
+  {
+   "id": "b2",
+   "speaker": "narrator",
+   "text": "\u09ac\u09c1\u0995 \u09a5\u09c7\u0995\u09c7 \u09ac\u09c7\u09b0\u09cb\u09b2\u09cb \u0997\u09cb\u09b2\u09be\u09aa\u09bf \u09b0\u09b6\u09cd\u09ae\u09bf, \u09aa\u09c1\u09b0\u09cb \u099b\u09be\u09a6 \u0995\u09c7\u0981\u09aa\u09c7 \u0989\u09a0\u09b2!",
+   "keys": [
+    "\u0997\u09cb\u09b2\u09be\u09aa\u09bf \u09b0\u09b6\u09cd\u09ae\u09bf",
+    "\u0995\u09c7\u0981\u09aa\u09c7 \u0989\u09a0\u09b2"
+   ],
+   "say": "\u09ac\u09c1\u0995 \u09a5\u09c7\u0995\u09c7 \u09ac\u09c7\u09b0\u09cb\u09b2\u09cb \u0997\u09cb\u09b2\u09be\u09aa\u09bf \u09b0\u09b6\u09cd\u09ae\u09bf, \u09aa\u09c1\u09b0\u09cb \u099b\u09be\u09a6 \u0995\u09c7\u0981\u09aa\u09c7 \u0989\u09a0\u09b2!",
+   "gap": 0.15,
+   "start": 11.995,
+   "dur": 4.226,
+   "end": 16.221
+  },
+  {
+   "id": "c1",
+   "speaker": "narrator",
+   "text": "\u0995\u09bf\u09a8\u09cd\u09a4\u09c1 \u09a1\u09cb\u09b0\u09c7\u09ae\u09a8 \u09aa\u0995\u09c7\u099f \u09a5\u09c7\u0995\u09c7 \u09ac\u09c7\u09b0 \u0995\u09b0\u09b2 \u09af\u09c7\u0995\u09cb\u09a8\u09cb \u099c\u09be\u09af\u09bc\u0997\u09be\u09b0 \u09a6\u09b0\u099c\u09be!",
+   "keys": [
+    "\u09aa\u0995\u09c7\u099f",
+    "\u09a6\u09b0\u099c\u09be"
+   ],
+   "say": "\u0995\u09bf\u09a8\u09cd\u09a4\u09c1 \u09a1\u09cb\u09b0\u09c7\u09ae\u09a8 \u09aa\u0995\u09c7\u099f \u09a5\u09c7\u0995\u09c7 \u09ac\u09c7\u09b0 \u0995\u09b0\u09b2 \u09af\u09c7\u0995\u09cb\u09a8\u09cb \u099c\u09be\u09af\u09bc\u0997\u09be\u09b0 \u09a6\u09b0\u099c\u09be!",
+   "gap": 1.0,
+   "start": 17.221,
+   "dur": 3.406,
+   "end": 20.627
+  },
+  {
+   "id": "c2",
+   "speaker": "narrator",
+   "text": "\u09b0\u09b6\u09cd\u09ae\u09bf\u099f\u09be \u09a6\u09b0\u099c\u09be \u09a6\u09bf\u09af\u09bc\u09c7 \u09a2\u09c1\u0995\u09c7 \u09ac\u09c7\u09a8\u09c7\u09b0 \u09aa\u09c7\u099b\u09a8 \u09a6\u09bf\u09af\u09bc\u09c7\u0987 \u09ab\u09bf\u09b0\u09c7 \u098f\u09b2\u09cb!",
+   "keys": [
+    "\u09ab\u09bf\u09b0\u09c7 \u098f\u09b2\u09cb"
+   ],
+   "say": "\u09b0\u09b6\u09cd\u09ae\u09bf\u099f\u09be \u09a6\u09b0\u099c\u09be \u09a6\u09bf\u09af\u09bc\u09c7 \u09a2\u09c1\u0995\u09c7 \u09ac\u09c7\u09a8\u09c7\u09b0 \u09aa\u09c7\u099b\u09a8 \u09a6\u09bf\u09af\u09bc\u09c7\u0987 \u09ab\u09bf\u09b0\u09c7 \u098f\u09b2\u09cb!",
+   "gap": 0.15,
+   "start": 20.777,
+   "dur": 4.468,
+   "end": 25.246
+  },
+  {
+   "id": "c3",
+   "speaker": "narrator",
+   "text": "\u0995\u09bf\u09a8\u09cd\u09a4\u09c1 \u09aa\u0995\u09c7\u099f\u09c7 \u0986\u09b0\u0993 \u098f\u0995\u099f\u09be \u099c\u09bf\u09a8\u09bf\u09b8 \u099b\u09bf\u09b2...",
+   "keys": [
+    "\u0986\u09b0\u0993 \u098f\u0995\u099f\u09be"
+   ],
+   "say": "\u0995\u09bf\u09a8\u09cd\u09a4\u09c1 \u09aa\u0995\u09c7\u099f\u09c7 \u0986\u09b0\u0993 \u098f\u0995\u099f\u09be \u099c\u09bf\u09a8\u09bf\u09b8 \u099b\u09bf\u09b2...",
+   "gap": 0.15,
+   "start": 25.396,
+   "dur": 2.443,
+   "end": 27.839
+  },
+  {
+   "id": "d1",
+   "speaker": "narrator",
+   "text": "\u09a1\u09cb\u09b0\u09c7\u09ae\u09a8 \u09a7\u09c0\u09b0\u09c7 \u09a7\u09c0\u09b0\u09c7 \u09ac\u09c7\u09b0 \u0995\u09b0\u09b2 \u098f\u0995\u099f\u09be \u099b\u09cb\u099f\u09cd\u099f \u09b8\u09ac\u09c1\u099c \u0998\u09a1\u09bc\u09bf...",
+   "keys": [
+    "\u099b\u09cb\u099f\u09cd\u099f \u09b8\u09ac\u09c1\u099c \u0998\u09a1\u09bc\u09bf"
+   ],
+   "say": "\u09a1\u09cb\u09b0\u09c7\u09ae\u09a8 \u09a7\u09c0\u09b0\u09c7 \u09a7\u09c0\u09b0\u09c7 \u09ac\u09c7\u09b0 \u0995\u09b0\u09b2 \u098f\u0995\u099f\u09be \u099b\u09cb\u099f\u09cd\u099f \u09b8\u09ac\u09c1\u099c \u0998\u09a1\u09bc\u09bf...",
+   "gap": 1.2,
+   "start": 29.039,
+   "dur": 4.166,
+   "end": 33.205
+  },
+  {
+   "id": "d2",
+   "speaker": "narrator",
+   "text": "\u09ac\u09c7\u09a8\u09c7\u09b0 \u0998\u09a1\u09bc\u09bf\u099f\u09be \u0986\u09b8\u09b2\u09c7 \u09a1\u09cb\u09b0\u09c7\u09ae\u09a8\u0987 \u09ac\u09be\u09a8\u09bf\u09af\u09bc\u09c7 \u09a6\u09bf\u09af\u09bc\u09c7\u099b\u09bf\u09b2 \u09ad\u09ac\u09bf\u09b7\u09cd\u09af\u09ce \u09a5\u09c7\u0995\u09c7!",
+   "keys": [
+    "\u09a1\u09cb\u09b0\u09c7\u09ae\u09a8\u0987 \u09ac\u09be\u09a8\u09bf\u09af\u09bc\u09c7",
+    "\u09ad\u09ac\u09bf\u09b7\u09cd\u09af\u09ce"
+   ],
+   "say": "\u09ac\u09c7\u09a8\u09c7\u09b0 \u0998\u09a1\u09bc\u09bf\u099f\u09be \u0986\u09b8\u09b2\u09c7 \u09a1\u09cb\u09b0\u09c7\u09ae\u09a8\u0987 \u09ac\u09be\u09a8\u09bf\u09af\u09bc\u09c7 \u09a6\u09bf\u09af\u09bc\u09c7\u099b\u09bf\u09b2 \u09ad\u09ac\u09bf\u09b7\u09cd\u09af\u09ce \u09a5\u09c7\u0995\u09c7!",
+   "gap": 0.15,
+   "start": 33.355,
+   "dur": 3.601,
+   "end": 36.956
+  },
+  {
+   "id": "e1",
+   "speaker": "narrator",
+   "text": "\u09a4\u09be\u09b9\u09b2\u09c7 \u099c\u09bf\u09a4\u09b2 \u0995\u09c7? Comment-\u098f \u098f\u0995 \u09b6\u09ac\u09cd\u09a6\u09c7 \u09b2\u09c7\u0996\u09cb \u2014 \u09a1\u09cb\u09b0\u09c7\u09ae\u09a8, \u09a8\u09be\u0995\u09bf \u09ac\u09c7\u09a8!",
+   "keys": [
+    "\u099c\u09bf\u09a4\u09b2 \u0995\u09c7",
+    "\u098f\u0995 \u09b6\u09ac\u09cd\u09a6\u09c7"
+   ],
+   "say": "\u09a4\u09be\u09b9\u09b2\u09c7 \u099c\u09bf\u09a4\u09b2 \u0995\u09c7? \u0995\u09ae\u09c7\u09a8\u09cd\u099f\u09c7 \u098f\u0995 \u09b6\u09ac\u09cd\u09a6\u09c7 \u09b2\u09c7\u0996\u09cb, \u09a1\u09cb\u09b0\u09c7\u09ae\u09a8 \u09a8\u09be\u0995\u09bf \u09ac\u09c7\u09a8!",
+   "gap": 0.8,
+   "start": 37.756,
+   "dur": 5.378,
+   "end": 43.134
+  },
+  {
+   "id": "e2",
+   "speaker": "narrator",
+   "text": "\u098f\u09ae\u09a8 \u09b2\u09a1\u09bc\u09be\u0987 \u0986\u09b0\u0993 \u09a6\u09c7\u0996\u09a4\u09c7 follow \u0995\u09b0\u09c7 \u09b0\u09be\u0996\u09cb!",
+   "keys": [
+    "follow"
+   ],
+   "say": "\u098f\u09ae\u09a8 \u09b2\u09a1\u09bc\u09be\u0987 \u0986\u09b0\u0993 \u09a6\u09c7\u0996\u09a4\u09c7 follow \u0995\u09b0\u09c7 \u09b0\u09be\u0996\u09cb!",
+   "gap": 0.1,
+   "start": 43.234,
+   "dur": 2.536,
+   "end": 45.77
+  }
+ ],
+ "anchors": {
+  "dialAt": 0.15,
+  "hookTextAt": 0.3,
+  "transformAt": 7.685,
+  "chromaAt": 8.585,
+  "beamAt": 13.794,
+  "pocketAt": 17.969,
+  "doorAt": 20.231,
+  "reflectAt": 24.032,
+  "loopTextAt": 25.196,
+  "miniAt": 32.054,
+  "closeupAt": 29.82,
+  "silenceAt": 31.42,
+  "revealAt": 32.42,
+  "friendAt": 37.256,
+  "cardAt": 45.97
+ },
+ "sfx": [
+  {
+   "t": 0.15,
+   "k": "omnitrixDial"
+  },
+  {
+   "t": 0.55,
+   "k": "tick"
+  },
+  {
+   "t": 0.95,
+   "k": "tick"
+  },
+  {
+   "t": 1.35,
+   "k": "tick"
+  },
+  {
+   "t": 1.75,
+   "k": "tick"
+  },
+  {
+   "t": 2.15,
+   "k": "tick"
+  },
+  {
+   "t": 2.55,
+   "k": "tick"
+  },
+  {
+   "t": 2.95,
+   "k": "tick"
+  },
+  {
+   "t": 3.35,
+   "k": "tick"
+  },
+  {
+   "t": 3.75,
+   "k": "tick"
+  },
+  {
+   "t": 4.15,
+   "k": "tick"
+  },
+  {
+   "t": 4.55,
+   "k": "tick"
+  },
+  {
+   "t": 4.95,
+   "k": "tick"
+  },
+  {
+   "t": 5.35,
+   "k": "tick"
+  },
+  {
+   "t": 5.75,
+   "k": "tick"
+  },
+  {
+   "t": 6.15,
+   "k": "tick"
+  },
+  {
+   "t": 6.55,
+   "k": "tick"
+  },
+  {
+   "t": 6.95,
+   "k": "tick"
+  },
+  {
+   "t": 7.35,
+   "k": "tick"
+  },
+  {
+   "t": 7.685,
+   "k": "transformBoom"
+  },
+  {
+   "t": 8.585,
+   "k": "cityRumble"
+  },
+  {
+   "t": 13.794,
+   "k": "crystalBeam"
+  },
+  {
+   "t": 14.094,
+   "k": "cityRumble"
+  },
+  {
+   "t": 14.594,
+   "k": "cityRumble"
+  },
+  {
+   "t": 15.094,
+   "k": "cityRumble"
+  },
+  {
+   "t": 15.594,
+   "k": "cityRumble"
+  },
+  {
+   "t": 16.094,
+   "k": "cityRumble"
+  },
+  {
+   "t": 16.594,
+   "k": "cityRumble"
+  },
+  {
+   "t": 17.094,
+   "k": "cityRumble"
+  },
+  {
+   "t": 17.594,
+   "k": "cityRumble"
+  },
+  {
+   "t": 17.969,
+   "k": "pocketPop"
+  },
+  {
+   "t": 20.231,
+   "k": "doorWhoosh"
+  },
+  {
+   "t": 24.032,
+   "k": "beamReflect"
+  },
+  {
+   "t": 32.054,
+   "k": "pocketPop"
+  },
+  {
+   "t": 32.42,
+   "k": "omnitrixDial"
+  },
+  {
+   "t": 32.57,
+   "k": "drop"
+  },
+  {
+   "t": 37.256,
+   "k": "friendChime"
+  },
+  {
+   "t": 45.97,
+   "k": "flat"
+  }
+ ],
+ "silence": [
+  31.420125000000002,
+  32.420125
+ ]
+}

@@ -1,0 +1,5 @@
+build/
+style/
+__pycache__/
+audio/trim/
+*.tmp

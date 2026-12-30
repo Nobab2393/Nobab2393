@@ -1,0 +1,10 @@
+import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
+import fs from "fs";
+const FONT = "/home/user/Nobab2393/stickman-studio/fonts/NotoSansBengali-VF.ttf";
+for (const n of ["Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "Nirmala UI", "Vrinda"]) GlobalFonts.registerFromPath(FONT, n);
+const mod = await import("./src/engine.bundle.mjs");
+const c = createCanvas(1080, 1920); const ctx = c.getContext("2d");
+const t = parseFloat(process.argv[2] || "10");
+mod.renderFrame(ctx, t, createCanvas(1080, 1920));
+fs.writeFileSync("/tmp/g" + t + ".png", await c.encode("png"));
+console.log("frame", t, "ok");

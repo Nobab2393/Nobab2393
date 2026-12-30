@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+html, body { height: 100%; }
+
+body {
+  background:
+    radial-gradient(1200px 700px at 50% -10%, #26101a 0%, transparent 60%),
+    radial-gradient(900px 600px at 90% 100%, #0b1a22 0%, transparent 55%),
+    #07080c;
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", "Bangla MN",
+    "SolaimanLipi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #ffffff20; border-radius: 99px; }
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px; height: 14px; border-radius: 99px;
+  background: #ff4d63; border: 2px solid #fff2;
+  box-shadow: 0 0 12px #ff4d63aa;
+}

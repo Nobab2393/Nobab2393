@@ -1,0 +1,12 @@
+import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
+GlobalFonts.registerFromPath("/home/user/Nobab2393/stickman-studio/fonts/NotoSansBengali-VF.ttf", "Noto Sans Bengali");
+const c = createCanvas(400, 200);
+const x = c.getContext("2d");
+x.fillStyle = "#123"; x.fillRect(0, 0, 400, 200);
+x.fillStyle = "#fff"; x.font = '700 34px "Noto Sans Bengali"';
+x.fillText("ছাগল কাণ্ড ০০:৪৫", 20, 100);
+x.beginPath(); x.roundRect(10, 130, 200, 50, 12); x.fillStyle = "#e33"; x.fill();
+x.beginPath(); x.ellipse(330, 60, 50, 22, 0.3, 0, Math.PI * 2); x.fillStyle = "#6f6"; x.fill();
+const png = await c.encode("png");
+import("fs").then(fs => fs.writeFileSync("/tmp/nt.png", png));
+console.log("ok", png.length, "data len", typeof c.data === "function" ? c.data().length : "n/a");
