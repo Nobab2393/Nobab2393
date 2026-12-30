@@ -22,7 +22,7 @@ export interface Cue {
   rate: number;
   beep?: boolean;
 }
-export const DURATION = 39.6;
+export const DURATION = 40.75;
 export const TWIST = 20.8;
 
 export const CUES: Cue[] = [
@@ -35,12 +35,12 @@ export const CUES: Cue[] = [
   { id: "c2", start: 23.4, end: 25.9, text: "সেখানে আপনার কষ্টের কথা সুন্দর করে লিখুন", display: "সেখানে আপনার কষ্টের কথা সুন্দর করে লিখুন...", lip: "সেখানে আপনার কষ্টের কথা সুন্দর করে লিখুন", keys: ["কষ্টের", "লিখুন"], style: "gravel", rate: 0.86 },
   { id: "c3", start: 26.0, end: 28.4, text: "তারপর কাগজটা ভালো করে চার ভাঁজ করে", display: "তারপর কাগজটা ভালো করে চার ভাঁজ করে—", lip: "তারপর কাগজটা ভালো করে চার ভাঁজ করে", keys: ["চার ভাঁজ"], style: "gravel", rate: 0.86 },
   { id: "c4", start: 28.5, end: 29.1, text: "নিজের", display: "নিজের", lip: "নিজের", keys: [], style: "gravel", rate: 0.86 },
-  { id: "beep1", start: 29.1, end: 29.7, text: "পুটকি", display: "পু***ি", lip: "পুটকি", keys: ["পু***ি"], style: "punch", rate: 1, beep: true },
-  { id: "c5", start: 29.75, end: 31.0, text: "ভেতর ঢোকায় নেন", display: "ভেতর ঢোকায় নেন!", lip: "ভেতর ঢোকায় নেন", keys: ["ঢোকায়"], style: "gravel", rate: 0.84 },
-  { id: "d1", start: 32.7, end: 33.5, text: "আমার তাতে", display: "আমার তাতে", lip: "আমার তাতে", keys: [], style: "gravel", rate: 0.86 },
-  { id: "beep2", start: 33.5, end: 34.1, text: "বাল", display: "বা*", lip: "বাল", keys: ["বা*"], style: "punch", rate: 1, beep: true },
-  { id: "d2", start: 34.1, end: 35.15, text: "যায় আসে না", display: "যায় আসে না!", lip: "যায় আসে না", keys: ["যায় আসে না!"], style: "gravel", rate: 0.84 },
-  { id: "d3", start: 35.4, end: 38.7, text: "যাকে পাঠানো দরকার, তারে ট্যাগ মাইরা দৌড় দেন তো", display: "যাকে পাঠানো দরকার—তারে ট্যাগ মাইরা দৌড় দেন তো!", lip: "যাকে পাঠানো দরকার তারে ট্যাগ মাইরা দৌড় দেন তো", keys: ["ট্যাগ", "দৌড়"], style: "punch", rate: 0.92 },
+  { id: "beep1", start: 29.1, end: 30.85, text: "পুটকিতে ভরে দে", display: "পু***িতে ভরে দে", lip: "পুটকিতে ভরে দে", keys: ["পু***িতে ভরে দে"], style: "punch", rate: 1, beep: true },
+  { id: "c5", start: 30.9, end: 32.15, text: "ভেতর ঢোকায় নেন", display: "ভেতর ঢোকায় নেন!", lip: "ভেতর ঢোকায় নেন", keys: ["ঢোকায়"], style: "gravel", rate: 0.84 },
+  { id: "d1", start: 33.85, end: 34.65, text: "আমার তাতে", display: "আমার তাতে", lip: "আমার তাতে", keys: [], style: "gravel", rate: 0.86 },
+  { id: "beep2", start: 34.65, end: 35.25, text: "বাল", display: "বা*", lip: "বাল", keys: ["বা*"], style: "punch", rate: 1, beep: true },
+  { id: "d2", start: 35.25, end: 36.3, text: "যায় আসে না", display: "যায় আসে না!", lip: "যায় আসে না", keys: ["যায় আসে না!"], style: "gravel", rate: 0.84 },
+  { id: "d3", start: 36.55, end: 39.85, text: "যাকে পাঠানো দরকার, তারে ট্যাগ মাইরা দৌড় দেন তো", display: "যাকে পাঠানো দরকার—তারে ট্যাগ মাইরা দৌড় দেন তো!", lip: "যাকে পাঠানো দরকার তারে ট্যাগ মাইরা দৌড় দেন তো", keys: ["ট্যাগ", "দৌড়"], style: "punch", rate: 0.92 },
 ];
 
 export interface SfxEvent {
@@ -316,20 +316,20 @@ export class Director {
     P(22.9, "paper", 0.6);
     for (let i = 0; i < 14; i++) P(23.7 + i * 0.14, "scribble", 0.3);
     for (const t of [26.65, 27.15, 27.65, 28.15]) P(t, "crinkle", 0.7);
-    P(29.1, "beep", 6.0, 0.6);
-    P(33.5, "beep", 6.0, 0.6);
-    P(30.55, "paper", 0.4);
-    P(31.9, "slurp", 0.8, 0.5);
-    P(32.5, "gulp", 0.7);
-    P(35.0, "clink", 0.7);
+    P(29.1, "beep", 4.5, 0.78);
+    P(34.65, "beep", 4.5, 0.28);
+    P(31.7, "paper", 0.4);
+    P(33.05, "slurp", 0.8, 0.5);
+    P(33.65, "gulp", 0.7);
+    P(36.15, "clink", 0.7);
     for (const t of [28.4, 35.4, 37.1]) P(t, "whoosh", 0.6);
-    P(35.95, "chime", 0.8);
-    P(36.0, "boom", 0.9);
-    P(36.9, "boom", 0.8);
-    P(37.8, "boom", 0.7);
-    P(36.4, "pop2", 0.9);
-    P(38.2, "bang", 0.9);
-    P(36.3, "thunder", 0.35, 2);
+    P(37.1, "chime", 0.8);
+    P(37.15, "boom", 0.9);
+    P(38.05, "boom", 0.8);
+    P(38.95, "boom", 0.7);
+    P(37.55, "pop2", 0.9);
+    P(39.35, "bang", 0.9);
+    P(37.45, "thunder", 0.35, 2);
     this.footsteps(this.heroWalk, 1.0, 4.8, 0.8, 1.2, "step", 0.55);
     this.footsteps(this.friendWalk, 37.45, 1.9, 0.5, 0.2, "stepRun", 0.7);
   }

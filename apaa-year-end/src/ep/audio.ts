@@ -226,7 +226,7 @@ export class AudioEngine {
     const t0 = ctx.currentTime + 0.12 - from;
     const atV = (tv: number) => t0 + tv;
     for (const c of CUES) {
-      if (c.beep) continue;
+      if (c.beep && !this.proc.get(c.id)) continue;   // a censored word with a take still speaks
       const S = toVideo(c.start);
       if (S + (this.durs[c.id] ?? 1) < from) continue;
       this.voice(c, atV(S), Math.max(0, from - S));

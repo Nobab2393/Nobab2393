@@ -27,7 +27,7 @@ node = subprocess.Popen(["node", os.path.join(ROOT, "src", "worker.mjs")],
 cmd = [ff, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
        "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-"]
 if audio:
-    cmd += ["-i", audio, "-c:a", "aac", "-b:a", "192k", "-af", "volume=-1.2dB", "-shortest"]
+    cmd += ["-i", audio, "-c:a", "aac", "-b:a", "192k", "-shortest"]   # master is already -1.0 dBFS
 else:
     cmd += ["-movflags", "+faststart"]
 cmd += ["-vf", "format=rgb24", "-c:v", "libx264", "-preset", "medium", "-crf", CRF,
