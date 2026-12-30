@@ -1,19 +1,20 @@
 # apaa-year-end — “২০২৬-এর সেরা মাফ চাওয়া”
 
-**[⬇ Download the film — `apaa-year-end-v3.mp4`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/apaa-year-end-v3.mp4)**
+**[⬇ Download the film — `apaa-year-end-v4.mp4`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/apaa-year-end-v4.mp4)**
 
-1080×1920 · **60 fps** · 39.86 s · 2 392 frames · H.264 High yuv420p CRF 21 · AAC-LC 48 kHz stereo 192 kb/s
+1080×1920 · **60 fps** · 38.28 s · 2 297 frames · H.264 High yuv420p CRF 21 · AAC-LC 48 kHz stereo 192 kb/s
 
-> **v3:** the two censored beats are voiced with **voice 45** and re-cut —
-> **beep1 = পুটকিতে ভরে দে**, **beep2 = বাল**; subtitles 0.034×H.
-> Fast checks: **[`beep-sample.mp3`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/beep-sample.mp3)** (29.4–36.4 s, both bleeps),
-> **[`vo-sample.mp3`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/vo-sample.mp3)** (9 s of b1/b2),
+> **v4:** the whole film is now one speaker — **voice 45** for all 15 lines — and the script is the final cut:
+> `নিজের` ▮পুটকির▮ `ভেতর ঢোকায় নেন!` … `আমার তাতে` ▮বালটাও▮ `যায় আসে না!`
+> Fast checks: **[`beep-sample.mp3`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/beep-sample.mp3)** (27.4–34.9 s, both bleeps),
+> **[`vo-sample.mp3`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/vo-sample.mp3)** (8 s of b1/b2 dialogue),
 > **[`audio-track.mp3`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/audio-track.mp3)** (full mix).
 
 | | |
 |---|---|
 | cast | শুভ (sunglasses, chain) and তুহিন (beanie, round glasses) in a rainy year-end café |
-| script | 15 cues, 40.75 s of authored script time, warped to the 15 real voice takes by the engine’s own `timeline.rebuild()` |
+| script | 15 cues, 39.6 s of authored script time, warped to the 15 real voice takes by the engine’s own `timeline.rebuild()` |
+| voice | **one speaker for the whole film** — voice 45 on every line, incl. the two censored words |
 | story | a soft apology for the year → a sad speech → “write your pain on a paper, fold it four times” → the twist: `…নিজের` ▮BEEP▮ `ভেতর ঢোকায় নেন!` → `আমার তাতে` ▮BEEP▮ `যায় আসে না!` → punchline |
 | punchline | **যাকে পাঠানো দরকার—তারে ট্যাগ মাইরা দৌড় দেন তো!** |
 
@@ -21,8 +22,10 @@
 
 | # | video time | word | on screen | audio |
 |---|---|---|---|---|
-| beep1 | 30.32 – 31.27 s | **পুটকিতে ভরে দে** | `পু***িতে ভরে দে` (yellow, under the `BEEP!` burst) | spoken by voice 45, 1 kHz tone over the first 0.78 s — the tail slips out |
-| beep2 | 34.72 – 35.10 s | **বাল** | `বা*` | spoken by voice 45, tone over the first 0.28 s |
+| beep1 | 28.63 – 29.25 s | **পুটকির** | `পু***ির` (yellow, under the `BEEP!` burst) | spoken, 1 kHz tone over the first 0.45 s — the tail slips out |
+| beep2 | 33.00 – 33.57 s | **বালটাও** | `বা***ো` | spoken, 1 kHz tone over the first 0.45 s |
+
+Full lines: **নিজের পুটকির ভেতর ঢোকায় নেন!** and **আমার তাতে বালটাও যায় আসে না!**
 
 The engine ships these two cues as `display: "*****"` with an empty `text`, skips their voice
 (`if (c.beep) continue` in `AudioEngine.play`) and skips their subtitle line. All three are now undone:
@@ -39,14 +42,14 @@ the film — those are script seconds:
 
 | cue | script | video | cue | script | video |
 |---|---|---|---|---|---|
-| a1 | 0.90 | 0.90 | c3 | 26.00 | 26.90 |
-| a2 | 4.00 | 4.57 | c4 | 28.50 | 29.75 |
-| b1 | 8.70 | 8.71 | **beep1** | 29.10 | **30.32** |
-| b2 | 11.90 | 13.21 | c5 | 30.90 | 31.32 |
-| b3 | 16.60 | 17.61 | d1 | 33.85 | 33.97 |
-| c1 | 22.00 | 22.95 | **beep2** | 34.65 | **34.72** |
-| c2 | 23.40 | 24.05 | d2 | 35.25 | 35.10 |
-| — | — | — | d3 | 36.55 | 36.20 |
+| a1 | 0.90 | 0.90 | c3 | 26.00 | 25.30 |
+| a2 | 4.00 | 4.17 | c4 | 28.50 | 28.01 |
+| b1 | 8.70 | 8.16 | **beep1** | 29.10 | **28.63** |
+| b2 | 11.90 | 12.14 | c5 | 29.75 | 29.30 |
+| b3 | 16.60 | 16.38 | d1 | 32.70 | 32.15 |
+| c1 | 22.00 | 21.32 | **beep2** | 33.50 | **33.00** |
+| c2 | 23.40 | 22.40 | d2 | 34.10 | 33.57 |
+| — | — | — | d3 | 35.40 | 34.63 |
 
 ## What was in the upload, and what was missing
 
@@ -67,7 +70,7 @@ Nothing that could produce a video came with it:
 
 | | |
 |---|---|
-| voices | 15 takes → `trimSilence` → `wsola(x, STYLE.p/STYLE.r)` → `AudioBuffer` on `engine.proc` → engine's own `voice()` chain (highpass 90 Hz, waveshaper + lowshelf +7 dB + peaking +4 dB for gravel, reverb send 0.12 / 0.35) |
+| voices | 15 takes, all voice 45 → `trimSilence` → `wsola(x, STYLE.p/STYLE.r)` → `AudioBuffer` on `engine.proc` → engine's own `voice()` chain (highpass 90 Hz, waveshaper + lowshelf +7 dB + peaking +4 dB for gravel, reverb send 0.12 / 0.35) |
 | stems | `STEM=voice` and `STEM=music` render the same graph twice (float32, un-normalised) so the two can be balanced in numpy |
 | bed / sfx | the engine's own synthesised music, rain, risers, paper, pops and two 1 kHz censor tones (79 events) |
 | style makeup | soft/sad ×2.8, gravel/punch ×1.0 — the browser leans on `DynamicsCompressor` to even these out; offline it is a no-op, and the raw spread was −14 dB (a1 → c2). Applied when the take is uploaded, **not** on the engine's buses |
@@ -107,7 +110,7 @@ and that map is handed to `engine.proc` (and `engine.buffers`).
 | `audio.ts` | `export` on `trimSilence`, `wsola`, `STYLE` | the headless mixer re-fits the TTS takes exactly like the browser does |
 | `episode.ts` | `beep1` / `beep2`: real `text`, `display` `পু***ি` / `বা*`, `lip` and `keys` | the two censored words |
 | `overlay.ts` | `if (cue && (!cue.beep || cue.text))`; subtitle size `H*0.043 → H*0.034` | show the censored word on beep cues; smaller subtitles |
-| `episode.ts` | beep1 = পুটকিতে ভরে দে (29.1–30.85), beep2 = বাল (34.65–35.25), c5/d1/d2/d3 re-timed, sfx list shifted with them | the two censored lines |
+| `episode.ts` | beep1 = পুটকির, beep2 = বালটাও, d2 = যায় আসে না | the two censored lines, as written |
 | `audio.ts` | `if (c.beep && !this.proc.get(c.id)) continue` | a censored word that has a take still speaks |
 | `film.ts` (new) | reads `build/mix.json`, calls `rebuild(...)` before frame 0 | picture and voice share one warped clock |
 
@@ -139,7 +142,7 @@ python3 tools/make_video.py --out build/raw.mp4 --audio assets/mix.wav
 
 | | |
 |---|---|
-| `apaa-year-end-v3.mp4` | the film |
+| `apaa-year-end-v4.mp4` | the film |
 | `thumb.png` | beep1 frame, 540×960 |
 | [`contact-sheet.jpg`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/contact-sheet.jpg) | 8 frames — 1, 8, 15, 21, 26, 30.6, 34.65, 37.6 s |
 | `preview/01…05.jpg` | first-pass stills from the pre-mix build |
