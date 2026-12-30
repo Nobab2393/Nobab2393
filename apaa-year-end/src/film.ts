@@ -5,26 +5,32 @@ import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { HERO, FRIEND } from "./ep/engine";
 import { World } from "./ep/world";
 import { Character } from "./ep/character";
-import { Director, DURATION } from "./ep/episode";
+import { Director, DURATION, CUES } from "./ep/episode";
 import { makeLights, OL } from "./ep/toon";
 import { drawOverlay } from "./ep/overlay";
+import fs from "node:fs";
+import { rebuild, total } from "./ep/timeline";
 
 export const W = 1080;
 export const H = 1920;
 export const FPS = 60;
-export const DUR = DURATION;
+// the timeline is warped to the real voice lengths (src/audiomix.ts writes them out)
+if (fs.existsSync("build/mix.json")) rebuild(CUES.length ? CUES : [], JSON.parse(fs.readFileSync("build/mix.json", "utf8")).durs, DURATION);
+export const DUR = total();
 
 const FONT = "/home/user/Nobab2393/stickman-studio/fonts/NotoSansBengali-VF.ttf";
 for (const a of ["Noto Sans Bengali", "Noto Sans", "Hind Siliguri", "Nirmala UI", "sans-serif", "system-ui"])
   GlobalFonts.registerFromPath(FONT, a);
 
-const gl = createGL(W, H, { antialias: true, preserveDrawingBuffer: true }) as unknown as WebGLRenderingContext;
+const AA = process.env.AA !== "0";
+const SHADOW = process.env.SHADOW !== "0";
+const gl = createGL(W, H, { antialias: AA, preserveDrawingBuffer: true }) as unknown as WebGLRenderingContext;
 const stub = { width: W, height: H, style: {}, addEventListener() {}, removeEventListener() {}, getContext: () => gl };
-const renderer = new THREE.WebGLRenderer({ canvas: stub as unknown as HTMLCanvasElement, context: gl, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas: stub as unknown as HTMLCanvasElement, context: gl, antialias: AA });
 renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.enabled = SHADOW;
+renderer.shadowMap.type = process.env.SHADOW === "basic" ? THREE.BasicShadowMap : THREE.PCFShadowMap;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();

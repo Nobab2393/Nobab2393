@@ -71,7 +71,7 @@ export function drawOverlay(c: CanvasRenderingContext2D, W: number, H: number, t
   }
   // subtitles
   const cue = ov.cue;
-  if (cue && !cue.beep) {
+  if (cue && (!cue.beep || cue.text)) {
     const fs = Math.round(H * 0.043);
     c.font = `900 ${fs}px ${FONT}`;
     const { words, mask } = keyMask(cue.display, cue.keys);

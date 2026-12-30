@@ -1,52 +1,120 @@
 # apaa-year-end — “২০২৬-এর সেরা মাফ চাওয়া”
 
-**Status: render path proven, film not delivered yet.** Preview stills are in `preview/`.
+**[⬇ Download the film — `apaa-year-end.mp4` (29.9 MB)](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/apaa-year-end.mp4)**
 
-The 20 files in this batch are a **three.js toon engine** (WebGL), not the 2D canvas engine the
-earlier episodes used, so the first job was proving the whole thing can render without a browser.
+1080×1920 · **60 fps** · 39.73 s · 2 384 frames · H.264 High yuv420p CRF 21 (5.8 Mb/s) · AAC-LC 48 kHz stereo 192 kb/s
 
-## What was blocking, and how it was solved
-
-| problem | solution |
+| | |
 |---|---|
-| no browser, no system GL (`libGL`/`libEGL` absent) | `@kmamal/gl` 10 — prebuilt ANGLE/SwiftShader WebGL from npm — **works**, `WebGL 1.0 ANGLE`, max texture 8192 |
-| three ≥ r163 needs WebGL2 | pinned `three@0.162` (last release with the WebGL1 renderer) |
-| engine draws into a browser `<canvas>` + `document.createElement` | `src/shim.ts` fakes `document`/`window`/`performance`/`rAF` with `@napi-rs/canvas` |
-| `AudioEngine` is Web Audio | `web-audio-engine` (pure-JS `OfflineAudioContext`) drives the engine's own graph; `src/audiomix.ts` renders the mix offline in 1.2 s |
-| voices come from `/api/tts` (server-side) | 13 cues generated as TTS takes, then the engine's own `trimSilence` + `wsola` + `STYLE` p/r are reused verbatim to compute per-cue durations and rebuild the timeline |
+| cast | শুভ (sunglasses, chain) and তুহিন (beanie, round glasses) in a rainy year-end café |
+| script | 15 cues, 39.6 s of authored script time, warped to the 13 real voice takes by the engine’s own `timeline.rebuild()` |
+| story | a soft apology for the year → a sad speech → “write your pain on a paper, fold it four times” → the twist: `…নিজের` ▮BEEP▮ `ভেতর ঢোকায় নেন!` → `আমার তাতে` ▮BEEP▮ `যায় আসে না!` → punchline |
+| punchline | **যাকে পাঠানো দরকার—তারে ট্যাগ মাইরা দৌড় দেন তো!** |
 
-Measured: **6.15 fps** at 1080×1920 with shadows + toon shading, i.e. a ~43 s film at 60 fps
-(≈2 600 frames) is roughly a 7-minute render. `readPixels` + flip + overlay ≈ 40 ms of that.
+## The bleeped beats
 
-## Engine map
+| # | video time | word | on screen | audio |
+|---|---|---|---|---|
+| beep1 | 30.32 – 30.92 s | **পুটকি** | `পু***ি` (yellow, under the `BEEP!` burst) | 1 kHz censor tone, 0.6 s |
+| beep2 | 34.37 – 34.97 s | **বাল** | `বা*` | 1 kHz censor tone, 0.6 s |
 
-| upload | here | upload | here |
-|---|---|---|---|
-| `engine-3.ts` | `src/ep/engine.ts` | `face-8.ts` | `src/ep/face.ts` |
-| `episode-3.ts` | `src/ep/episode.ts` | `math-5.ts` | `src/ep/math.ts` |
-| `character-2.ts` | `src/ep/character.ts` | `audio-11.ts` | `src/ep/audio.ts` |
-| `world-7.ts` | `src/ep/world.ts` | `timeline-5.ts` | `src/ep/timeline.ts` |
-| `motion-5.ts` | `src/ep/motion.ts` | `overlay.ts` | `src/ep/overlay.ts` |
-| `toon.ts` | `src/ep/toon.ts` | `episodeStore.ts`, `schema-7.ts` | `src/ep/episodeStore.ts`, `src/ep/schema.ts` |
+The engine ships these two cues as `display: "*****"` with an empty `text`, and `overlay.ts` skips the
+subtitle line for any cue with `beep: true` — so the words never appeared anywhere. They are now set to
+the real words and the subtitle line is drawn during beep cues (`cue.text` non-empty).
 
-Engine patches so far: `trimSilence`, `wsola` and `STYLE` exported from `audio.ts` (the headless
-mixer reuses them instead of re-implementing the voice fit).
+Under `beep2` an `আলটাও` balloon is being popped and the paper is still in hand, so the on-screen
+`BEEP!` burst (W 0.73, H 0.30) and the yellow word at the subtitle baseline carry the joke.
 
-## The film
+## Script time → video time
 
-15 cues, `DURATION` 39.6 s script time, warped to the real voice lengths by `timeline.rebuild()`
-— the current 10 takes push it to 43.15 s. Two censored beats (`beep1`, `beep2`) are subtitle-only
-`*****` with a `BEEP!` burst on screen. End card: “Tag that fake emotional friend!”.
+The choreography is authored in script time; `rebuild(CUES, durs, DURATION)` stretches every slot to the
+true voice length, so everything after the first long take slides. Beeps are **not** at 29.1 / 33.5 s in
+the film — those are script seconds:
 
-## Next
+| cue | script | video | cue | script | video |
+|---|---|---|---|---|---|
+| a1 | 0.90 | 0.90 | c2 | 23.40 | 24.05 |
+| a2 | 4.00 | 4.57 | c3 | 26.00 | 26.90 |
+| b1 | 8.70 | 8.71 | c4 | 28.50 | 29.75 |
+| b2 | 11.90 | 13.21 | **beep1** | 29.10 | **30.32** |
+| b3 | 16.60 | 17.61 | c5 | 29.75 | 30.97 |
+| c1 | 22.00 | 22.95 | d1 | 32.70 | 33.62 |
+| **beep2** | 33.50 | **34.37** | d2 | 34.10 | 34.97 |
+| d3 | 35.40 | 36.07 | | | |
 
-1. 4 more TTS takes (`c4` came back as a 3.7 s ramble for a one-word cue, `d1`–`d3` not generated
-   yet — the 10-per-turn TTS cap), then re-run `audiomix` → `assets/mix.wav`.
-2. Full 1080×1920 60 fps render → x264, mux the mix, QA stills, README, commit.
+## What was in the upload, and what was missing
+
+20 files: a **three.js toon engine** (`src/ep/`), not the 2D canvas engine used for the earlier episodes.
+Nothing that could produce a video came with it:
+
+| missing | what I did |
+|---|---|
+| **no entry host** — the engine renders into a `<canvas>` inside a Next.js player | `src/film.ts` + `src/shim.ts`: fake `document` / `window` / `performance` / `rAF` over `@napi-rs/canvas`, one `renderFrameAt(t)` that drives the engine’s own `Director` |
+| **no GL** — no browser, no `libGL`/`libEGL`/chromium in the sandbox | `@kmamal/gl@10.0.0-16` + `@kmamal/gl-linux-x64` (prebuilt SwiftShader/ANGLE WebGL 1); `three@0.162` because r163+ needs WebGL 2 |
+| **no voice files** — `/api/tts` is a route, not audio | 13 takes generated (bn, 3 characters), the sheet’s `style`/`rate` honoured, then the engine’s own `trimSilence` + `wsola` + `STYLE` reused to fit them |
+| **no audio renderer** — `AudioEngine` is Web Audio, no browser | `web-audio-engine` `OfflineAudioContext` runs the engine’s real graph (gain, biquad, buffer sources, convolver, waveshaper) in 1.2 s |
+| **no music/SFX dump** — the engine synthesises them | nothing needed: `engine.play(0, director.sfx)` schedules all 79 events (rain, café hush, riser, paper, pop, two censor tones, end sting) |
+| **no font** — `overlay.ts` measures Noto Sans Bengali | `stickman-studio/fonts/NotoSansBengali-VF.ttf` registered with `@napi-rs/canvas` |
+| **no encoder** | `src/worker.mjs` (frame server over stdio) → `tools/make_video.py` → x264 |
+
+## Render
+
+| | |
+|---|---|
+| frames | 2 384 @ 60 fps (`DUR` = 39.7356 s from `mix.json`) |
+| speed | **0.70 – 0.79 fps** (≈1.3 s/frame), 1080×1920, PCF shadows, MSAA, `preserveDrawingBuffer` |
+| wall time | ≈53 min on 2 vCPU |
+| cost split | MSAA off → 872 ms, shadows off → 699 ms, both off → 464 ms |
+| output | 29.9 MB, 5.8 Mb/s |
+
+`AA=0 SHADOW=0` (or `SHADOW=basic`) env switches exist for drafts.
+
+## Engine patches (nothing else in `src/ep/` was touched)
+
+| file | change | why |
+|---|---|---|
+| `audio.ts` | `export` on `trimSilence`, `wsola`, `STYLE` | the headless mixer re-fits the TTS takes exactly like the browser does |
+| `episode.ts` | `beep1` / `beep2`: real `text`, `display` `পু***ি` / `বা*`, `lip` and `keys` | the two censored words |
+| `overlay.ts` | `if (cue && (!cue.beep || cue.text))` | draw the subtitle line on beep cues so the censored word is visible |
+| `film.ts` (new) | reads `build/mix.json`, calls `rebuild(...)` before frame 0 | picture and voice share one warped clock |
+
+Cosmetic-only: three warns `Image in DataTexture is too big (256×340)` / `(512×220)` for the wall calendar
+and the neon sign, because three’s WebGL1 path can’t resize in Node. Both textures still upload and draw.
+
+## Pipeline
 
 ```
-npx esbuild src/film.ts      --bundle --format=esm --platform=node --external:@napi-rs/canvas --external:@kmamal/gl --outfile=src/film.bundle.mjs
-npx esbuild src/audiomix.ts  --bundle --format=esm --platform=node --external:@napi-rs/canvas --external:web-audio-engine --outfile=src/audiomix.mjs
-node src/one.mjs 3 9 22 30 37      # stills
-node src/audiomix.mjs              # offline mix
+src/audiomix.ts → audiomix.mjs   13 takes → trim/wsola → rebuild() → build/mix.raw + build/mix.json
+tools/master.py                  mono fold + tanh limiter + normalise → assets/mix.wav (peak −1.20 dBFS, RMS −14.1 dB)
+src/film.ts → film.bundle.mjs    GL context, world, cast, director, overlay, RGBA out
+src/worker.mjs                   stdin times → stdout [u32 len][RGBA 1080×1920]
+tools/make_video.py              worker → x264 60 fps → mp4, muxes the mix
+node src/one.mjs 3 30.6           stills to /tmp
 ```
+
+```bash
+npm install
+npx esbuild src/audiomix.ts --bundle --format=esm --platform=node \
+  --external:@napi-rs/canvas --external:web-audio-engine --outfile=src/audiomix.mjs
+node src/audiomix.mjs && python3 tools/master.py
+npx esbuild src/film.ts --bundle --format=esm --platform=node \
+  --external:@napi-rs/canvas --external:@kmamal/gl --outfile=src/film.bundle.mjs
+python3 tools/make_video.py --out build/raw.mp4 --audio assets/mix.wav
+```
+
+## Files
+
+| | |
+|---|---|
+| `apaa-year-end.mp4` | the film (29.9 MB) |
+| `thumb.png` | beep1 frame, 540×960 |
+| [`contact-sheet.jpg`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/contact-sheet.jpg) | 8 frames — 1, 8, 15, 21, 26, 30.6, 34.65, 37.6 s |
+| `preview/01…05.jpg` | first-pass stills from the pre-mix build |
+| `assets/vo/*.mp3` | the 13 takes (a1–a2 soft, b1–b3 sad, c1–c5/d1–d3 gravel, d3 punch) |
+| `assets/mix.wav` | final 40.94 s mix (48 kHz stereo) |
+
+Upload → `src/ep/` map: `engine-3`→`engine.ts`, `episode-3`→`episode.ts`, `character-2`→`character.ts`,
+`world-7`→`world.ts`, `motion-5`→`motion.ts`, `toon.ts`, `overlay.ts`, `face-8`→`face.ts`, `math-5`→`math.ts`,
+`audio-11`→`audio.ts`, `timeline-5`→`timeline.ts`, `episodeStore.ts`, `schema-7`→`schema.ts`.
+`route-14/15`, `page-10`, `layout-13`, `globals-3.css`, `index-3`, `Studio-7` are the Next.js player shell and
+are not used by the headless render.

@@ -35,10 +35,10 @@ export const CUES: Cue[] = [
   { id: "c2", start: 23.4, end: 25.9, text: "সেখানে আপনার কষ্টের কথা সুন্দর করে লিখুন", display: "সেখানে আপনার কষ্টের কথা সুন্দর করে লিখুন...", lip: "সেখানে আপনার কষ্টের কথা সুন্দর করে লিখুন", keys: ["কষ্টের", "লিখুন"], style: "gravel", rate: 0.86 },
   { id: "c3", start: 26.0, end: 28.4, text: "তারপর কাগজটা ভালো করে চার ভাঁজ করে", display: "তারপর কাগজটা ভালো করে চার ভাঁজ করে—", lip: "তারপর কাগজটা ভালো করে চার ভাঁজ করে", keys: ["চার ভাঁজ"], style: "gravel", rate: 0.86 },
   { id: "c4", start: 28.5, end: 29.1, text: "নিজের", display: "নিজের", lip: "নিজের", keys: [], style: "gravel", rate: 0.86 },
-  { id: "beep1", start: 29.1, end: 29.7, text: "", display: "*****", lip: "আওইআ", keys: ["*****"], style: "punch", rate: 1, beep: true },
+  { id: "beep1", start: 29.1, end: 29.7, text: "পুটকি", display: "পু***ি", lip: "পুটকি", keys: ["পু***ি"], style: "punch", rate: 1, beep: true },
   { id: "c5", start: 29.75, end: 31.0, text: "ভেতর ঢোকায় নেন", display: "ভেতর ঢোকায় নেন!", lip: "ভেতর ঢোকায় নেন", keys: ["ঢোকায়"], style: "gravel", rate: 0.84 },
   { id: "d1", start: 32.7, end: 33.5, text: "আমার তাতে", display: "আমার তাতে", lip: "আমার তাতে", keys: [], style: "gravel", rate: 0.86 },
-  { id: "beep2", start: 33.5, end: 34.1, text: "", display: "*****", lip: "আলটাও", keys: ["*****"], style: "punch", rate: 1, beep: true },
+  { id: "beep2", start: 33.5, end: 34.1, text: "বাল", display: "বা*", lip: "বাল", keys: ["বা*"], style: "punch", rate: 1, beep: true },
   { id: "d2", start: 34.1, end: 35.15, text: "যায় আসে না", display: "যায় আসে না!", lip: "যায় আসে না", keys: ["যায় আসে না!"], style: "gravel", rate: 0.84 },
   { id: "d3", start: 35.4, end: 38.7, text: "যাকে পাঠানো দরকার, তারে ট্যাগ মাইরা দৌড় দেন তো", display: "যাকে পাঠানো দরকার—তারে ট্যাগ মাইরা দৌড় দেন তো!", lip: "যাকে পাঠানো দরকার তারে ট্যাগ মাইরা দৌড় দেন তো", keys: ["ট্যাগ", "দৌড়"], style: "punch", rate: 0.92 },
 ];
