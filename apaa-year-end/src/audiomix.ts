@@ -66,13 +66,30 @@ g.webkitAudioContext = g.AudioContext;
 
 const engine = new AudioEngine();
 (engine as unknown as { ensure(): AudioContext }).ensure();
-(engine as unknown as { proc: Map<string, Float32Array> }).proc = proc;
 engine.rates = rates;
 engine.durs = durs;
+// AudioEngine.voice() reads the *processed* buffer from .proc (Map<AudioBuffer>), and falls back to a
+// babble synth when it is empty — so the wsola output must be uploaded as AudioBuffers, not Float32Arrays.
+const abufs = new Map<string, AudioBuffer>();
+// Per-style makeup. The browser chain leans on DynamicsCompressor to even out the soft takes against
+// the gravel ones; offline that node is a no-op (see README), so the difference (-14 dB measured
+// between a1 and c2) is made up here instead of by touching the engine's bus balance.
+const MAKEUP: Record<string, number> = { soft: 2.8, sad: 2.8, gravel: 1.0, punch: 1.0 };
 for (const [id, y] of proc) {
+  const st = (CUES.find((c) => c.id === id)?.style ?? "soft") as string;
+  const k = MAKEUP[st] ?? 1;
   const buf = ctx.createBuffer(1, y.length, SR);
-  buf.copyToChannel(y, 0);
-  (engine as unknown as { buffers: Map<string, AudioBuffer> }).buffers.set(id, buf);
+  const z = new Float32Array(y.length);
+  for (let i = 0; i < y.length; i++) z[i] = y[i] * k;
+  buf.copyToChannel(z, 0);
+  abufs.set(id, buf);
+}
+(engine as unknown as { proc: Map<string, AudioBuffer> }).proc = abufs;
+(engine as unknown as { buffers: Map<string, AudioBuffer> }).buffers = new Map(abufs);
+if (process.env.VOICE_ONLY) {
+  (engine as unknown as Record<string, unknown>).music = () => {};
+  (engine as unknown as Record<string, unknown>).rain = () => {};
+  (engine as unknown as Record<string, unknown>).sfxOne = () => {};
 }
 engine.play(0, director.sfx);
 console.log("sfx events", director.sfx.length);
@@ -94,6 +111,6 @@ for (let i = 0; i < L.length; i++) {
   pcm.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(R[i] * gain * 32767))), o); o += 2;
 }
 fs.mkdirSync("build", { recursive: true });
-fs.writeFileSync("build/mix.raw", pcm);
+fs.writeFileSync(process.env.VOICE_ONLY ? "build/voice.raw" : "build/mix.raw", pcm);
 fs.writeFileSync("build/mix.json", JSON.stringify({ dur: TOTAL, sr: SR, peak: 20 * Math.log10(peak), durs, rates }, null, 1));
 console.log("peak", (20 * Math.log10(peak)).toFixed(2), "dBFS → build/mix.raw");

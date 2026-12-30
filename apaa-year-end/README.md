@@ -4,6 +4,9 @@
 
 1080×1920 · **60 fps** · 39.73 s · 2 384 frames · H.264 High yuv420p CRF 21 (5.8 Mb/s) · AAC-LC 48 kHz stereo 192 kb/s
 
+> **VO fix:** the first cut shipped with **no voice at all** — see [“Why the voices were silent”](#why-the-voices-were-silent).
+> The picture is the same render; the audio was re-mixed, re-mastered and remuxed (`-c:v copy`).
+
 | | |
 |---|---|
 | cast | শুভ (sunglasses, chain) and তুহিন (beanie, round glasses) in a rainy year-end café |
@@ -57,6 +60,29 @@ Nothing that could produce a video came with it:
 | **no font** — `overlay.ts` measures Noto Sans Bengali | `stickman-studio/fonts/NotoSansBengali-VF.ttf` registered with `@napi-rs/canvas` |
 | **no encoder** | `src/worker.mjs` (frame server over stdio) → `tools/make_video.py` → x264 |
 
+## Audio
+
+| | |
+|---|---|
+| voices | 13 takes → `trimSilence` → `wsola(x, STYLE.p/STYLE.r)` → `AudioBuffer` on `engine.proc` → engine's own `voice()` chain (highpass 90 Hz, waveshaper + lowshelf +7 dB + peaking +4 dB for gravel, reverb send 0.12 / 0.35) |
+| bed / sfx | the engine's own synthesised music, rain, risers, paper, pops and two 1 kHz censor tones (79 events) |
+| style makeup | soft/sad ×2.8, gravel/punch ×1.0 — the browser leans on `DynamicsCompressor` to even these out; offline it is a no-op, and the raw spread was −14 dB (a1 → c2). Applied when the take is uploaded, **not** on the engine's buses |
+| beep gain | `P(29.1,"beep",3.0,0.6)` / `P(33.5,"beep",3.0,0.6)` — the engine's `beep` case is a 0.3×v sine, so v=1 put the tone ~15 dB under the local bed |
+| master | `tools/master.py`: +5 dB makeup → 5 ms look-ahead peak limiter → **peak −1.20 dBFS, RMS −13.15 dBFS** (max gain reduction 5.0 dB) |
+
+Measured on the delivered mp4: speech band (300–3000 Hz) sits **+22 dB** above the instrumental gaps
+(a1 +41.7 dB, b2 +40.8 dB, d3 +43.9 dB vs +19.5 dB in the 7.5–8.5 s gap), and each censor tone is
+**+18 dB** in its own 1 kHz band over the surrounding bed.
+
+### Why the voices were silent
+
+`AudioEngine.voice()` reads the *processed* take from `this.proc` and falls back to a babble synth when
+it is empty. The offline mixer had filled `engine.proc` with the raw **`Float32Array`** wsola output
+instead of `AudioBuffer`s, so `buf` was truthy, `createBufferSource().buffer = Float32Array` silently
+played nothing, and the babble fallback never fired — 40 s of music and SFX with no speech.
+Fixed in `src/audiomix.ts`: the wsola output is uploaded with `ctx.createBuffer` + `copyToChannel`
+and that map is handed to `engine.proc` (and `engine.buffers`).
+
 ## Render
 
 | | |
@@ -65,7 +91,7 @@ Nothing that could produce a video came with it:
 | speed | **0.70 – 0.79 fps** (≈1.3 s/frame), 1080×1920, PCF shadows, MSAA, `preserveDrawingBuffer` |
 | wall time | ≈53 min on 2 vCPU |
 | cost split | MSAA off → 872 ms, shadows off → 699 ms, both off → 464 ms |
-| output | 29.9 MB, 5.8 Mb/s |
+| output | 29.9 MB, 5.8 Mb/s (video stream is the same one rendered before the audio fix) |
 
 `AA=0 SHADOW=0` (or `SHADOW=basic`) env switches exist for drafts.
 
@@ -76,6 +102,7 @@ Nothing that could produce a video came with it:
 | `audio.ts` | `export` on `trimSilence`, `wsola`, `STYLE` | the headless mixer re-fits the TTS takes exactly like the browser does |
 | `episode.ts` | `beep1` / `beep2`: real `text`, `display` `পু***ি` / `বা*`, `lip` and `keys` | the two censored words |
 | `overlay.ts` | `if (cue && (!cue.beep || cue.text))` | draw the subtitle line on beep cues so the censored word is visible |
+| `episode.ts` | beep SFX volume `1 → 3` | the tone was 15 dB under the bed |
 | `film.ts` (new) | reads `build/mix.json`, calls `rebuild(...)` before frame 0 | picture and voice share one warped clock |
 
 Cosmetic-only: three warns `Image in DataTexture is too big (256×340)` / `(512×220)` for the wall calendar
@@ -111,7 +138,7 @@ python3 tools/make_video.py --out build/raw.mp4 --audio assets/mix.wav
 | [`contact-sheet.jpg`](https://github.com/Nobab2393/Nobab2393/raw/arena/a8050fad-nobab2393/apaa-year-end/contact-sheet.jpg) | 8 frames — 1, 8, 15, 21, 26, 30.6, 34.65, 37.6 s |
 | `preview/01…05.jpg` | first-pass stills from the pre-mix build |
 | `assets/vo/*.mp3` | the 13 takes (a1–a2 soft, b1–b3 sad, c1–c5/d1–d3 gravel, d3 punch) |
-| `assets/mix.wav` | final 40.94 s mix (48 kHz stereo) |
+| `assets/mix.wav` | final 40.94 s mix (48 kHz stereo, peak −1.20 dBFS, RMS −13.15 dBFS) |
 
 Upload → `src/ep/` map: `engine-3`→`engine.ts`, `episode-3`→`episode.ts`, `character-2`→`character.ts`,
 `world-7`→`world.ts`, `motion-5`→`motion.ts`, `toon.ts`, `overlay.ts`, `face-8`→`face.ts`, `math-5`→`math.ts`,
