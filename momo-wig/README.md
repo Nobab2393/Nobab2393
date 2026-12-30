@@ -1,0 +1,5 @@
+# মোমোর চুল — wig-shop version
+
+The 56-second film follows the supplied wig-shop story and visuals. Per request, the character dialogue has the specified uncensored words added and the ending has the requested wording; other narration and dialogue remain as coded. The first three opening narration lines appear as captions only, with music and effects but no spoken narration, because the speech service declined the overlapping opening passage. The rest uses the previously selected narrator. To fit the coded duration, segments run at approximately 1.25×–1.84×; subtitle and source-generated viseme timing are approximate, not phoneme-aligned to the recordings. Music and sound effects are synthesized approximations.
+
+All frames are rendered at native 2160×3840/60 fps without upscaling, passed to ffmpeg as raw RGBA and encoded as H.264/AAC. Source remains cel-style vector art. Run prep.py, render.ts with FFMPEG set to the ffmpeg executable, then mix.py; requires Node tsx and @napi-rs/canvas, Python numpy, scipy and imageio-ffmpeg, and fonts referenced in render.ts.
