@@ -1,5 +1,14 @@
 # Nobab2393
 
+## বছরের শেষ — «২ডি ক্যানভাস» কাট (৪২ সেকেন্ড, 1080×1920, 60fps)
+
+[`apaa-year-end-2d/apaa-year-end-2d.mp4`](apaa-year-end-2d/apaa-year-end-2d.mp4) — সম্পূর্ণ ফিল্ম,
+[থাম্বনেইল](apaa-year-end-2d/thumb.png) · [কন্টাক্ট শিট](apaa-year-end-2d/contact-sheet.jpg) ·
+[ভয়েস স্যাম্পল](apaa-year-end-2d/vo-sample.mp3) · [বিপ স্যাম্পল](apaa-year-end-2d/beep-sample.mp3) ·
+[অডিও ট্র্যাক](apaa-year-end-2d/audio-track.mp3) · [রেন্ডার পাইপলাইন](apaa-year-end-2d/README.md)।
+আপলোড করা 2D canvas ইঞ্জিন (`story`/`plan`/`draw`/`rig`/`audio`) হেডলেস Node-এ চালানো — Skia দিয়ে ফ্রেম,
+`web-audio-engine` দিয়ে ইঞ্জিনের নিজের `renderMix()`; আটটা ভয়েস টেক ভয়েস ৪৫-এ, `voice-meta` দৈর্ঘ্যে ফিট করা।
+
 ## স্টাইল (ডিফল্ট)
 
 নতুন সব প্রজেক্টের চরিত্র **2D cel-shaded** লুকে — [`style-reference/STYLE.md`](style-reference/STYLE.md),

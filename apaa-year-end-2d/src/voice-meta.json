@@ -1,0 +1,34 @@
+{
+ "v1": {
+  "dur": 6.368,
+  "tone": "sad"
+ },
+ "v2a": {
+  "dur": 7.584,
+  "tone": "sad"
+ },
+ "v2b": {
+  "dur": 3.904,
+  "tone": "sad"
+ },
+ "v3a": {
+  "dur": 7.12,
+  "tone": "savage"
+ },
+ "v3b": {
+  "dur": 1.328,
+  "tone": "savage"
+ },
+ "v4a": {
+  "dur": 0.832,
+  "tone": "savage"
+ },
+ "v4b": {
+  "dur": 0.944,
+  "tone": "savage"
+ },
+ "v4c": {
+  "dur": 3.136,
+  "tone": "savage"
+ }
+}

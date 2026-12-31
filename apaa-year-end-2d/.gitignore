@@ -1,0 +1,9 @@
+node_modules/
+build/*.wav
+build/*.f32
+build/*.npy
+build/vo/
+assets/mix-48k.f32
+assets/mix-48k.f32
+src/*.bundle.cjs
+*.log
