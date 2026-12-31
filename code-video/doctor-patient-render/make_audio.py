@@ -2,33 +2,26 @@ import json, math, random, struct, wave
 from array import array
 from pathlib import Path
 P=Path(__file__).parent; data=json.loads((P/'audio-data.json').read_text()); sr=24000; dur=data['duration']; n=round(sr*dur); buf=array('f',[0])*n; random.seed(481)
-# Formant-voice fallback matching the source project's export-only synth voice: mouth-viseme-driven, intentionally synthetic.
+# Mix the separately generated, user-selected natural Bengali performances. Each clip is time-fit to its authored dialogue window.
 for line in data['lines']:
-    keys=line.get('keys',[])
-    if not keys: continue
-    start=max(0,round(line['t0']*sr)); end=min(n,round(line['t1']*sr)); who=line['who']; f0={'doctor':108,'patient':152}.get(who,128)*(1+(line.get('energy',1)-1)*.12)
-    if end<=start: continue
-    ki=0; phase=0.; length=end-start; en=math.sqrt(max(.1,line.get('energy',1)))
-    for j in range(start,end):
-        t=j/sr; u=(t-line['t0'])/max(.1,line['t1']-line['t0'])
-        while ki<len(keys)-2 and keys[ki+1]['t']<t: ki+=1
-        if not keys: break
-        a=keys[ki]; b=keys[min(ki+1,len(keys)-1)]; span=max(1e-6,b['t']-a['t']); q=max(0,min(1,(t-a['t'])/span)); v=a['v']; wv=b['v']
-        op=v.get('o',0)*(1-q)+wv.get('o',0)*q; wide=v.get('w',.95)*(1-q)+wv.get('w',.95)*q
-        # slight intonation movement, keeping source role pitches distinct
-        freq=f0*(1+(-.1*u if not line['text'].strip().endswith('?') else .16*u)+.018*math.sin(t*13+line['id']))
-        phase+=2*math.pi*freq/sr
-        f1=300+600*op; f2=max(700,900+1300*((wide-.5)/.9)); val=0.
-        # Harmonic sum through two resonant band-pass responses.
-        for h in range(1,29):
-            fh=freq*h
-            r1=(fh/f1); r2=(fh/f2)
-            q1=7.;q2=9.
-            m1=(r1/q1)/math.sqrt((1-r1*r1)**2+(r1/q1)**2)
-            m2=(r2/q2)/math.sqrt((1-r2*r2)**2+(r2/q2)**2)
-            val+=(m1*.5+m2*.55)*math.sin(phase*h)/h
-        env=min(1,(j-start)/max(1,.02*sr))*min(1,(end-j)/max(1,.09*sr))
-        buf[j]+=val*op*.10*en*env
+    src=P/'vo'/f"line-{line['id']:02d}.wav"
+    if not src.exists(): raise FileNotFoundError(f'Missing VO: {src}')
+    with wave.open(str(src),'rb') as w:
+        ch=w.getnchannels(); in_sr=w.getframerate(); raw=struct.unpack('<%dh'%(w.getnframes()*ch),w.readframes(w.getnframes()))
+    mono=array('f',(sum(raw[i:i+ch])/ch/32768 for i in range(0,len(raw),ch)))
+    if in_sr!=sr:
+        tmp=src.with_name(src.stem+'-24k.wav')
+        subprocess.run([str(P.parents[1]/'ComfyUI/.venv/lib/python3.11/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2'),'-y','-loglevel','error','-i',str(src),'-ar',str(sr),'-ac','1','-c:a','pcm_s16le',str(tmp)],check=True)
+        with wave.open(str(tmp),'rb') as w: mono=array('f',(x/32768 for x in struct.unpack('<%dh'%w.getnframes(),w.readframes(w.getnframes()))))
+        tmp.unlink()
+    start=max(0,round(line['t0']*sr)); end=min(n,round(line['t1']*sr)-int(.05*sr)); room=max(1,end-start)
+    ratio=len(mono)/room
+    peak=max((abs(x) for x in mono),default=1) or 1
+    for i in range(room):
+        p=i*ratio; ix=int(p); frac=p-ix; nxt=min(ix+1,len(mono)-1)
+        sample=(mono[ix]*(1-frac)+mono[nxt]*frac)/peak
+        fade=min(1,i/max(1,int(.015*sr)),(room-i)/max(1,int(.04*sr)))
+        buf[start+i]+=sample*.55*fade
 # Quiet office fan / room tone.
 for j in range(n):
     t=j/sr; buf[j]+=(random.random()*2-1)*.006 + .009*math.sin(2*math.pi*58*t)*(0.8+.2*math.sin(2*math.pi*2.6*t))
