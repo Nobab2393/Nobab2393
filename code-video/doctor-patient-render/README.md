@@ -1,6 +1,6 @@
 # Doctor and forgetful patient render
 
-Rendered from the source files supplied in the conversation. The episode is 70.1 seconds, 1080×1920, 24 fps, matching the supplied Player's export dimensions and frame rate. Bengali dialogue/subtitles are rendered from the source episode. All 37 lines use the selected natural Bengali performances: voice-35 for the doctor and voice-36 for the patient. VO is rendered at 1.35× speed. The soundtrack retains the project's music motif and authored SFX cues.
+Rendered from the source files supplied in the conversation. The episode is 70.1 seconds, 1080×1920, 24 fps, matching the supplied Player's export dimensions and frame rate. Bengali dialogue/subtitles are rendered from the source episode. All 37 lines use the selected natural Bengali performances: voice-35 for the doctor and voice-36 for the patient. VO targets 1.35× playback speed; a line is compressed further only if required to keep it within its authored timing slot. The soundtrack retains the project's music motif and authored SFX cues.
 
 ## Rebuild
 

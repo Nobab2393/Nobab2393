@@ -15,7 +15,7 @@ for line in data['lines']:
         with wave.open(str(tmp),'rb') as w: mono=array('f',(x/32768 for x in struct.unpack('<%dh'%w.getnframes(),w.readframes(w.getnframes()))))
         tmp.unlink()
     start=max(0,round(line['t0']*sr)); end=min(n,round(line['t1']*sr)-int(.05*sr)); room=max(1,end-start)
-    ratio=len(mono)/room*1.35  # requested VO playback speed
+    ratio=max(1.35,len(mono)/room)  # 1.35x baseline, with only additional compression when required to fit the authored line slot
     out_len=min(room,max(1,int(len(mono)/ratio)))
     peak=max((abs(x) for x in mono),default=1) or 1
     for i in range(out_len):
