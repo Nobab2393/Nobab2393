@@ -15,12 +15,13 @@ for line in data['lines']:
         with wave.open(str(tmp),'rb') as w: mono=array('f',(x/32768 for x in struct.unpack('<%dh'%w.getnframes(),w.readframes(w.getnframes()))))
         tmp.unlink()
     start=max(0,round(line['t0']*sr)); end=min(n,round(line['t1']*sr)-int(.05*sr)); room=max(1,end-start)
-    ratio=len(mono)/room
+    ratio=len(mono)/room*1.35  # requested VO playback speed
+    out_len=min(room,max(1,int(len(mono)/ratio)))
     peak=max((abs(x) for x in mono),default=1) or 1
-    for i in range(room):
+    for i in range(out_len):
         p=i*ratio; ix=int(p); frac=p-ix; nxt=min(ix+1,len(mono)-1)
         sample=(mono[ix]*(1-frac)+mono[nxt]*frac)/peak
-        fade=min(1,i/max(1,int(.015*sr)),(room-i)/max(1,int(.04*sr)))
+        fade=min(1,i/max(1,int(.015*sr)),(out_len-i)/max(1,int(.04*sr)))
         buf[start+i]+=sample*.55*fade
 # Quiet office fan / room tone.
 for j in range(n):
