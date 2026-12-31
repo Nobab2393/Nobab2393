@@ -1,7 +1,7 @@
 import json, math, random, struct, wave
 from array import array
 from pathlib import Path
-P=Path(__file__).parent; data=json.loads((P/'audio-data.json').read_text()); sr=24000; dur=data['duration']; n=round(sr*dur); buf=array('f',[0])*n; random.seed(481)
+P=Path(__file__).parent; data=json.loads((P/'audio-data.json').read_text()); vo_timing=json.loads((P/'vo-timing.json').read_text()); sr=24000; dur=data['duration']; n=round(sr*dur); buf=array('f',[0])*n; random.seed(481)
 # Mix the separately generated, user-selected natural Bengali performances. Each clip is time-fit to its authored dialogue window.
 for line in data['lines']:
     src=P/'vo'/f"line-{line['id']:02d}.wav"
@@ -9,13 +9,15 @@ for line in data['lines']:
     with wave.open(str(src),'rb') as w:
         ch=w.getnchannels(); in_sr=w.getframerate(); raw=struct.unpack('<%dh'%(w.getnframes()*ch),w.readframes(w.getnframes()))
     mono=array('f',(sum(raw[i:i+ch])/ch/32768 for i in range(0,len(raw),ch)))
+    timing=vo_timing[str(line['id'])]
     if in_sr!=sr:
         tmp=src.with_name(src.stem+'-24k.wav')
         subprocess.run([str(P.parents[1]/'ComfyUI/.venv/lib/python3.11/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2'),'-y','-loglevel','error','-i',str(src),'-ar',str(sr),'-ac','1','-c:a','pcm_s16le',str(tmp)],check=True)
         with wave.open(str(tmp),'rb') as w: mono=array('f',(x/32768 for x in struct.unpack('<%dh'%w.getnframes(),w.readframes(w.getnframes()))))
         tmp.unlink()
-    start=max(0,round(line['t0']*sr)); end=min(n,round(line['t1']*sr)-int(.05*sr)); room=max(1,end-start)
-    ratio=max(1.35,len(mono)/room)  # 1.35x baseline, with only additional compression when required to fit the authored line slot
+    mono=mono[int(timing['source_start']*sr/in_sr):int(timing['source_end']*sr/in_sr)]
+    start=max(0,round(line['t0']*sr)); end=min(n,round(line['t1']*sr)); room=max(1,end-start)
+    ratio=1.35  # fixed requested playback rate for every dialogue line
     out_len=min(room,max(1,int(len(mono)/ratio)))
     peak=max((abs(x) for x in mono),default=1) or 1
     for i in range(out_len):

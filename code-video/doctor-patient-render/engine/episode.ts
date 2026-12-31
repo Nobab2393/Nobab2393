@@ -6,6 +6,7 @@ import { CharId, Gait, Pose, gaitStride, locoPose, lerpPose, sitPose, sitTransit
 import { DESIGNS, ArmOv } from "./character";
 import { FaceCue, LipTrack, buildLip } from "./face";
 import { DESK, GROUND_Y, WorldState } from "./world";
+import { VO_TIMING } from "./vo-timing";
 
 export const OFF = 1.5; // 1.5 s pre-roll: establishing shot + patient enters (user timestamps are shifted by this)
 export const U = (t: number) => t + OFF;
@@ -441,6 +442,11 @@ const SFX: { t: number; name: string; v?: number }[] = [
   { t: 66.45, name: "ding" }, { t: 67.3, name: "scrape" },
 ];
 
+// Align each dialogue and its captions/lipsync to the selected 1.35x natural VO schedule.
+LINES.forEach((l) => {
+  const timing = VO_TIMING[l.id];
+  if (timing) { l.t0 = timing.t0; l.t1 = timing.t1; }
+});
 export const LIPS: Record<number, LipTrack> = {};
 LINES.forEach((l) => {
   if (l.kind === "dialogue") LIPS[l.id] = buildLip(l.text, l.t0, l.t1);
