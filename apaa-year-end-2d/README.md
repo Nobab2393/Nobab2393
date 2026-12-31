@@ -48,10 +48,10 @@ takes in as `AudioBuffer`s instead (`loadVoices()` is bypassed, `renderMix()` is
 | 20.50 | twist — cry close-up, manga shock lines |
 | 21.00 | shades drop, **21.25 phonk** (purple neon, beat hits) |
 | 21.70 | **v3a** — "একটা কাগজ নেন… চার ভাঁজ করে নিজের" (7.12 s) |
-| 28.90 | **BEEP 1** — censor bar + 1 kHz tone, sub `নিজের (BEEP)` |
+| 28.90 | **BEEP 1** — censor bar + 1 kHz tone, sub `নিজের **পুটকির**` |
 | 29.50 | **v3b** — "ভেতর ঢোকায় নেন!" (1.33 s) |
 | 31.95 | **v4a** — "আমার তাতে" (0.83 s) |
-| 32.80 | **BEEP 2** — censor bar + 1 kHz tone, sub `আমার তাতে (BEEP)` |
+| 32.80 | **BEEP 2** — censor bar + 1 kHz tone, sub `আমার তাতে **বালটাও**` |
 | 33.35 | **v4b** — "যায় আসে না!" (0.94 s) |
 | 34.65 | **v4c** — "যাকে পাঠানো দরকার—তার/ট্যাগ মাইরা দৌড় দেন তো!" (3.14 s) |
 | 37.95 | run for the door |
@@ -68,8 +68,9 @@ takes in as `AudioBuffer`s instead (`loadVoices()` is bypassed, `renderMix()` is
    `NotoSansBengali-VF.ttf` under `Hind Siliguri`, `Noto Sans Bengali` and `Nirmala UI`, so every Bengali
    caption and the `BEEP!` bar render with the real font.
 3. **Censor subtitles were placeholders** (`নিজের ▮▮▮▮▮ (BEEP)` / `আমার তাতে ▮▮▮▮▮ (BEEP)`), and `▮`
-   is missing from the font (tofu). Replaced with `নিজের **(BEEP)**` and `আমার তাতে **(BEEP)**` — the word
-   itself is bleeped, the sentence continues in the next clip exactly as the script reads.
+   is missing from the font (tofu). Now they carry the real script words — `নিজের **পুটকির**` and
+   `আমার তাতে **বালটাও**` — while the 1 kHz tone + `BEEP!` bar still cover the mouth, and the sentence
+   continues in the next clip (`ভেতর ঢোকায় নেন!` / `যায় আসে না!`).
 4. **The censor beeps were silent.** `audio.ts` wrote `setValueAtTime → linearRamp → setValueAtTime → linearRamp`;
    in `web-audio-engine` a second `setValueAtTime` kills that param's automation, so both 1 kHz tones
    rendered as silence (peak −22 dB, no tone at all). Replaced the middle `setValueAtTime(0.3, …)` with an
@@ -93,4 +94,4 @@ takes in as `AudioBuffer`s instead (`loadVoices()` is bypassed, `renderMix()` is
   is clearly on top of the bed everywhere.
 * beeps: dominant 1000 Hz at 28.95–29.35 and 32.85–33.25; censor bars visible on the mouth for the same
   0.5 s.
-* caption frames re-read at 29.2 s and 33.1 s to confirm the new subtitle wording renders (no tofu).
+* caption frames re-read at 29.2 s and 33.1 s: `নিজের পুটকির` / `আমার তাতে বালটাও` render in full (no tofu).

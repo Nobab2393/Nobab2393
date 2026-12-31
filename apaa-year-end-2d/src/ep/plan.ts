@@ -46,8 +46,8 @@ export const CLIPS: Clip[] = [
 
 export interface Beep { t: number; dur: number; sub: string }
 export const BEEPS: Beep[] = [
-  { t: T.BEEP1, dur: T.BEEP_LEN, sub: 'নিজের **(BEEP)**' },
-  { t: T.BEEP2, dur: T.BEEP_LEN, sub: 'আমার তাতে **(BEEP)**' },
+  { t: T.BEEP1, dur: T.BEEP_LEN, sub: 'নিজের **পুটকির**' },
+  { t: T.BEEP2, dur: T.BEEP_LEN, sub: 'আমার তাতে **বালটাও**' },
 ];
 
 export const clipEnd = (c: Clip) => c.start + c.dur;
