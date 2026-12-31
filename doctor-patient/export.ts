@@ -1,0 +1,1 @@
+import {buildEpisode} from './src/director';import {writeFileSync} from 'node:fs';const sc=buildEpisode();writeFileSync('work/scenario.json',JSON.stringify({duration:sc.duration,lines:sc.lines,sfx:sc.sfx},null,2));console.log('Duration:',sc.duration,'seconds; lines:',sc.lines.length)
