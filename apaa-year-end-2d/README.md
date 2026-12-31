@@ -67,9 +67,13 @@ takes in as `AudioBuffer`s instead (`loadVoices()` is bypassed, `renderMix()` is
 2. **Font.** The engine asks for `Hind Siliguri`; the box only has Noto Sans Bengali. I registered
    `NotoSansBengali-VF.ttf` under `Hind Siliguri`, `Noto Sans Bengali` and `Nirmala UI`, so every Bengali
    caption and the `BEEP!` bar render with the real font.
-3. **Censor subtitles were placeholders** (`নিজের ▮▮▮▮▮ (BEEP)` / `আমার তাতে ▮▮▮▮▮ (BEEP)`), and `▮`
-   is missing from the font (tofu). Now they carry the real script words — `নিজের **পুটকির**` and
-   `আমার তাতে **বালটাও**` — while the 1 kHz tone + `BEEP!` bar still cover the mouth, and the sentence
+3. **Censor words are spoken now.** The upload had placeholders in both the captions
+   (`নিজের ▮▮▮▮▮ (BEEP)`, `আমার তাতে ▮▮▮▮▮ (BEEP)` — `▮` is also tofu in Noto) *and* no voice for the two
+   words: the beep windows were a bare 1 kHz tone. Added two voice-45 takes (`bx1` = পুটকির, `bx2` =
+   বালটাও cut out of a carrier sentence) fitted into the free air before/inside the beep windows —
+   bx1 0.67 s from 28.83 (atempo 1.60), bx2 0.54 s from 32.79 (atempo 1.52) — and dropped the censor
+   tone from 0.30 to 0.12 so the word is intelligible under the bleep. Captions now read
+   `নিজের **পুটকির**` / `আমার তাতে **বালটাও**`, the `BEEP!` bar still sits on the mouth, and the sentence
    continues in the next clip (`ভেতর ঢোকায় নেন!` / `যায় আসে না!`).
 4. **The censor beeps were silent.** `audio.ts` wrote `setValueAtTime → linearRamp → setValueAtTime → linearRamp`;
    in `web-audio-engine` a second `setValueAtTime` kills that param's automation, so both 1 kHz tones

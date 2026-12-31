@@ -42,6 +42,8 @@ export const CLIPS: Clip[] = [
   { key: 'v4a', start: T.V4A, dur: D('v4a'), tone: 'savage', text: 'আমার তাতে', sub: 'আমার তাতে' },
   { key: 'v4b', start: T.V4B, dur: D('v4b'), tone: 'savage', text: 'যায় আসে না', sub: 'যায় আসে না!' },
   { key: 'v4c', start: T.V4C, dur: D('v4c'), tone: 'savage', text: 'যাকে পাঠানো দরকার তারে ট্যাগ মাইরা দৌড় দেন তো', sub: 'যাকে পাঠানো দরকার—তারে\n**ট্যাগ** মাইরা **দৌড়** দেন তো!' },
+  { key: 'bx1', start: 28.83, dur: D('bx1'), tone: 'savage', text: 'পুটকির', sub: '' },
+  { key: 'bx2', start: 32.79, dur: D('bx2'), tone: 'savage', text: 'বালটাও', sub: '' },
 ];
 
 export interface Beep { t: number; dur: number; sub: string }

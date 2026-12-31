@@ -239,7 +239,7 @@ export async function renderMix(voices: Record<string, AudioBuffer>, plan: Audio
   // censor beeps
   for (const b of BEEPS) {
     const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 1000;
-    const a = ctx.createGain(); a.gain.setValueAtTime(0.0001, b.t); a.gain.linearRampToValueAtTime(0.3, b.t + 0.01); a.gain.linearRampToValueAtTime(0.3, b.t + b.dur - 0.02); a.gain.linearRampToValueAtTime(0.0001, b.t + b.dur);
+    const a = ctx.createGain(); a.gain.setValueAtTime(0.0001, b.t); a.gain.linearRampToValueAtTime(0.12, b.t + 0.01); a.gain.linearRampToValueAtTime(0.12, b.t + b.dur - 0.02); a.gain.linearRampToValueAtTime(0.0001, b.t + b.dur);
     o.connect(a); a.connect(voiceBus); o.start(b.t); o.stop(b.t + b.dur + 0.02);
   }
 

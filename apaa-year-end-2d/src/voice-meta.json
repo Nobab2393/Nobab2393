@@ -30,5 +30,13 @@
  "v4c": {
   "dur": 3.136,
   "tone": "savage"
+ },
+ "bx1": {
+  "dur": 0.67,
+  "tone": "savage"
+ },
+ "bx2": {
+  "dur": 0.54,
+  "tone": "savage"
  }
 }
