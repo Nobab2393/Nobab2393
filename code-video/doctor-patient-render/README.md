@@ -7,6 +7,7 @@ Rendered from the source files supplied in the conversation. The episode is 70.1
 From `code-video/`:
 
 ```sh
+python doctor-patient-render/prepare_vo.py
 node_modules/.bin/tsx doctor-patient-render/dump-audio.ts
 python doctor-patient-render/make_audio.py
 node_modules/.bin/tsx doctor-patient-render/render-frames.mjs
